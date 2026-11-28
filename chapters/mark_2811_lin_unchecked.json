@@ -1,0 +1,337 @@
+[
+{
+"id": "38d48874-b214-4c73-be76-1b555b999b40",
+"title": "דוגמה - חישוב מתח VGS במגבר הפרש MOS",
+"uncertain": true
+},
+{
+"id": "e869be65-31f3-4457-9e7a-1680afc6d9a3",
+"title": "שאלה 4 - מעגל מתנד",
+"uncertain": true
+},
+{
+"id": "7b708820-bd87-48e3-a81b-e8acdf847997",
+"title": "שאלה 3 - מעגל טרנזיסטורי MOSFET עם מתגים",
+"uncertain": true
+},
+{
+"id": "4648209e-b934-4faf-b9a2-bc308ae96622",
+"title": "שאלה 1 - מעגל משוב עם מגבר שרת וטרנזיסטור",
+"uncertain": true
+},
+{
+"id": "36d8e358-e2b4-41f5-8a88-b49e9475715d",
+"title": "שאלה 2 - פוטנציומטר אלקטרוני",
+"uncertain": true
+},
+{
+"id": "66288e9e-0eab-46f3-98fe-667509db9d64",
+"title": "תרגיל 11 - שאלת מבחן קלה ותובנות",
+"uncertain": true
+},
+{
+"id": "5264255e-cace-4383-b12e-891f4d137634",
+"title": "שאלה 1 - תכנון תרמי",
+"uncertain": true
+},
+{
+"id": "482fccfe-96b3-422a-82ae-957a8581a325",
+"title": "שאלה 2 - מעגל מבוסס רב-ובר 555",
+"uncertain": true
+},
+{
+"id": "521d7b69-6ba9-4632-b062-995829cb75a6",
+"title": "שאלה 1 - מגבר MOSFET דו-דרגתי",
+"uncertain": true
+},
+{
+"id": "f4de0b8e-ee46-4e9b-83d5-2a8b3e12b742",
+"title": "שאלה - מגבר לא ליניארי",
+"uncertain": true
+},
+{
+"id": "aab392b3-5d76-4d3b-b7ae-7f9e53b3c6c0",
+"title": "שאלה 1 - מגבר טרנזיסטורים",
+"uncertain": true
+},
+{
+"id": "4336cbc1-6f46-484b-b557-56ae828899a6",
+"title": "שאלה 2 - תכנון תרמי עם מפזר חום",
+"uncertain": true
+},
+{
+"id": "254051e3-93ac-4ffb-96f9-88253eb358d4",
+"title": "שאלה 3 - מגבר משוב רב-דרגתי",
+"uncertain": true
+},
+{
+"id": "5c1cbffb-fd02-4439-b161-c751da4174c3",
+"title": "Exercise 3.56 - מתאם מבוסס דיודות",
+"uncertain": true
+},
+{
+"id": "c5f6d7dd-2662-483c-b783-8f2c52bd25b8",
+"title": "תרגיל 7 - אינטגרטור עם מדרגה",
+"uncertain": true
+},
+{
+"id": "5eedaadf-1acb-4c74-848a-0158e64f180a",
+"title": "שאלה 3 - מעגל אינטגרטור מילר",
+"uncertain": true
+},
+{
+"id": "af1e959f-7dae-4cfd-b677-f22eafa84720",
+"title": "שאלה 3 - ניתוח מעגל משוב עם טרנזיסטורים",
+"uncertain": true
+},
+{
+"id": "924acf91-9bfe-43e6-b214-29a7bf13a11a",
+"title": "שאלה 4 - שרשור מגברי שרת",
+"uncertain": true
+},
+{
+"id": "ed798728-cad2-4760-bde6-8c81f184f9f2",
+"title": "שאלה 3 - מגבר משוב",
+"uncertain": true
+},
+{
+"id": "df00d2e8-db2c-406e-9c63-8bd0561c8d02",
+"title": "שאלה 3 - מראות זרם BJT",
+"uncertain": true
+},
+{
+"id": "153c5284-7b99-43b9-ac08-9ca42668bc08",
+"title": "שאלה 2 - ניתוח עבודה של טרנזיסטור BJT",
+"uncertain": true
+},
+{
+"id": "e57ddc71-fe70-43db-b05c-a4b9f18576b2",
+"title": "חישוב פרמטר $h_{ie}$",
+"uncertain": true
+},
+{
+"id": "e1526af1-ebac-4fa3-b3cb-3c0be3ab28a1",
+"title": "חישוב הגבר הספק",
+"uncertain": true
+},
+{
+"id": "313fc87f-18ca-4412-ae41-129dc0e7dae8",
+"title": "שאלה 4 - מתנד מבוסס מגבר שרת",
+"uncertain": true
+},
+{
+"id": "78a1d670-d1ef-49e1-9b93-88934c5c9ec3",
+"title": "תרגיל לדוגמא - תכנון תרמי בסיסי",
+"uncertain": true
+},
+{
+"id": "191c6ec8-b0bd-4cf2-83bb-0ced3c65dc81",
+"title": "תרגיל 6 - אינטגרטור סינוסואידלי",
+"uncertain": true
+},
+{
+"id": "ac809265-29b6-437a-beaa-8c520c1d276f",
+"title": "שאלה 1 - מגבר MOS",
+"uncertain": true
+},
+{
+"id": "ccb0dbbb-4d62-4fb1-8ca2-6b818eaf0ef7",
+"title": "שאלה 1 - מעגל חשל (Hysteresis)",
+"uncertain": true
+},
+{
+"id": "fa7c14b8-efe2-40e5-a38a-203fb4cbe95c",
+"title": "שאלה - הוכחת הגבר מתח במגבר CS עם נגד מקור",
+"uncertain": true
+},
+{
+"id": "8c1747b2-253b-4a10-980b-c34264c7f54e",
+"title": "שאלה 1 - הגבר מגבר שרת",
+"uncertain": true
+},
+{
+"id": "47b88bf0-fff1-475f-b116-2f9c0172137c",
+"title": "דוגמא - חוק מילר עם נגד",
+"uncertain": true
+},
+{
+"id": "158c4030-ae5e-4ce9-8d16-5cd173b24f4f",
+"title": "שאלה 3 - מתנד ומגבר שרת",
+"uncertain": true
+},
+{
+"id": "52fa77c0-35d9-4cea-b375-1f6c20005a59",
+"title": "שאלה 2 - חישוב מעגל משוב טורי-מקבילי SIPO",
+"uncertain": true
+},
+{
+"id": "9f8aa45d-565f-4f78-8eff-654dec24ac3b",
+"title": "דוגמה 4.7 - ניתוח מעגל CMOS",
+"uncertain": true
+},
+{
+"id": "becceeaf-4e38-48af-b390-ffbc2b2d500c",
+"title": "שאלה 3 - מערכת מדידת תאוצה וגובה לרחפן",
+"uncertain": true
+},
+{
+"id": "32dc3599-c055-4d55-9b0c-c4dc2fa1c8d4",
+"title": "שאלה 2 - שרשור מגברים",
+"uncertain": true
+},
+{
+"id": "99e5025e-f173-44f8-923b-68944e5ce8aa",
+"title": "שאלה 1 - ניתוח מגבר דו-דרגתי",
+"uncertain": true
+},
+{
+"id": "e0b22080-8882-4483-95fe-36395c553797",
+"title": "שאלה 3 - חישוב תדר מעגל אל-יציב (Relaxation Oscillator)",
+"uncertain": true
+},
+{
+"id": "0a1ae497-75da-406b-8950-dc02825bd42c",
+"title": "שאלה 2 - מעגל מגבר BJT",
+"uncertain": true
+},
+{
+"id": "e738bec0-0cb3-4cae-9fcf-488b0c6801a5",
+"title": "שאלה 2 - מעגל מגבר שרת עם קבל ונגד משוב",
+"uncertain": true
+},
+{
+"id": "75937753-65c4-4f96-a7a1-d6438ddc9a9a",
+"title": "שאלה 3 - מגבר הפרש BJT עם אות סינוסואידלי (עמוד 720)",
+"uncertain": true
+},
+{
+"id": "799d40ba-171d-4fdb-a2b1-7327cf0abdcf",
+"title": "שאלה 3 - מגברי שרת",
+"uncertain": true
+},
+{
+"id": "59027ea8-9d8f-4719-adc3-d9a8bc7b27c3",
+"title": "שאלה 3 - מעגל משוב עם טרנזיסטורי NMOS",
+"uncertain": true
+},
+{
+"id": "bfeaa774-0d52-4a24-b243-c0a56147d790",
+"title": "שאלה 1 - תגובת תדר של מגבר CS מסוג JFET",
+"uncertain": true
+},
+{
+"id": "ec7e6e45-8bd6-4fd6-92ff-b7b0c5e1aa28",
+"title": "שאלה 8 - מייצב מתח 7812",
+"uncertain": true
+},
+{
+"id": "eb1ceb63-c031-4e1e-b241-c0d138cac86a",
+"title": "שאלה 3 - מגבר מקור משותף MOSFET",
+"uncertain": true
+},
+{
+"id": "01825a36-ef4d-41c7-a51f-fe2dabd35fea",
+"title": "שאלה 3 - מעגל טרנזיסטורי MOSFET עם מתגים",
+"uncertain": true
+},
+{
+"id": "6b970744-8153-4119-941d-d2081c78ccf5",
+"title": "שאלה 2 - חלוקת זרמים בדיודות במקביל",
+"uncertain": true
+},
+{
+"id": "b8898460-7086-4056-9bf0-19559bcadda1",
+"title": "📌 מהכיתה: הגבר מגבר מהפך עם הגבר חוג פתוח סופי",
+"uncertain": true
+},
+{
+"id": "e50f5349-d9d3-4ac5-8ade-3ac080825cb6",
+"title": "שאלה 4 - שרשור מגברי שרת",
+"uncertain": true
+},
+{
+"id": "ee8f9ea5-84c6-486b-b768-676a7ac78288",
+"title": "שאלה - טרנזיסטור MOS",
+"uncertain": true
+},
+{
+"id": "067d34c3-7eba-4628-abad-9d19da35ee41",
+"title": "שאלה 4 - מגבר CE עם עומס קיבולי",
+"uncertain": true
+},
+{
+"id": "8ac60372-6883-45d3-ad4a-c16a0a47cafa",
+"title": "שאלה 3 - מעגל מגבר BJT עם משוב",
+"uncertain": true
+},
+{
+"id": "cc2b4a0f-8bef-43cd-ba2f-f95b6a5a67db",
+"title": "תרגיל בית - מעגל עם רכיב לא ליניארי",
+"uncertain": true
+},
+{
+"id": "23180336-13c6-4e21-8c3a-775f8768811d",
+"title": "שאלה 1 - מגבר שרת עם משוב מתח",
+"uncertain": true
+},
+{
+"id": "8c9c17eb-344e-41e0-bccb-d93eb6c60d84",
+"title": "דוגמה - חישוב נגד אמיטר Re ב-BJT",
+"uncertain": true
+},
+{
+"id": "ed3746d1-868a-4bbb-b3fc-e30e929847ca",
+"title": "שאלה 2 - ניתוח מעגלי מגברי שרת ומשוב",
+"uncertain": true
+},
+{
+"id": "42ff2c8b-defe-41eb-aee4-636abf298564",
+"title": "שאלה 2 - מגברי שרת, עיוותים וסlew Rate",
+"uncertain": true
+},
+{
+"id": "5820f008-49f7-43b6-934b-9067f9c0cc0b",
+"title": "שאלה 10 - שאלה ממבחן תשס\"ו סמסטר א'",
+"uncertain": true
+},
+{
+"id": "c2652db8-7a20-4b8d-b8ef-79d1c15126a2",
+"title": "שאלה - חישוב התנגדות מוצא בדרגת CG",
+"uncertain": true
+},
+{
+"id": "99dc79ed-304a-4bd0-8b0e-ecaf0b755290",
+"title": "שאלה 3 - חישוב מגבר משוב טורי-טורי SISO",
+"uncertain": true
+},
+{
+"id": "e10a6658-f199-4522-8ece-f9f1d534097b",
+"title": "חישוב התנגדות מוצא",
+"uncertain": true
+},
+{
+"id": "07fee525-53e1-4bde-945d-a42677863c77",
+"title": "הגבר מתח במערכת מדורגת",
+"uncertain": true
+},
+{
+"id": "30b7e515-411f-4ca7-9e57-c18c65b43ee5",
+"title": "ניתוח מתח מוצא במייצב מתח מבוקר 7805",
+"uncertain": true
+},
+{
+"id": "fbe387d3-d023-41b8-b703-58e814dda3bb",
+"title": "שאלה 1 - מגבר דארלינגטון",
+"uncertain": true
+},
+{
+"id": "1788d8ee-5a57-4718-a58f-4f232ee95f67",
+"title": "שאלה 1 - מגבר רב-דרגתי וניתוח תדרים",
+"uncertain": true
+},
+{
+"id": "f7cce419-1910-42ca-b43e-a20685667402",
+"title": "שאלה 3 - מעגל BJT וניתוח AC/DC",
+"uncertain": true
+}
+]
