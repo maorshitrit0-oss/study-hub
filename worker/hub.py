@@ -587,7 +587,7 @@ def save_chapter(job, ch, by):
             "user_id": job.lesson["user_id"], "course_id": job.course["id"], "lesson_id": job.lesson["id"],
             "topic": q.get("topic"), "question": codefmt.fix(q["question"]) or q["question"], "options": q["options"],
             "correct": q["correct"], "explanation": q.get("explanation"), "difficulty": q.get("difficulty", 2),
-        } for q in ch["questions"]]).execute()  # code on one line -> a code block (codefmt.py, 18/11/2026)
+        } for q in ch["questions"][:12]]).execute()  # code on one line -> a code block (codefmt.py, 18/11/2026); 10-12 (27/11)
     save_course_facts(job, ch)
     save_glossary(job, ch)
     chapter_md = ch["chapter_md"] + (author.verification_md(ch) if ch.get("verification") else "")

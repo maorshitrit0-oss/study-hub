@@ -91,6 +91,12 @@ export async function addLesson(courseId: string, _: AddLessonState, f: FormData
     return { error: "זה קישור לתיקייה - צריך קישור לקובץ עצמו (פותחים את הקובץ ← שיתוף ← העתקת קישור)" };
   }
 
+  // His rule 27/11/2026: one recording = one lesson. The same link uploaded again is not a second lesson.
+  if (url) {
+    const { data: twin } = await sb.from("lessons").select("id, kind, number").eq("course_id", courseId).eq("source_url", url).limit(1);
+    if (twin && twin.length) return { error: "ההקלטה הזו כבר הועלתה לקורס (אותו קישור) – אין צורך להעלות שוב" };
+  }
+
   const { data, error } = await sb
     .from("lessons")
     .insert({ course_id: courseId, kind, number: int(f, "number"), title: str(f, "title"), source_url: url, source_path: sourcePath })
