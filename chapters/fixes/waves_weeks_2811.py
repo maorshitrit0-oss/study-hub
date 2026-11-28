@@ -71,3 +71,32 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+S587 = r"""### 📘 מה צריך לדעת קודם
+- $V_1^+=V_s\frac{Z_0}{R_s+Z_0}$; $\rho_L=\frac{R_L-Z_0}{R_L+Z_0}$, $\rho_S=\frac{R_s-Z_0}{R_s+Z_0}$; כל גל שמגיע לעומס מוסיף $(1+\rho_L)$ מעצמו.
+- פולס קצר מ-$2T$ לא "נפגש" עם ההחזרות שלו – כל הד הוא עותק מוקטן של הפולס.
+
+### ✍️ הדרך המלאה (כמו במחברת)
+**1.1** $V_1^+=1\cdot\frac{60}{40+60}=0.6\text{ V}$ (פולס ברוחב $1\text{ ns}$), $\rho_L=\frac{60}{180}=\frac13$, $\rho_S=\frac{-20}{100}=-0.2$, $\rho_L\rho_S=-\frac1{15}$.
+- על העומס: ב-$1$–$2\text{ ns}$: $0.6\cdot\frac43=0.8\text{ V}$; ב-$3$–$4\text{ ns}$: $0.8\cdot\left(-\frac1{15}\right)=-0.053\text{ V}$; ב-$5$–$6\text{ ns}$: $+0.0036\text{ V}$ ...
+✅ $V_L$ בחלון ה-$n$: $0.8\left(-\frac1{15}\right)^n\text{ V}$ ב-$(2n+1)$–$(2n+2)\text{ ns}$; $I_L=\frac{V_L}{120}$: $6.67\text{ mA}$, $-0.44\text{ mA}$, ...
+- **בעירור DC** (מדרגה במקום פולס) הסכום: $V_L=\sum_{n=0}^{\infty}(\rho_L\rho_S)^n(1+\rho_L)V_1^+=\frac{0.8}{1+\frac1{15}}=0.75\text{ V}$ = בדיוק מחלק המתח $\frac{120}{40+120}$ – ✅ כאילו הקו "קצר" (חוט בלי השפעה) – כך הקו מתנהג ב-DC.
+
+**1.2** כניסה משולשת ($100\text{ V}$ שיא ב-$0.1\text{ ns}$, אפס ב-$0.3\text{ ns}$) – קצרה מ-$2T$:
+✅ על העומס: עותק של המשולש באיחור $1\text{ ns}$ בשיא $100\cdot0.6\cdot\frac43=80\text{ V}$ (זרם $0.67\text{ A}$); אחריו ב-$3\text{ ns}$ עותק הפוך בשיא $-5.33\text{ V}$, ב-$5\text{ ns}$ $+0.36\text{ V}$ ...
+
+💡 **הרעיון:** בדיאגרמת הדים כל מעבר לקצה מכפיל ב-$\rho$; עם פולס קצר רואים כל הד בנפרד, ועם DC הסכום חוזר למחלק המתח."""
+
+
+def add587():
+    path = HERE.parent / "fix_2811_waves_weeks.json"
+    out = json.loads(path.read_text(encoding="utf-8"))
+    for fx in out:
+        if fx["id"].startswith("587d0b1c"):
+            fx["solution_md"] = S587 + DONE
+    path.write_text(json.dumps(out, ensure_ascii=False, indent=0), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    add587()
