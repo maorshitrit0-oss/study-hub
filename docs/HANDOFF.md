@@ -1382,3 +1382,12 @@ Also 25/11: missing_for() counted completions with an empty state (no v2 / audit
 - 28/11 ~22:00 DONE: micro L3 rewritten 16k -> 34k chars (Gemini quota out -> backup models; red \text fix
   chapters/replace_2811_micro_l3.json); comm L5 part B kept (its recording part is short - rewrite gave less);
   67 linear file exercises flagged; Vercel builds only on web/ changes (web/vercel.json ignoreCommand).
+- 28/11 late night, his rule "everything I study is verified, based on the lecturer or re-solved and checked":
+  every exercise in every WEEK LIST (what he studies) is now checked by hand - files chapters/fixes/*_weeks_2811.py
+  -> chapters/fix_2811_<course>_weeks.json. Wrong ones found and fixed: digital 2 (NMOS VOL convention, logical
+  effort gate types), micro 5 (missing answers, ADC truncation 2021, UART 8N1/7E1), linear 3 (exam oscillator,
+  hw4 Q9 load line, 7805 markup), comm 6 (link budget -47.6 dBm, noise chain 20 dB, booklet fc=0.1 MHz -> 40 kHz,
+  FM question = exam tash"p B moed B Q14 -> 880 kHz), waves 3 (projection, switching line, bounce diagram), random
+  signals 1 (A vs B: cannot be determined in general). Still flagged on purpose: rnd 890a8285 (3 vs 1/3 in the
+  reconstructions), comm 007ca677 part ה. The optional file bank outside the week lists is NOT all hand-checked
+  (linear: 67 flagged uncertain).
