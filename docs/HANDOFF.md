@@ -1379,3 +1379,6 @@ Also 25/11: missing_for() counted completions with an empty state (no v2 / audit
   (weekly exercise core trig_01WjXFp2jNaGGUNdHbYM1XpA, random-signals reminder trig_01KEuSu8smDFenkyEzW3DmZb) are
   DISABLED (not deleted) - they cost most of his quota. Uploads are handled by GitHub Actions + Gemini only
   (process.yml, hourly queue.yml retries). Claude only when he asks.
+- 28/11 ~22:00 DONE: micro L3 rewritten 16k -> 34k chars (Gemini quota out -> backup models; red \text fix
+  chapters/replace_2811_micro_l3.json); comm L5 part B kept (its recording part is short - rewrite gave less);
+  67 linear file exercises flagged; Vercel builds only on web/ changes (web/vercel.json ignoreCommand).
