@@ -1375,3 +1375,7 @@ Also 25/11: missing_for() counted completions with an empty state (no v2 / audit
   Audit 28/11 night (all courses): no red formulas, lecture quizzes 10-12. Missing uploads from him: comm lecture 6
   (23/11 - what came was a copy of practice 6), linear lectures 4-6, micro practice 4, Java practice 6.
   Rewrites started (Gemini, kept only if longer): micro L3 22d7530f, comm L5 part B 214c8956.
+- 28/11 night, his decision: the system runs WITHOUT Claude. Both scheduled tasks that fired into this long session
+  (weekly exercise core trig_01WjXFp2jNaGGUNdHbYM1XpA, random-signals reminder trig_01KEuSu8smDFenkyEzW3DmZb) are
+  DISABLED (not deleted) - they cost most of his quota. Uploads are handled by GitHub Actions + Gemini only
+  (process.yml, hourly queue.yml retries). Claude only when he asks.
