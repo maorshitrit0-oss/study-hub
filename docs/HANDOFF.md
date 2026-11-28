@@ -1363,3 +1363,15 @@ Also 25/11: missing_for() counted completions with an empty state (no v2 / audit
     set duplicate=true (hidden; hub.py exercises now accepts "duplicate"). Logical effort is not taught yet
     (only the TA notebook in practice 5; notation there: h = stage effort, f_i = h/g_i).
   - Remaining by hand: comm ~67, linear ~97; micro L3 rewrite; predicted questions / expected exam; final audit.
+- 28/11 night - his bottom line ("finish tonight, message by 07:00"; he is at 40% of the weekly quota): NO more
+  hand re-solving of old exercise banks. Done today: comm assignments; linear 29 exercises by hand (sheet 10,
+  8-1-1, hw3, refresh, hw4, exam 17.2.20 - chapters/fixes/linear_*_2811.py); the other 67 linear file exercises
+  flagged uncertain (chapters/mark_2811_lin_unchecked.json). Waves finished in study order: week 1 (chiral sign -
+  the sheet uses e^{-jwt}), weeks 3-4 checked against sources, week 6 exam 20.03.24 Q2 = SERIES stub (rewritten
+  from the official solution), week 6 list +1 exam question, 2 predicted TL questions, forecast up to lecture 6.
+  BUG found: publish inputs[chapter] must be a PATH (chapters/x.json), never the JSON text (runs failed silently).
+  coverage --replace takes "col" (summary_md). Rules for every new upload: lecture quiz 10-12 (author prompt +
+  hub cap [:12]); the same link uploaded twice to a course is refused (web actions.ts).
+  Audit 28/11 night (all courses): no red formulas, lecture quizzes 10-12. Missing uploads from him: comm lecture 6
+  (23/11 - what came was a copy of practice 6), linear lectures 4-6, micro practice 4, Java practice 6.
+  Rewrites started (Gemini, kept only if longer): micro L3 22d7530f, comm L5 part B 214c8956.
