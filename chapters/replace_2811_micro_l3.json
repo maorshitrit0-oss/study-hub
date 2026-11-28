@@ -1,0 +1,8 @@
+[
+ {
+  "id": "22d7530f-a35b-4973-ae8f-b781be721309",
+  "find": "\\text{vTaskDelay}(\\text{pdMS_TO_TICKS}(\\text{ms}))",
+  "repl": "\\texttt{vTaskDelay(pdMS\\_TO\\_TICKS(ms))}",
+  "all": true
+ }
+]
