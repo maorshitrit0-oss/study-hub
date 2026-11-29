@@ -1391,3 +1391,8 @@ Also 25/11: missing_for() counted completions with an empty state (no v2 / audit
   signals 1 (A vs B: cannot be determined in general). Still flagged on purpose: rnd 890a8285 (3 vs 1/3 in the
   reconstructions), comm 007ca677 part ה. The optional file bank outside the week lists is NOT all hand-checked
   (linear: 67 flagged uncertain).
+- 29/11: Supabase storage alert (75%). storage_report.py --orphans [delete] (files no row points to, older than 2 days);
+  with his approval deleted 551 orphan files, 151 MB (4 duplicate recordings, slides of dropped duplicate lessons,
+  1 pdf): 773 MB -> 622 MB (~61%). A weekly automatic orphan delete was NOT added (needs his explicit approval).
+  Biggest: materials 366 MB (course PDFs), lessons 161 MB (slides), sources 88 MB (uploaded recordings). Zoom links
+  use no storage - uploaded files do (~40 MB each).
