@@ -8,6 +8,7 @@ import os
 from supabase import create_client
 
 PAGE = 1000
+AGE = {}
 
 
 def walk(store, prefix=""):
@@ -20,6 +21,7 @@ def walk(store, prefix=""):
                 out += walk(store, path)
             else:
                 out.append((path, int((it.get("metadata") or {}).get("size") or 0)))
+                AGE[path] = it.get("created_at") or ""
         if len(items) < PAGE:
             return out
         offset += PAGE
@@ -36,9 +38,11 @@ def orphans(delete=False):
     lids = {l["id"] for l in lessons}
     srcs = {l["source_path"] for l in lessons if l.get("source_path")}
     out = []
+    import datetime
+    cutoff = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=2)).isoformat()
     for p, n in files:
         parts = p.split("/")
-        if len(parts) < 3:
+        if len(parts) < 3 or not AGE.get(p) or AGE[p] > cutoff:  # never a file of the last 2 days (an upload in progress)
             continue
         top = parts[1]
         if top == "sources" and p not in srcs:
