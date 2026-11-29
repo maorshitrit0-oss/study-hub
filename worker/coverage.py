@@ -263,17 +263,19 @@ def _tokens(t):
     return set(re.findall(r"[\w\\]+", t))
 
 
-def consolidate(md):
+def consolidate(md, level=2):
     """29/11: the chapter with every topic once, in lecture order. The model only GROUPS the existing sections; the text is
     moved verbatim, and a paragraph is dropped only when an earlier kept one already holds its words, formulas and slides
     (so nothing can be lost or changed). Returns (new_md, why_not)."""
     from google.genai import types
     body = body_of(md)
     tail = md[len(body):]
-    cut = [m.start() for m in re.finditer(r"(?m)^## ", body)]
-    if len(cut) < 3:
+    hx = "#" * level + " "
+    cut = [m.start() for m in re.finditer(r"(?m)^" + hx, body)]
+    if len(cut) < (3 if level == 2 else 2):
         return None, "few sections"
-    secs = ([body[:cut[0]]] if body[:cut[0]].strip() else []) + [body[a:b] for a, b in zip(cut, cut[1:] + [len(body)])]
+    pre = body[:cut[0]]  # text before the first heading stays first, untouched
+    secs = [body[a:b] for a, b in zip(cut, cut[1:] + [len(body)])]
     numbered = "\n\n".join(f"[[S{i}]]\n{t}" for i, t in enumerate(secs))
     out = author._generate_json([types.Part.from_text(text=numbered)], CONSOLIDATE, TOPICS_SCHEMA, "MEDIUM")
     topics = out.get("topics") or []
@@ -302,10 +304,10 @@ def consolidate(md):
         for i in ids:
             t = secs[i]
             first = t.split("\n", 1)
-            head = first[0] if first[0].startswith("## ") else ""
+            head = first[0] if first[0].startswith(hx) else ""
             rest = first[1] if head and len(first) > 1 else (t if not head else "")
             if not title and head:
-                title = re.sub(r"\s*[-–(]*\s*המשך\s*\)?\s*$", "", head[3:]).strip()
+                title = re.sub(r"\s*[-–(]*\s*המשך\s*\)?\s*$", "", head[len(hx):]).strip()
             for p in _paras(rest):
                 tok, fm, sl = _tokens(p), forms(p), set(re.findall(r"\(slide:(\d+)\)", p))
                 img_only = bool(re.fullmatch(r"\s*!\[[^\]]*\]\(slide:\d+\)\s*", p))
@@ -321,8 +323,10 @@ def consolidate(md):
                 kept_form |= fm
                 kept_sl |= sl
         if chunk:
-            parts_out.append((f"## {title}\n\n" if title else "") + "\n\n".join(chunk))
-    new = "\n\n".join(parts_out).strip() + "\n"
+            parts_out.append((f"{hx}{title}\n\n" if title else "") + "\n\n".join(chunk))
+    new = (pre.strip() + "\n\n" if pre.strip() else "") + "\n\n".join(parts_out).strip() + "\n"
+    for p in _paras(pre):
+        kept_form |= forms(p)
     old_f, new_f = forms(body), forms(new)
     if old_f - new_f:
         return None, f"formulas lost {list(old_f - new_f)[:2]}"
@@ -334,10 +338,42 @@ def consolidate(md):
     return new + tail, ""
 
 
+def consolidate_sub(md):
+    """Second level: inside each ## topic whose ### sub-topics repeat, the same grouping at ### level."""
+    body = body_of(md)
+    tail = md[len(body):]
+    cut = [m.start() for m in re.finditer(r"(?m)^## ", body)]
+    if not cut:
+        return None, "no topics"
+    pieces = [body[:cut[0]]] + [body[a:b] for a, b in zip(cut, cut[1:] + [len(body)])]
+    changed = 0
+    for k, t in enumerate(pieces):
+        heads = [re.sub(r"[\d.)(]+|המשך|[-–:]|\s+", " ", h).strip() for h in re.findall(r"(?m)^### (.+)$", t)]
+        if not any(n > 1 for n in collections.Counter(heads).values()) and "המשך" not in "".join(heads):
+            continue
+        first = t.split("\n", 1)
+        if not first[0].startswith("## ") or len(first) < 2:
+            continue
+        new, why = consolidate(first[1], level=3)
+        if new:
+            pieces[k] = first[0] + "\n\n" + new
+            changed += 1
+        else:
+            print(f"::warning title=Consolidate###::{first[0][:40]}: kept ({why})", flush=True)
+    if not changed:
+        return None, "no sub-topic merged"
+    return "\n\n".join(p.strip("\n") for p in pieces if p.strip()) + "\n" + tail, ""
+
+
 def consolidate_lesson(sb, l):
     md = l.get("chapter_md") or ""
     before = dup_score(body_of(md))
     new, why = consolidate(md)
+    if new is None and "not better" in why:
+        new, why = None, why
+    sub, why2 = consolidate_sub(new or md)
+    if sub:
+        new, why = sub, ""
     if new is None:
         print(f"::warning title=Consolidate::{l['id'][:8]} kept ({why}); score {before}", flush=True)
         return False

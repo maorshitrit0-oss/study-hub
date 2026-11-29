@@ -564,6 +564,8 @@ def complete_chapter(job, chapter_md, short, by):
                     new = merged
                 else:
                     print(f"::warning title=Consolidate::kept ({why})", flush=True)
+                sub, _ = coverage.consolidate_sub(new)  # repeated ### sub-topics inside a topic
+                new = sub or new
         except Exception as e:  # noqa: BLE001
             print(f"::warning title=Consolidate::{str(e)[:200]}", flush=True)
         return new
