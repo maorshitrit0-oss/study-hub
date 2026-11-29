@@ -214,6 +214,77 @@ def ask(prompt, chapter, text, snaps):
     return md, qs
 
 
+def dup_score(md):
+    """29/11 (his report: waves L5 "everything repeats"): repeated topic headings + "המשך" headings + repeated slides +
+    slides out of order. 0 = clean; a chapter written in parts and then completed / audited scores 10-50."""
+    heads = [re.sub(r"[\d.)(]+|המשך|[-–:]|\s+", " ", h).strip() for h in re.findall(r"(?m)^#{2,3} (.+)$", md)]
+    rep = sum(n - 1 for n in collections.Counter(heads).values() if n > 1)
+    cont = len(re.findall(r"(?m)^#{2,3} .*המשך", md))
+    sl = [int(x) for x in re.findall(r"\(slide:(\d+)\)", md)]
+    dup_sl = sum(n - 1 for n in collections.Counter(sl).values() if n > 1)
+    back, top = 0, 0
+    for x in sl:
+        if x < top - 5:
+            back += 1
+        top = max(top, x)
+    return rep + cont + dup_sl + back
+
+
+CONSOLIDATE = """קיבלת פרק קריאה של שיעור באוניברסיטה. הפרק נכתב בחלקים ואחר כך נוספו לו השלמות, ולכן יש בו בעיות מבנה:
+אותו נושא מופיע כמה פעמים (כותרות "המשך", אותו הסבר פעמיים), קטעים נוספו בסוף במקום בנושא שלהם, ותמונות שקפים חוזרות
+או מופיעות לא לפי הסדר. הסטודנט קורא את הפרק במקום ההרצאה, והחזרות מבלבלות אותו.
+
+המשימה: לסדר מחדש את הפרק לפרק אחד רציף, בלי לאבד אף פרט.
+1. כל נושא פעם אחת בלבד, בסדר שבו הוא נלמד בהרצאה (מספרי השקפים slide:N הם עוגן לסדר – מהקטן לגדול).
+2. כשאותו נושא מופיע כמה פעמים – מאחדים לקטע אחד שמכיל את **כל** הפרטים מכל המופעים: כל הגדרה, מספר, יחידה, הנחה,
+   שלב בפיתוח, דוגמה, תרגיל (עם כל הנתונים), הערה או הכרזה של המרצה, ⚠️ והערות. מה שחוזר מילה במילה או באותו תוכן – פעם אחת.
+3. כל תמונה ![...](slide:N) – בדיוק פעם אחת, במקום שבו הנושא שלה מוסבר.
+4. אסור לסכם, לקצר הסברים, להוסיף תוכן חדש או לשנות נוסחה. כל נוסחה נשארת כתובה בדיוק כמו במקור (LaTeX בתוך $...$ או $$...$$).
+5. כותרות: ## לנושא, ### לתת-נושא, בלי "המשך". שומרים את סימני ⭐, 📌, 💡, ⚠️ והטבלאות כמו שהם.
+6. כתוב בעברית בדיוק כמו המקור. החזר JSON עם השדה md בלבד (הפרק המלא), ו-questions כרשימה ריקה."""
+
+
+def consolidate(md):
+    """The chapter with every topic once, in lecture order, nothing lost. Returns (new_md, why_not) - new_md None when a
+    guard fails (a slide or formula missing, or the text shrank too much): the stored chapter then stays as it is."""
+    from google.genai import types
+    body = body_of(md)
+    tail = md[len(body):]
+    out = author._generate_json([types.Part.from_text(text=body)], CONSOLIDATE, SCHEMA, "MEDIUM")
+    new = (out.get("md") or "").strip()
+    if not new:
+        return None, "empty"
+    new = author.normalize_math(new).replace("\x00", "")
+    norm = lambda f: re.sub(r"\s+", "", f)  # noqa: E731
+    forms = lambda t: {norm(f) for f in re.findall(r"\$\$(.+?)\$\$|\$([^$\n]+?)\$", t, re.S) for f in f if f and len(norm(f)) > 3}  # noqa: E731
+    old_f, new_f = forms(body), forms(new)
+    lost_f = old_f - new_f
+    old_s, new_s = set(re.findall(r"\(slide:(\d+)\)", body)), set(re.findall(r"\(slide:(\d+)\)", new))
+    if old_s - new_s:
+        return None, f"slides lost {sorted(old_s - new_s, key=int)[:8]}"
+    if len(lost_f) > max(2, 0.03 * len(old_f)):
+        return None, f"{len(lost_f)}/{len(old_f)} formulas lost, e.g. {list(lost_f)[:2]}"
+    if len(new) < 0.6 * len(body):
+        return None, f"too short {len(new)} < 0.6*{len(body)}"
+    if dup_score(new) >= dup_score(body):
+        return None, f"not better ({dup_score(new)} >= {dup_score(body)})"
+    return new + tail, ""
+
+
+def consolidate_lesson(sb, l):
+    md = l.get("chapter_md") or ""
+    before = dup_score(body_of(md))
+    new, why = consolidate(md)
+    if new is None:
+        print(f"::warning title=Consolidate::{l['id'][:8]} kept ({why}); score {before}", flush=True)
+        return False
+    sb.storage.from_(BUCKET).upload(f"{l['user_id']}/lessons/{l['id']}/chapter_before_consolidate.md", md.encode("utf-8"),
+                                    {"content-type": "text/markdown; charset=utf-8", "upsert": "true"})
+    sb.table("lessons").update({"chapter_md": new}).eq("id", l["id"]).execute()
+    print(f"::notice title=Consolidate::{l['id'][:8]} {len(body_of(md))} -> {len(body_of(new))} chars, score {before} -> {dup_score(body_of(new))}", flush=True)
+    return True
+
+
 def write(sb, lesson, course, chapter=None):
     """All parts of one lesson -> (markdown, questions). chapter=None: full chapter; else only what is missing."""
     tr = lesson["transcript"]
@@ -2228,7 +2299,7 @@ if __name__ == "__main__":
             md = r.get("chapter_md") or ""
             for m in re.finditer(re.escape(needle), md):
                 print(f"@@X {r['id']} {m.start()} " + json.dumps(md[max(0, m.start() - 250):m.end() + 250], ensure_ascii=False), flush=True)
-    elif "--dupscan" in sys.argv:  # 29/11 (his report: waves L5 repeats itself): repeated topics / slides per chapter
+    elif "--dupscan" in sys.argv:  # 29/11 (his report: waves L5 repeats itself): dup_score per chapter
         key = sys.argv[sys.argv.index("--dupscan") + 1]
         for c in s.table("courses").select("id, name, kind").eq("archived", False).execute().data:
             if not (key == "all" or name_match(key, c["name"])) or c.get("kind") == "lab":
@@ -2237,18 +2308,27 @@ if __name__ == "__main__":
                 md = body_of(l.get("chapter_md") or "")
                 if len(md) < 2000 or (l.get("title") or "").startswith("📦"):
                     continue
-                heads = [re.sub(r"[\d.)(]+|המשך|[-–:]|\s+", " ", h).strip() for h in re.findall(r"(?m)^#{2,3} (.+)$", md)]
-                rep = sum(n - 1 for n in collections.Counter(heads).values() if n > 1)
-                cont = len(re.findall(r"(?m)^#{2,3} .*המשך", md))
-                sl = [int(x) for x in re.findall(r"\(slide:(\d+)\)", md)]
-                dup_sl = sum(n - 1 for n in collections.Counter(sl).values() if n > 1)
-                back, top = 0, 0
-                for x in sl:
-                    if x < top - 5:
-                        back += 1
-                    top = max(top, x)
-                score = rep + cont + dup_sl + back
-                print(f"@@D {json.dumps({'course': c['name'], 'id': l['id'], 'kind': l['kind'], 'n': l['number'], 'len': len(md), 'rep_heads': rep, 'cont': cont, 'dup_slides': dup_sl, 'back_slides': back, 'score': score}, ensure_ascii=False)}", flush=True)
+                print(f"@@D {json.dumps({'course': c['name'], 'id': l['id'], 'kind': l['kind'], 'n': l['number'], 'len': len(md), 'score': dup_score(md)}, ensure_ascii=False)}", flush=True)
+    elif "--consolidate" in sys.argv:  # 29/11: "--consolidate <lesson id prefixes, comma> | <course> [min score]"
+        key = sys.argv[sys.argv.index("--consolidate") + 1]
+        mn = int(sys.argv[-1]) if sys.argv[-1].isdigit() else 5
+        done = 0
+        for c in s.table("courses").select("id, name, kind").eq("archived", False).execute().data:
+            if c.get("kind") == "lab":
+                continue
+            for l in s.table("lessons").select("id, user_id, kind, number, title, chapter_md").eq("course_id", c["id"]).execute().data:
+                byid = any(l["id"].startswith(k) for k in key.split(",") if len(k) >= 8)
+                if not byid and not (key == "all" or name_match(key, c["name"])):
+                    continue
+                if (l.get("title") or "").startswith("📦") or len(body_of(l.get("chapter_md") or "")) < 2000:
+                    continue
+                if not byid and dup_score(body_of(l["chapter_md"])) < mn:
+                    continue
+                try:
+                    done += consolidate_lesson(s, l)
+                except Exception as e:  # noqa: BLE001 - next chapter
+                    print(f"::warning title=Consolidate::{l['id'][:8]} failed: {str(e)[:200]}", flush=True)
+        print(f"::notice title=Consolidate::{done} chapters rewritten", flush=True)
     elif "--dupruns" in sys.argv:  # 28/11: "--dupruns <course|all> [dry]" - repeated runs of a chapter dropped (dedupe_runs)
         key = sys.argv[sys.argv.index("--dupruns") + 1]
         dry = sys.argv[-1] == "dry"
