@@ -11,6 +11,7 @@ Order: the course he studies next by the timetable first (hub.next_class), and w
 Called from queue_runner.run() only when no new lesson is waiting; one lesson per call; on quota/overload it stops and
 the next run continues. Thursday evening: a push if a lesson he needs by Friday is still not ready.
 """
+import collections
 import io
 import json
 import re
@@ -2227,6 +2228,27 @@ if __name__ == "__main__":
             md = r.get("chapter_md") or ""
             for m in re.finditer(re.escape(needle), md):
                 print(f"@@X {r['id']} {m.start()} " + json.dumps(md[max(0, m.start() - 250):m.end() + 250], ensure_ascii=False), flush=True)
+    elif "--dupscan" in sys.argv:  # 29/11 (his report: waves L5 repeats itself): repeated topics / slides per chapter
+        key = sys.argv[sys.argv.index("--dupscan") + 1]
+        for c in s.table("courses").select("id, name, kind").eq("archived", False).execute().data:
+            if not (key == "all" or name_match(key, c["name"])) or c.get("kind") == "lab":
+                continue
+            for l in s.table("lessons").select("id, kind, number, title, chapter_md").eq("course_id", c["id"]).in_("kind", ["lecture", "practice", "other"]).execute().data:
+                md = body_of(l.get("chapter_md") or "")
+                if len(md) < 2000 or (l.get("title") or "").startswith("📦"):
+                    continue
+                heads = [re.sub(r"[\d.)(]+|המשך|[-–:]|\s+", " ", h).strip() for h in re.findall(r"(?m)^#{2,3} (.+)$", md)]
+                rep = sum(n - 1 for n in collections.Counter(heads).values() if n > 1)
+                cont = len(re.findall(r"(?m)^#{2,3} .*המשך", md))
+                sl = [int(x) for x in re.findall(r"\(slide:(\d+)\)", md)]
+                dup_sl = sum(n - 1 for n in collections.Counter(sl).values() if n > 1)
+                back, top = 0, 0
+                for x in sl:
+                    if x < top - 5:
+                        back += 1
+                    top = max(top, x)
+                score = rep + cont + dup_sl + back
+                print(f"@@D {json.dumps({'course': c['name'], 'id': l['id'], 'kind': l['kind'], 'n': l['number'], 'len': len(md), 'rep_heads': rep, 'cont': cont, 'dup_slides': dup_sl, 'back_slides': back, 'score': score}, ensure_ascii=False)}", flush=True)
     elif "--dupruns" in sys.argv:  # 28/11: "--dupruns <course|all> [dry]" - repeated runs of a chapter dropped (dedupe_runs)
         key = sys.argv[sys.argv.index("--dupruns") + 1]
         dry = sys.argv[-1] == "dry"
