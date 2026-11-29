@@ -1396,3 +1396,10 @@ Also 25/11: missing_for() counted completions with an empty state (no v2 / audit
   1 pdf): 773 MB -> 622 MB (~61%). A weekly automatic orphan delete was NOT added (needs his explicit approval).
   Biggest: materials 366 MB (course PDFs), lessons 161 MB (slides), sources 88 MB (uploaded recordings). Zoom links
   use no storage - uploaded files do (~40 MB each).
+- 29/11 his report "waves L5: everything repeats, a slide-11 image at the end after slide 48": chapters written in
+  parts + completions + audits had topics scattered ("המשך", sections appended at the end). New: coverage.dup_score,
+  --dupscan, --consolidate (model only GROUPS sections; text moved verbatim; a paragraph dropped only if an earlier
+  kept one holds its words, formulas and slides; backup chapter_before_consolidate.md) + consolidate_sub (### level).
+  Run on all courses: 44 chapters with duplicates -> 44 rewritten passes (waves L2 47->3, L5 44->2, L6 44->10, digital
+  L3 29->2...). Left as is: waves L3 (score only from slide numbering of the merged completion), chapters whose
+  "repeats" are per-topic template headings. The pipeline now consolidates every new chapter after the audit.
