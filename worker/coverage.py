@@ -218,7 +218,8 @@ def dup_score(md):
     """29/11 (his report: waves L5 "everything repeats"): repeated topic headings + "המשך" headings + repeated slides +
     slides out of order. 0 = clean; a chapter written in parts and then completed / audited scores 10-50."""
     heads = [re.sub(r"[\d.)(]+|המשך|[-–:]|\s+", " ", h).strip() for h in re.findall(r"(?m)^#{2,3} (.+)$", md)]
-    rep = sum(n - 1 for n in collections.Counter(heads).values() if n > 1)
+    template = {"רקע", "הסבר המרצה", "ההסבר של המרצה", "דוגמה", "פתרון", "סיכום", "הסבר"}  # per-topic sub-headings
+    rep = sum(n - 1 for h, n in collections.Counter(heads).items() if n > 1 and h not in template)
     cont = len(re.findall(r"(?m)^#{2,3} .*המשך", md))
     sl = [int(x) for x in re.findall(r"\(slide:(\d+)\)", md)]
     dup_sl = sum(n - 1 for n in collections.Counter(sl).values() if n > 1)
