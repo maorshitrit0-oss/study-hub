@@ -25,7 +25,44 @@ def walk(store, prefix=""):
         offset += PAGE
 
 
+def orphans(delete=False):
+    """28/11: files no row points to - copies of a recording uploaded twice, folders of lessons that were deleted as
+    duplicates (his approval), material files whose row is gone. Lists them; removes them only with 'delete'."""
+    sb = create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_KEY"])
+    store = sb.storage.from_("study")
+    files = walk(store)
+    lessons = sb.table("lessons").select("id, source_path").execute().data
+    mats = {m["storage_path"] for m in sb.table("materials").select("storage_path").execute().data}
+    lids = {l["id"] for l in lessons}
+    srcs = {l["source_path"] for l in lessons if l.get("source_path")}
+    out = []
+    for p, n in files:
+        parts = p.split("/")
+        if len(parts) < 3:
+            continue
+        top = parts[1]
+        if top == "sources" and p not in srcs:
+            out.append((p, n))
+        elif top == "lessons" and parts[2] not in lids:
+            out.append((p, n))
+        elif top == "materials" and len(parts) == 4 and parts[3][:1].isdigit() and p not in mats:  # an upload
+            out.append((p, n))
+    mb = lambda n: f"{n / 1024 ** 2:.1f}MB"  # noqa: E731
+    by = collections.Counter(p.split("/")[1] for p, _ in out)
+    print(f"::notice title=Orphans::{len(out)} files, {mb(sum(n for _, n in out))}; " + "; ".join(f"{k} {v}" for k, v in by.items()))
+    for p, n in sorted(out, key=lambda x: -x[1])[:40]:
+        print(f"ORPHAN {mb(n)} {p}")
+    if delete and out:
+        paths = [p for p, _ in out]
+        for i in range(0, len(paths), 100):
+            store.remove(paths[i:i + 100])
+        print(f"::notice title=Orphans removed::{len(paths)} files, {mb(sum(n for _, n in out))}")
+
+
 def main():
+    import sys
+    if "--orphans" in sys.argv:
+        return orphans("delete" in sys.argv)
     sb = create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_KEY"])
     files = walk(sb.storage.from_("study"))
     mb = lambda n: f"{n / 1024 ** 2:.0f}MB"  # noqa: E731
