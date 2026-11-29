@@ -556,6 +556,16 @@ def complete_chapter(job, chapter_md, short, by):
             new = job.sb.table("lessons").select("chapter_md").eq("id", les["id"]).execute().data[0]["chapter_md"] or new
         except Exception as e:  # noqa: BLE001
             print(f"::warning title=Boards::{str(e)[:200]}", flush=True)
+        try:  # 29/11 (his report: waves L5 repeated itself): one section per topic, in lecture order, nothing lost
+            if coverage.dup_score(coverage.body_of(new)) >= 5:
+                job.sb.table("lessons").update({"progress": "מאחד נושאים שחוזרים - כל נושא פעם אחת, לפי סדר ההרצאה"}).eq("id", les["id"]).execute()
+                merged, why = coverage.consolidate(new)
+                if merged:
+                    new = merged
+                else:
+                    print(f"::warning title=Consolidate::kept ({why})", flush=True)
+        except Exception as e:  # noqa: BLE001
+            print(f"::warning title=Consolidate::{str(e)[:200]}", flush=True)
         return new
     except Exception as e:  # noqa: BLE001
         print(f"::warning title=Audit::{str(e)[:200]} - the coverage queue checks it later", flush=True)
