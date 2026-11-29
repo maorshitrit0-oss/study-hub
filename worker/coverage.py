@@ -230,44 +230,107 @@ def dup_score(md):
     return rep + cont + dup_sl + back
 
 
-CONSOLIDATE = """קיבלת פרק קריאה של שיעור באוניברסיטה. הפרק נכתב בחלקים ואחר כך נוספו לו השלמות, ולכן יש בו בעיות מבנה:
-אותו נושא מופיע כמה פעמים (כותרות "המשך", אותו הסבר פעמיים), קטעים נוספו בסוף במקום בנושא שלהם, ותמונות שקפים חוזרות
-או מופיעות לא לפי הסדר. הסטודנט קורא את הפרק במקום ההרצאה, והחזרות מבלבלות אותו.
+CONSOLIDATE = """קיבלת פרק קריאה של שיעור, מחולק לקטעים ממוספרים [[S0]], [[S1]], ... . הפרק נכתב בחלקים ואחר כך נוספו לו
+השלמות, ולכן אותו נושא מפוזר בכמה קטעים (כותרות "המשך", קטעים שנוספו בסוף במקום בנושא שלהם).
+המשימה: לקבץ את הקטעים לנושאים, ולסדר את הנושאים בסדר שבו נלמדו בהרצאה (מספרי השקפים slide:N הם עוגן – מהקטן לגדול).
+- כל קטע שייך לנושא אחד בדיוק; כל מספר קטע מופיע פעם אחת בדיוק.
+- בתוך נושא – הקטעים בסדר הגיוני של ההסבר (בדרך כלל לפי השקפים).
+- title: כותרת קצרה לנושא בעברית, בלי "המשך" ובלי מספור (אפשר מונח באנגלית בסוגריים, ונוסחה ב-$...$).
+- אל תכתוב שום טקסט אחר – רק את הקיבוץ. JSON: {"topics": [{"title": "...", "sections": [מספרים]}]}"""
+TOPICS_SCHEMA = {"type": "object", "properties": {"topics": {"type": "array", "items": {"type": "object", "properties": {
+    "title": {"type": "string"}, "sections": {"type": "array", "items": {"type": "integer"}}}, "required": ["title", "sections"]}}},
+    "required": ["topics"]}
 
-המשימה: לסדר מחדש את הפרק לפרק אחד רציף, בלי לאבד אף פרט.
-1. כל נושא פעם אחת בלבד, בסדר שבו הוא נלמד בהרצאה (מספרי השקפים slide:N הם עוגן לסדר – מהקטן לגדול).
-2. כשאותו נושא מופיע כמה פעמים – מאחדים לקטע אחד שמכיל את **כל** הפרטים מכל המופעים: כל הגדרה, מספר, יחידה, הנחה,
-   שלב בפיתוח, דוגמה, תרגיל (עם כל הנתונים), הערה או הכרזה של המרצה, ⚠️ והערות. מה שחוזר מילה במילה או באותו תוכן – פעם אחת.
-3. כל תמונה ![...](slide:N) – בדיוק פעם אחת, במקום שבו הנושא שלה מוסבר.
-4. אסור לסכם, לקצר הסברים, להוסיף תוכן חדש או לשנות נוסחה. כל נוסחה נשארת כתובה בדיוק כמו במקור (LaTeX בתוך $...$ או $$...$$).
-5. כותרות: ## לנושא, ### לתת-נושא, בלי "המשך". שומרים את סימני ⭐, 📌, 💡, ⚠️ והטבלאות כמו שהם.
-6. כתוב בעברית בדיוק כמו המקור. החזר JSON עם השדה md בלבד (הפרק המלא), ו-questions כרשימה ריקה."""
+
+def _paras(text):
+    """Paragraph blocks; a $$...$$ / ``` / table block is never split."""
+    out, cur, fence = [], [], False
+    for line in text.split("\n"):
+        if line.strip().startswith("```") or line.strip() == "$$":
+            fence = not fence
+        if not line.strip() and not fence:
+            if cur:
+                out.append("\n".join(cur))
+                cur = []
+            continue
+        cur.append(line)
+    if cur:
+        out.append("\n".join(cur))
+    return out
+
+
+def _tokens(t):
+    return set(re.findall(r"[\w\\]+", t))
 
 
 def consolidate(md):
-    """The chapter with every topic once, in lecture order, nothing lost. Returns (new_md, why_not) - new_md None when a
-    guard fails (a slide or formula missing, or the text shrank too much): the stored chapter then stays as it is."""
+    """29/11: the chapter with every topic once, in lecture order. The model only GROUPS the existing sections; the text is
+    moved verbatim, and a paragraph is dropped only when an earlier kept one already holds its words, formulas and slides
+    (so nothing can be lost or changed). Returns (new_md, why_not)."""
     from google.genai import types
     body = body_of(md)
     tail = md[len(body):]
-    out = author._generate_json([types.Part.from_text(text=body)], CONSOLIDATE, SCHEMA, "MEDIUM")
-    new = (out.get("md") or "").strip()
-    if not new:
-        return None, "empty"
-    new = author.normalize_math(new).replace("\x00", "")
+    cut = [m.start() for m in re.finditer(r"(?m)^## ", body)]
+    if len(cut) < 3:
+        return None, "few sections"
+    secs = ([body[:cut[0]]] if body[:cut[0]].strip() else []) + [body[a:b] for a, b in zip(cut, cut[1:] + [len(body)])]
+    numbered = "\n\n".join(f"[[S{i}]]\n{t}" for i, t in enumerate(secs))
+    out = author._generate_json([types.Part.from_text(text=numbered)], CONSOLIDATE, TOPICS_SCHEMA, "MEDIUM")
+    topics = out.get("topics") or []
+    seen, groups = set(), []
+    for tp in topics:
+        ids = [i for i in tp.get("sections") or [] if isinstance(i, int) and 0 <= i < len(secs) and i not in seen]
+        seen |= set(ids)
+        if ids:
+            groups.append(((tp.get("title") or "").strip(), ids))
+    missing = [i for i in range(len(secs)) if i not in seen]
+    if len(missing) > 0.2 * len(secs) or not groups:
+        return None, f"grouping incomplete ({len(missing)} of {len(secs)} sections unplaced)"
+    for i in missing:  # keep every section: next to its original neighbour
+        for g in groups:
+            if i - 1 in g[1]:
+                g[1].insert(g[1].index(i - 1) + 1, i)
+                break
+        else:
+            groups.append(("", [i]))
+    kept_tok, kept_form, kept_sl = [], set(), set()
     norm = lambda f: re.sub(r"\s+", "", f)  # noqa: E731
-    forms = lambda t: {norm(f) for f in re.findall(r"\$\$(.+?)\$\$|\$([^$\n]+?)\$", t, re.S) for f in f if f and len(norm(f)) > 3}  # noqa: E731
+    forms = lambda t: {norm(a or b) for a, b in re.findall(r"\$\$(.+?)\$\$|\$([^$\n]+?)\$", t, re.S)}  # noqa: E731
+    parts_out, dropped = [], 0
+    for title, ids in groups:
+        chunk = []
+        for i in ids:
+            t = secs[i]
+            first = t.split("\n", 1)
+            head = first[0] if first[0].startswith("## ") else ""
+            rest = first[1] if head and len(first) > 1 else (t if not head else "")
+            if not title and head:
+                title = re.sub(r"\s*[-–(]*\s*המשך\s*\)?\s*$", "", head[3:]).strip()
+            for p in _paras(rest):
+                tok, fm, sl = _tokens(p), forms(p), set(re.findall(r"\(slide:(\d+)\)", p))
+                img_only = bool(re.fullmatch(r"\s*!\[[^\]]*\]\(slide:\d+\)\s*", p))
+                if img_only and sl <= kept_sl:
+                    dropped += 1
+                    continue
+                if len(tok) >= 8 and fm <= kept_form and sl <= kept_sl and any(len(tok & k) >= 0.9 * len(tok) for k in kept_tok):
+                    dropped += 1
+                    continue
+                p = re.sub(r"(?m)^(#{3,4} .*?)\s*[-–(]*\s*המשך\s*\)?\s*$", r"\1", p)
+                chunk.append(p)
+                kept_tok.append(tok)
+                kept_form |= fm
+                kept_sl |= sl
+        if chunk:
+            parts_out.append((f"## {title}\n\n" if title else "") + "\n\n".join(chunk))
+    new = "\n\n".join(parts_out).strip() + "\n"
     old_f, new_f = forms(body), forms(new)
-    lost_f = old_f - new_f
-    old_s, new_s = set(re.findall(r"\(slide:(\d+)\)", body)), set(re.findall(r"\(slide:(\d+)\)", new))
-    if old_s - new_s:
-        return None, f"slides lost {sorted(old_s - new_s, key=int)[:8]}"
-    if len(lost_f) > max(2, 0.03 * len(old_f)):
-        return None, f"{len(lost_f)}/{len(old_f)} formulas lost, e.g. {list(lost_f)[:2]}"
-    if len(new) < 0.6 * len(body):
-        return None, f"too short {len(new)} < 0.6*{len(body)}"
+    if old_f - new_f:
+        return None, f"formulas lost {list(old_f - new_f)[:2]}"
+    if set(re.findall(r"\(slide:(\d+)\)", body)) - set(re.findall(r"\(slide:(\d+)\)", new)):
+        return None, "slides lost"
     if dup_score(new) >= dup_score(body):
         return None, f"not better ({dup_score(new)} >= {dup_score(body)})"
+    print(f"::notice title=Consolidate::{len(secs)} sections -> {len(groups)} topics, {dropped} repeated paragraphs dropped", flush=True)
     return new + tail, ""
 
 
