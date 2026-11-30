@@ -157,6 +157,7 @@ jobs:
           if [ "$INSPECT" = "media-sizes" ]; then python mediastore.py sizes; exit $?; fi
           if [ "$INSPECT" = "media-dedupe" ]; then python mediastore.py dedupe $TITLE; exit $?; fi
           if [ "$INSPECT" = "queue-candidates" ]; then python -c "import hub, queue_runner; r = queue_runner.candidates(hub.db()); print(\"::notice title=Candidates::\", len(r), [(x['id'][:8], x['status'], m) for x, m in r][:30])"; exit $?; fi
+          if [ "$INSPECT" = "expand" ]; then python expand.py ${TITLE:+--dry} "${COURSE:-.}"; exit $?; fi
           if [ "$INSPECT" = "media-move" ]; then python mediastore.py move; exit $?; fi
           if [ "$INSPECT" = "media-test" ]; then python mediastore.py test; exit $?; fi
           if [ "$INSPECT" = "requeue" ]; then python hub.py requeue "$COURSE" "$KIND" "$NUMBER"; python queue_runner.py; exit $?; fi

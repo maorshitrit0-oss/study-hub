@@ -356,6 +356,15 @@ def run():
             coverage.merge_extra_all(sb)
         except Exception as e:  # noqa: BLE001
             print(f"::warning title=Extra::{str(e)[:200]}", flush=True)
+    if not waiting_lesson:
+        try:  # his request 30/11/2026: every open week-set exercise expanded (expand.py), a few per round
+            import expand
+            expand.step(sb)
+        except Exception as e:  # noqa: BLE001
+            print(f"::warning title=Expand::{author.friendly_error(e)[:200]}", flush=True)
+            if is_quota(e):
+                block_quota(sb)
+                return "quota"
     try:  # weeks still missing their exercise set (weekset.py)
         import weekset
         if maint:
