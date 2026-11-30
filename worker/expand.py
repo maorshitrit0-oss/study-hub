@@ -129,6 +129,7 @@ def expand(sb, c, ids, dry=False):
                           for j, r in enumerate(batch)], ensure_ascii=False)
     items = author._generate_json([types.Part.from_text(text=listing)], PROMPT, SCHEMA, "MEDIUM").get("items") or []
     finished = [i for i in ids if i not in rows or not (rows[i].get("solution_md") or "").strip()]
+    changed = 0
     for it in items:
         if not 0 <= it.get("id", -1) < len(batch):
             continue
@@ -137,10 +138,14 @@ def expand(sb, c, ids, dry=False):
         why = ok(r["question_md"], q, r["solution_md"], s)
         if why:
             print(f"::notice title=Expand {c['name']}::kept {r['id'][:8]} as it was ({why})", flush=True)
-        elif not dry:
+        elif dry:
+            print(f"===== {r['id']}\n----- Q OLD\n{r['question_md']}\n----- Q NEW\n{q}\n----- S OLD\n{r['solution_md']}\n----- S NEW\n{s}", flush=True)
+            changed += 1
+        else:
             sb.table("exercises").update({"question_md": q, "solution_md": s}).eq("id", r["id"]).execute()
+            changed += 1
         finished.append(r["id"])
-    print(f"::notice title=Expand {c['name']}::{len(finished)} of {len(ids)} exercises expanded{' (dry)' if dry else ''}", flush=True)
+    print(f"::notice title=Expand {c['name']}::{changed} of {len(ids)} exercises expanded{' (dry)' if dry else ''}", flush=True)
     return finished
 
 
