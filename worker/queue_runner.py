@@ -102,14 +102,25 @@ def to_claude(sb, r):
     return True
 
 
+_FULL_CHECKED = {}
+
+
 def candidates(sb):
     now = datetime.now(timezone.utc)
     old = (now - timedelta(minutes=10)).isoformat()
-    rows = (sb.table("lessons").select("id, kind, status, error, progress, updated_at, created_at, transcript, chapter_md, summary_md, course_id, source_url")
+    # 30/11/2026: the big text columns are NOT downloaded here any more. This ran dozens of times an hour (loop) and
+    # pulled every transcript and chapter each time: 9.4 GB of the main project's 5 GB monthly egress in 8 days (his
+    # Supabase mail). The text conditions are filters on the server; only ids come back.
+    rows = (sb.table("lessons").select("id, kind, status, error, progress, updated_at, created_at, course_id, source_url")
             .in_("status", ["queued", "error", "ready"]).order("created_at").execute().data)
+    site0 = __import__("course_site").SITE_NOTE
+    vlsi = {x["id"] for x in sb.table("lessons").select("id").in_("status", ["queued", "error", "ready"])
+            .like("transcript", author.VLSI_NOTE + "%").execute().data}
+    need_summary = {x["id"] for x in sb.table("lessons").select("id").eq("status", "ready").is_("summary_md", "null")
+                    .not_.is_("chapter_md", "null").neq("chapter_md", "").not_.is_("transcript", "null").neq("transcript", "")
+                    .not_.like("transcript", site0 + "%").not_.like("transcript", author.VLSI_NOTE + "%").execute().data}
     active = {c["id"] for c in sb.table("courses").select("id").eq("archived", False).execute().data}
     rows = [r for r in rows if r["course_id"] in active]
-    site = __import__("course_site").SITE_NOTE
     waiting = [(r, "full" if "פרק מלא" in (r.get("progress") or "") else "auto") for r in rows
                if r["status"] == "queued" and r["updated_at"] < old]
     quota = [(r, "auto") for r in rows if r["status"] == "error" and "מכסה" in (r.get("error") or "")]
@@ -132,23 +143,19 @@ def candidates(sb):
     today = datetime.now(ZoneInfo("Asia/Jerusalem")).date().isoformat()
     tries = st.get("tries", {}).get(today, {})
     busy = [x for x in busy if tries.get(x[0]["id"], 0) < 3]
-    fill = []
-    for r in rows:
-        t = r.get("transcript") or ""
-        if r["status"] != "ready" or not t or t.startswith(site) or t.startswith(author.VLSI_NOTE):
-            continue
-        if r["kind"] not in ("lecture", "practice"):  # a study session / Claude's practice: only the cheap summary
-            if r.get("chapter_md") and not r.get("summary_md"):
-                fill.append((r, "summary"))
-            continue
-        if r.get("summary_md") and r.get("chapter_md") == r.get("summary_md") and not t.startswith("<!-- written by Claude"):
-            fill.append((r, "full"))       # has only the summary -> write the full chapter
-        elif r.get("chapter_md") and not r.get("summary_md"):
-            fill.append((r, "summary"))    # has only the full chapter -> condensed summary from it (text only)
+    fill = [(r, "summary") for r in rows if r["id"] in need_summary and r["course_id"] in active]
+    # "has only the summary -> write the full chapter" (old summary mode) needs the two texts compared: once a day only
+    if datetime.now(ZoneInfo("Asia/Jerusalem")).hour == 4 and not _FULL_CHECKED.get(today):
+        _FULL_CHECKED[today] = True
+        for x in (sb.table("lessons").select("id, chapter_md, summary_md, transcript").eq("status", "ready")
+                  .in_("kind", ["lecture", "practice"]).not_.is_("summary_md", "null").execute().data):
+            t = x.get("transcript") or ""
+            if x["chapter_md"] == x["summary_md"] and t and not t.startswith((site0, author.VLSI_NOTE, "<!-- written by Claude")):
+                fill += [(r, "full") for r in rows if r["id"] == x["id"]]
     # Summaries first among the fills: one cheap call each.
     fill.sort(key=lambda x: x[1] != "summary")
     # His courses first; self-study sessions (written ahead of time) after them - they are not due yet.
-    later = lambda x: (x[0].get("transcript") or "").startswith(author.VLSI_NOTE)  # noqa: E731
+    later = lambda x: x[0]["id"] in vlsi  # noqa: E731
     return sorted(waiting + quota + busy + zoom[:1], key=later) + fill
 
 
@@ -212,7 +219,8 @@ def retry_studio(sb):
 
 
 def write_summary(sb, r):
-    md = author.summary_from_chapter(r["chapter_md"])
+    ch = r.get("chapter_md") or sb.table("lessons").select("chapter_md").eq("id", r["id"]).single().execute().data["chapter_md"]
+    md = author.summary_from_chapter(ch)
     if len(md) > 200:
         sb.table("lessons").update({"summary_md": md}).eq("id", r["id"]).execute()
 
