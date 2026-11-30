@@ -155,6 +155,7 @@ jobs:
           if [ "$INSPECT" = "media-drop-originals" ]; then python mediastore.py drop-originals; exit $?; fi
           if [ "$INSPECT" = "media-sample" ]; then python mediastore.py sample; exit $?; fi
           if [ "$INSPECT" = "media-sizes" ]; then python mediastore.py sizes; exit $?; fi
+          if [ "$INSPECT" = "media-dedupe" ]; then python mediastore.py dedupe $TITLE; exit $?; fi
           if [ "$INSPECT" = "media-move" ]; then python mediastore.py move; exit $?; fi
           if [ "$INSPECT" = "media-test" ]; then python mediastore.py test; exit $?; fi
           if [ "$INSPECT" = "requeue" ]; then python hub.py requeue "$COURSE" "$KIND" "$NUMBER"; python queue_runner.py; exit $?; fi

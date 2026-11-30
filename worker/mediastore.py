@@ -3,6 +3,7 @@ live there, so they use its own 1 GB storage and 5 GB monthly download quota ins
 "media" (no personal data: only the explainers, at random ids). lesson_media.storage_path = "m:<path>" for files here;
 the app builds the public URL (web/src/lib/studio.ts). The key is the GitHub secret MEDIA_SUPABASE_KEY (never in code).
 """
+import collections
 import os
 
 import requests
@@ -201,6 +202,59 @@ def sizes():
     print(f"=== TOTAL {total:.0f} MB, files in bucket {len(size)} ({sum(size.values()) / 2**20:.0f} MB)", flush=True)
 
 
+def dedupe(apply=False):
+    """His rule 30/11/2026: one video per lecture (each lecture part, each study session "מפגש N") and per lab experiment -
+    the newest ready one (the app already shows only the newest). Deleted: older videos of the same lesson, videos of
+    practices / merged completions / lessons that no longer exist, every podcast, and waiting items for a lesson that
+    already has its video or should not get one. "examples" rows are kept. Files are removed with the rows."""
+    from supabase import create_client
+    sb = create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_KEY"])
+    size = {p: s for p, s, _ in _list()}
+    names = {c["id"]: c["name"] for c in sb.table("courses").select("id, name").execute().data}
+    les = {l["id"]: l for l in sb.table("lessons").select("id, kind, number, title").execute().data}
+    rows = sb.table("lesson_media").select("id, course_id, kind, status, storage_path, lesson_ids, created_at").execute().data
+
+    def ok(l):
+        return l and (l["kind"] in ("lecture", "lab") or (l.get("title") or "").startswith("מפגש "))
+
+    keep, drop = set(), []
+    newest = {}
+    for m in rows:
+        l = les.get((m.get("lesson_ids") or [""])[0])
+        if m["kind"] == "video" and m["status"] == "ready" and ok(l):
+            if l["id"] not in newest or m["created_at"] > newest[l["id"]]["created_at"]:
+                newest[l["id"]] = m
+    keep = {m["id"] for m in newest.values()}
+    for m in rows:
+        if m["kind"] == "examples" or m["id"] in keep:
+            continue
+        l = les.get((m.get("lesson_ids") or [""])[0])
+        if m["kind"] == "video" and m["status"] != "ready" and ok(l) and l["id"] not in newest:
+            continue  # a lecture still waiting for its first video
+        drop.append((m, l))
+    mb = 0
+    by = collections.Counter()
+    for m, l in drop:
+        sp = m.get("storage_path") or ""
+        f = size.get(sp[len(PREFIX):], 0) / 2**20 if sp.startswith(PREFIX) else 0
+        mb += f
+        by[names.get(m["course_id"], "?")] += 1
+        why = "old copy" if l and l["id"] in newest else ("no lesson" if not l else f"{l['kind']} {(l.get('title') or '')[:30]}")
+        print(f"  drop {names.get(m['course_id'], '?')[:20]} | {m['kind']} {m['status']} | {why} | {f:.1f} MB | {m['id'][:8]}", flush=True)
+    kept = collections.Counter(names.get(m["course_id"], "?") for m in newest.values())
+    for c in sorted(set(kept) | set(by)):
+        print(f"=== {c}: keep {kept[c]} videos, drop {by[c]}", flush=True)
+    print(f"=== {'DELETING' if apply else 'DRY RUN'}: {len(drop)} rows, {mb:.0f} MB", flush=True)
+    if apply and drop:
+        files = [(m.get("storage_path") or "")[len(PREFIX):] for m, _ in drop if (m.get("storage_path") or "").startswith(PREFIX)]
+        ids = [m["id"] for m, _ in drop]
+        for i in range(0, len(ids), 100):
+            sb.table("lesson_media").delete().in_("id", ids[i:i + 100]).execute()
+        if files:
+            remove(files)
+        print(f"::notice title=Media dedupe::{len(ids)} items deleted, {len(files)} files ({mb:.0f} MB)", flush=True)
+
+
 if __name__ == "__main__":
     import sys
     if sys.argv[1:] == ["drop-originals"]:
@@ -209,6 +263,8 @@ if __name__ == "__main__":
         sample()
     if sys.argv[1:] == ["sizes"]:
         sizes()
+    if sys.argv[1:2] == ["dedupe"]:
+        dedupe(sys.argv[2:] == ["apply"])
     if sys.argv[1:] == ["move"]:
         move_all()
     if sys.argv[1:] == ["test"]:
