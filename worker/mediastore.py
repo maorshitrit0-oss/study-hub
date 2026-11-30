@@ -175,12 +175,40 @@ def sample():
             print(f"::notice title=Moved::{names.get(m['course_id'])} | {l[0]} {l[1]} {l[2][:40]} | {m['kind']} | {round((m.get('duration_sec') or 0) / 60)} min", flush=True)
 
 
+def sizes():
+    """Every ready studio item with its file size, by course (his request 30/11/2026, to choose what to delete)."""
+    from supabase import create_client
+    sb = create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_KEY"])
+    size = {p: s for p, s, _ in _list()}
+    names = {c["id"]: c["name"] for c in sb.table("courses").select("id, name").execute().data}
+    les = {l["id"]: l for l in sb.table("lessons").select("id, kind, number, title").execute().data}
+    rows = sb.table("lesson_media").select("id, course_id, kind, storage_path, duration_sec, lesson_ids, created_at") \
+        .eq("status", "ready").execute().data
+    by = {}
+    for m in rows:
+        sp = m.get("storage_path") or ""
+        mb = size.get(sp[len(PREFIX):], 0) / 2**20 if sp.startswith(PREFIX) else 0
+        l = les.get((m.get("lesson_ids") or [""])[0], {})
+        by.setdefault(names.get(m["course_id"], "?"), []).append((l.get("kind"), l.get("number"), (l.get("title") or "")[:45],
+                                                                   m["kind"], round((m.get("duration_sec") or 0) / 60), mb, m["id"]))
+    total = 0
+    for c, items in sorted(by.items()):
+        s = sum(i[5] for i in items)
+        total += s
+        print(f"=== {c}: {len(items)} items, {s:.0f} MB", flush=True)
+        for k, n, t, kind, mins, mb, i in sorted(items, key=lambda x: (str(x[0]), x[1] or 0)):
+            print(f"  {k} {n} | {t} | {kind} | {mins} min | {mb:.1f} MB | {i[:8]}", flush=True)
+    print(f"=== TOTAL {total:.0f} MB, files in bucket {len(size)} ({sum(size.values()) / 2**20:.0f} MB)", flush=True)
+
+
 if __name__ == "__main__":
     import sys
     if sys.argv[1:] == ["drop-originals"]:
         drop_originals()
     if sys.argv[1:] == ["sample"]:
         sample()
+    if sys.argv[1:] == ["sizes"]:
+        sizes()
     if sys.argv[1:] == ["move"]:
         move_all()
     if sys.argv[1:] == ["test"]:
