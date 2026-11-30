@@ -1408,3 +1408,4 @@ Also 25/11: missing_for() counted completions with an empty state (no v2 / audit
 - Only the explainer videos live there; chapters, exercises, quizzes and progress are in the main project and are not affected.
 - He refused deleting and upgrading. Fix: videos are now preload="none" (Studio.tsx), so a video downloads only on play. No automatic job downloads media (shrink is manual only). Videos may stop until the next billing cycle.
 - If it recurs: move videos to a host with free bandwidth (e.g. his Google Drive) – only if he asks.
+- Cause found (media-sizes inspect, 30/11): 674 MB of videos, 2–8 MB each, so 11.5 GB is not from watching. The course page rendered every video of the course with preload="metadata", so each open of a course page started downloading all its videos (random signals 55, VLSI 50). preload="none" (commit above) removes that. Nothing deleted.
