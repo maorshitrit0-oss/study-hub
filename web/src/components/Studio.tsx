@@ -139,7 +139,7 @@ function Player({ kind, url }: { kind: "audio" | "video"; url: string }) {
     <div className="space-y-1.5">
       {kind === "audio"
         ? <audio ref={(e) => { ref.current = e; }} controls preload="none" src={src} className="w-full" onPlay={keep} onLoadedMetadata={keep} onSeeked={keep} />
-        : <video ref={(e) => { ref.current = e; }} controls playsInline preload="metadata" src={src} className="w-full rounded-lg" onPlay={keep} onLoadedMetadata={keep} onSeeked={keep} />}
+        : <video ref={(e) => { ref.current = e; }} controls playsInline preload="none" src={src} className="w-full rounded-lg" onPlay={keep} onLoadedMetadata={keep} onSeeked={keep} />}
       <div className="flex flex-wrap items-center gap-1 text-xs" dir="ltr">
         <span className="text-slate-400 mr-1">מהירות</span>
         {SPEEDS.map((r) => (

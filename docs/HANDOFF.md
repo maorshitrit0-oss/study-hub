@@ -1403,3 +1403,8 @@ Also 25/11: missing_for() counted completions with an empty state (no v2 / audit
   Run on all courses: 44 chapters with duplicates -> 44 rewritten passes (waves L2 47->3, L5 44->2, L6 44->10, digital
   L3 29->2...). Left as is: waves L3 (score only from slide numbering of the merged completion), chapters whose
   "repeats" are per-topic template headings. The pipeline now consolidates every new chapter after the audit.
+
+## 30/11/2026 – study-media over its download quota again (his mail: 11.47 GB of 5.5 GB, until 2/12)
+- Only the explainer videos live there; chapters, exercises, quizzes and progress are in the main project and are not affected.
+- He refused deleting and upgrading. Fix: videos are now preload="none" (Studio.tsx), so a video downloads only on play. No automatic job downloads media (shrink is manual only). Videos may stop until the next billing cycle.
+- If it recurs: move videos to a host with free bandwidth (e.g. his Google Drive) – only if he asks.
