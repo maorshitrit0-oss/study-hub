@@ -1157,7 +1157,11 @@ def no_video(sb, course, ls=None):
     if SKIP_COURSES.search(course["name"] or ""):
         return []
     if ls is None:
-        ls = sb.table("lessons").select("id, user_id, course_id, kind, title, status, transcript, created_at").eq("course_id", course["id"]).execute().data
+        ls = sb.table("lessons").select("id, user_id, course_id, kind, title, status, created_at").eq("course_id", course["id"]).execute().data
+        site = {x["id"] for x in sb.table("lessons").select("id").eq("course_id", course["id"])
+                .like("transcript", hub.course_site.SITE_NOTE + "%").execute().data}  # 30/11: ids only (egress)
+        for l in ls:
+            l["transcript"] = hub.course_site.SITE_NOTE if l["id"] in site else ""
     week = (datetime.now(timezone.utc) - timedelta(days=8)).isoformat()
     want = [l for l in ls if l["kind"] == "other" and (l.get("title") or "").startswith("🔁 השלמה להרצאה")] + \
            [l for l in ls if l["kind"] == "lecture" and l["status"] == "ready" and l["created_at"] >= week

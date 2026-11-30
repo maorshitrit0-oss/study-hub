@@ -103,6 +103,7 @@ def to_claude(sb, r):
 
 
 _FULL_CHECKED = {}
+MAINT_HOURS = 6
 
 
 def candidates(sb):
@@ -333,16 +334,23 @@ def run():
     # a lecture he is waiting for comes before any video (his remark 20/11/2026: "it happened twice" - the video
     # remakes used up Gemini's daily quota and his new lecture failed on it): no studio work while a lesson waits
     waiting_lesson = any(r["status"] != "ready" for r, _ in candidates(sb))
+    # 30/11/2026 (main project over its monthly egress): the checks below read every chapter / transcript of every
+    # course. They ran every round of the loop (every ~10 minutes); now at most once in MAINT_HOURS.
+    st = state(sb)
+    maint = time.time() - float(st.get("maint_at") or 0) > MAINT_HOURS * 3600
+    if maint:
+        st["maint_at"] = time.time()
+        save_state(sb, st)
     if waiting_lesson:
         print("::notice title=Studio::a lesson is waiting - videos wait for it", flush=True)
-    else:
+    elif maint:
         retry_studio(sb)
         try:  # videos that were never started at all (27/11/2026)
             import coverage
             coverage.make_missing_videos(sb)
         except Exception as e:  # noqa: BLE001
             print(f"::warning title=Missing videos::{str(e)[:200]}", flush=True)
-    if not waiting_lesson:
+    if not waiting_lesson and maint:
         try:  # his rule 27/11/2026: extra material of week N goes into this year's lecture N once it exists
             import coverage
             coverage.merge_extra_all(sb)
@@ -350,7 +358,8 @@ def run():
             print(f"::warning title=Extra::{str(e)[:200]}", flush=True)
     try:  # weeks still missing their exercise set (weekset.py)
         import weekset
-        weekset.fill_missing(sb)
+        if maint:
+            weekset.fill_missing(sb)
     except Exception as e:  # noqa: BLE001
         print(f"::warning title=Week sets::{str(e)[:200]}", flush=True)
     start, done, why = time.time(), [], "empty"
