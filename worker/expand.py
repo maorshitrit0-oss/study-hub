@@ -66,9 +66,11 @@ def ok(old_q, new_q, old_s, new_s):
     if not new_q.strip() or not new_s.strip():
         return "empty"
     if len(new_q) < 0.9 * len(old_q) or not _nums(old_q) <= _nums(new_q):
-        return "question lost content"
-    if len(new_s) < len(old_s) or not _nums(old_s) <= _nums(new_s):
-        return "solution lost content"
+        return f"question lost content {sorted(_nums(old_q) - _nums(new_q))[:8]}"
+    if len(new_s) < len(old_s):
+        return f"solution shorter ({len(new_s)} < {len(old_s)})"
+    if not _nums(old_s) <= _nums(new_s):
+        return f"solution lost numbers {sorted(_nums(old_s) - _nums(new_s))[:8]}"
     if not _finals(old_s) <= _nums(new_s):
         return "final answer changed"
     for mark in ("```", "⚠️", "🔎"):
