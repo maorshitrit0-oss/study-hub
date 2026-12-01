@@ -170,7 +170,14 @@ def step(sb, batches=2):
 if __name__ == "__main__":
     import hub
     sb = hub.db()
-    args = [a for a in sys.argv[1:] if a != "--dry"]
+    args = [a for a in sys.argv[1:] if a not in ("--dry", "--show")]
+    if "--show" in sys.argv:  # the exercises already expanded, as they are now (a check)
+        for c in sb.table("courses").select("id, name, user_id").eq("archived", False).execute().data:
+            ids = sorted(_done(sb, c))
+            for k in range(0, len(ids), 50):
+                for r in sb.table("exercises").select("id, title, question_md, solution_md").in_("id", ids[k:k + 50]).execute().data:
+                    print(f"===== {c['name']} | {r['id']} | {r.get('title')}\n----- Q\n{r['question_md']}\n----- S\n{r['solution_md']}", flush=True)
+        sys.exit(0)
     t = targets(sb, args[0] if args else ".")
     print(f"::notice title=Expand::{len(t)} exercises to expand", flush=True)
     if "--dry" in sys.argv and t:
