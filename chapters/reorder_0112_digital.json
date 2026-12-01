@@ -1,0 +1,4 @@
+[
+ {"unmerge": "64bf3930-30a3-46a2-af17-b2e21e66405e", "from": "935203be-512f-4da1-9553-bbca9cb81b59", "kind": "practice", "number": 1, "title": "Digital electronic circuits-Exersize"},
+ {"merge": ["935203be-512f-4da1-9553-bbca9cb81b59"], "into": "64bf3930-30a3-46a2-af17-b2e21e66405e", "title": "תרגול 1: שולי רעש, VTC וזמני השהייה"}
+]

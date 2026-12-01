@@ -652,11 +652,26 @@ def save_chapter(job, ch, by):
         other = [l for l in job.sb.table("lessons").select("id, created_at").eq("course_id", job.course["id"])
                  .eq("kind", "practice").eq("number", num).execute().data if l["id"] != job.lesson["id"]]
         if other:  # his rule 21/11/2026: "practice 5 once, not three times" - merged into the older one
-            tmp = Path(tempfile.mkdtemp()) / "merge.json"
-            tmp.write_text(json.dumps([{"merge": [job.lesson["id"]], "into": sorted(other, key=lambda l: l["created_at"])[0]["id"]}]),
-                           encoding="utf-8")
-            cmd_reorder("^" + re.escape(job.course["name"]) + "$", tmp)
-            return
+            # 01/12/2026 (his "why are the practices not from the recordings?"): a RECORDING is the practice. A practice
+            # written from course files is merged into the recording, never the other way round; two recordings are
+            # never merged (his rule 27/11/2026) - both stay.
+            def rec(l):
+                return bool(l.get("source_url") or l.get("source_path"))
+            olds = job.sb.table("lessons").select("id, created_at, source_url, source_path").in_("id", [l["id"] for l in other]).execute().data
+            mine = rec(job.lesson)
+            if mine and any(rec(o) for o in olds):
+                print(f"::warning title=Practice {num}::a second recording of practice {num} - kept as its own lesson", flush=True)
+            else:
+                if mine:  # the older practice's title names the topics; a recording's title is "...-Exersize"
+                    first = job.sb.table("lessons").select("title").eq("id", sorted(olds, key=lambda l: l["created_at"])[0]["id"]).single().execute().data
+                    ops = [{"merge": [o["id"] for o in olds], "into": job.lesson["id"], "title": first["title"]}]
+                else:
+                    ops = [{"merge": [job.lesson["id"]], "into": sorted(olds, key=lambda l: l["created_at"])[0]["id"]}]
+                tmp = Path(tempfile.mkdtemp()) / "merge.json"
+                tmp.write_text(json.dumps(ops), encoding="utf-8")
+                cmd_reorder("^" + re.escape(job.course["name"]) + "$", tmp)
+                if not mine:
+                    return
     auto_studio(job)
     if (job.lesson.get("transcript") or "").startswith(course_site.SITE_NOTE) or os.environ.get("QUIET"):
         return  # last year's material from the course site / a background fill: no push for each
@@ -1602,6 +1617,24 @@ def cmd_reorder(match, path):
             sb.table("lessons").update({"chapter_md": "\n\n".join(md), "summary_md": "\n\n".join(x for x in summ if x),
                                         "title": op.get("title") or into["title"]}).eq("id", into["id"]).execute()
             print(f"::notice title=Merge::{len(op['merge'])} parts -> {op.get('title') or into['title']}", flush=True)
+            continue
+        if op.get("unmerge"):  # {"unmerge": id, "from": id, "kind", "number", "title"} - undo a wrong merge (01/12/2026)
+            src = sb.table("lessons").select("id, title, created_at").eq("id", op["unmerge"]).single().execute().data
+            into = sb.table("lessons").select("id, chapter_md, summary_md").eq("id", op["from"]).single().execute().data
+            head = re.sub(r"^.*?·\s*", "", re.sub(r"^📦 \(שולב ב.*?\) ", "", src["title"] or ""))
+            cut = {}
+            for col, mark in (("chapter_md", f"---\n\n# {head}\n\n"), ("summary_md", f"---\n\n### {head}\n\n")):
+                t = into.get(col) or ""
+                i = t.find(mark)
+                if i >= 0:
+                    j = t.find("\n\n---\n\n#", i + len(mark))
+                    cut[col] = (t[:i] + (t[j + 2:] if j >= 0 else "")).rstrip() + "\n"
+            if cut:
+                sb.table("lessons").update(cut).eq("id", into["id"]).execute()
+            for t in ("exercises", "questions"):
+                sb.table(t).update({"lesson_id": src["id"]}).eq("lesson_id", into["id"]).gte("created_at", src["created_at"]).execute()
+            sb.table("lessons").update({"kind": op["kind"], "number": op.get("number"), "title": op["title"]}).eq("id", src["id"]).execute()
+            print(f"::notice title=Unmerge::{op['title']} is its own lesson again ({', '.join(cut) or 'no text to cut'})", flush=True)
             continue
         if op.get("strip"):
             for r in one(op["strip"]):
