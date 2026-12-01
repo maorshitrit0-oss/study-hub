@@ -1,0 +1,82 @@
+[
+ {
+  "id": "5a63cd96-5c41-4403-b9b4-813cfad68f03",
+  "title": "שאלה 2 - השוואת מחרוזות",
+  "uncertain": false,
+  "lock": true,
+  "solution_md": "התשובה: **ג**\n\n1. **שלב ראשון:** השוואת הפניות בזיכרון באמצעות האופרטור `==`.\n\n**למה:** האופרטור `==` משווה אך ורק את כתובת הזיכרון הפיזית של האובייקטים ב-Heap, ולא את התוכן הטקסטואלי שלהם.\n\n**נוסחה:**\n\n📘 נוסחה מההרצאה על אובייקטים:\n\n$$\n\\text{reference1} == \\text{reference2}\n$$\n\n**הצבה:** המשתנה\n\n$$\ns1\n$$\n\nמצביע על אובייקט ב-String Pool, בעוד ש-\n\n$$\ns2\n$$\n\nנוצר בעזרת מילת המפתח\n\n$$\nnew\n$$\n\nולכן מצביע על כתובת שונה לגמרי ב-Heap.\n\n**תוצאה:**\n\n$$\nfalse\n$$\n\n✅\n2. **שלב שני:** השוואת התוכן הפנימי של המחרוזות באמצעות המתודה `equals`.\n\n**למה:** כדי לבדוק האם התווים המרכיבים את שתי המחרוזות זהים, חובה להשתמש במתודה ייעודית המשווה תו-תו.\n\n**נוסחה:**\n\n📘 נוסחה מההרצאה על השוואת מחרוזות:\n\n$$\n\\text{str1.equals(str2)}\n$$\n\n**הצבה:** נציב את המחרוזות:\n\n$$\n\"Hello\".equals(\"Hello\")\n$$\n\n**תוצאה:**\n\n$$\ntrue\n$$\n\n✅\n\n💡 **העיקרון:** השוואת אובייקטים ב-Java באמצעות `==` בודקת זהות פיזית בזיכרון, בעוד ש-`equals` בודקת שוויון תוכן לוגי.\n\n> 🔎 נבדק מחדש (28/11): הקוד הורץ והתשובה נבדקה.",
+  "question_md": "נתון קטע הקוד הבא בשפת Java:\n\n```java\npublic class StrTest {\n    public static void main(String[] args) {\n        String s1 = \"Hello\";\n        String s2 = new String(\"Hello\");\n        System.out.print(s1 == s2);\n        System.out.print(\" \" + s1.equals(s2));\n    }\n}\n```\n\nמה יהיה הפלט?\n\nא. true true\nב. false false\nג. false true\nד. true false"
+ },
+ {
+  "id": "3da55b01-5a08-4553-99c6-75b4ac069a0f",
+  "title": "תרגיל 1 · static מול משתנה של אובייקט – מה יודפס?",
+  "uncertain": false,
+  "lock": true,
+  "solution_md": "התשובה: **א**\n\n**הנוסחה:**\n$$\nTotal_{static} = \\sum count\n$$\n$$\nMine_{instance} = count_{per\\_object}\n$$\n\nהמשתנה `total` הוא `static`, ולכן הוא משותף לכל האובייקטים וצובר את כל הקריאות (3). המשתנה `mine` הוא `instance`, לכן הוא נפרד לכל אובייקט (a קיבל 2, b קיבל 1).\n\n**למה האחרות שגויות:**\n- **ב** – `mine` אינו משותף בין אובייקטים.\n- **ג** – `total` גדל בכל קריאה לכל אובייקט.\n- **ד** – `a.add()` נקרא פעמיים, לכן `a.mine` הוא 2 ולא 1.\n\n> 🔎 נבדק מחדש (28/11): הקוד הורץ והתשובה נבדקה.",
+  "question_md": "מה יודפס למסך?\n\n```java\npublic class Counter {\n    static int total = 0;\n    int mine = 0;\n\n    void add() {\n        total++;\n        mine++;\n    }\n\n    public static void main(String[] args) {\n        Counter a = new Counter();\n        Counter b = new Counter();\n        a.add();\n        a.add();\n        b.add();\n        System.out.println(a.mine + \" \" + b.mine + \" \" + Counter.total);\n    }\n}\n```\n\n**א.** 2 1 3\n\n**ב.** 3 3 3\n\n**ג.** 2 1 1\n\n**ד.** 1 1 3"
+ },
+ {
+  "id": "9c3787c5-639c-4f45-be31-549c72d0cb14",
+  "title": "השוואת אובייקטים באמצעות == מול השוואת ערכים",
+  "uncertain": false,
+  "lock": true,
+  "solution_md": "התשובה: **ב**\n**הנוסחה:**\n$$\n\\text{ReferenceComparison}(obj_1 == obj_2) \\iff \\text{MemoryAddress}(obj_1) == \\text{MemoryAddress}(obj_2)\n$$\n\n**הצבה:**\n$$\n\\text{Address}(c1) \\neq \\text{Address}(c2) \\implies \\text{false}\n$$\n\n**תוצאה:**\n\n✅ false\nשלבי הפתרון:\n1. אופרטור ההשוואה `==` באובייקטים ב-Java אינו בודק את תוכן השדות הפנימיים שלהם, אלא את כתובת הזיכרון (ההפניה - Reference) אליה הם מצביעים.\n2. היות וכל קריאה ל-`new` יוצרת מופע חדש בתא זיכרון נפרד, `c1` ו-`c2` מצביעים לשטחי זיכרון שונים, ולכן ההשוואה מחזירה `false`.\nמדוע האחרות שגויות:\n- אפשרות א שגויה כי `==` אינו משווה ערכים פנימיים בין אובייקטים שונים שנבנו בנפרד.\n- אפשרויות ג ו-ד שגויות לחלוטין מבחינת תחביר ותוצאה.\n\n💡 הרעיון: השוואת אובייקטים ב-`==` בודקת זהות פיזית בזיכרון ולא שוויון תכונות.\n\n> 🔎 נבדק מחדש (28/11): הקוד הורץ והתשובה נבדקה.",
+  "question_md": "נניח שיצרנו שני אובייקטים נפרדים של מחלקת `Circle` באמצעות `new` עם בדיוק אותם ערכים בשדות (למשל רדיוס 5 וצבע אדום): `Circle c1 = new Circle(5, \"Red\");` ו-`Circle c2 = new Circle(5, \"Red\");`. מה תהיה התוצאה של ההשוואה `c1 == c2`?\n**א.** true\n**ב.** false\n**ג.** שגיאת קומפילציה\n**ד.** null"
+ },
+ {
+  "id": "d52984f9-2732-4514-82ce-da5bf64c0ef2",
+  "title": "תרגיל 3 · החלפה בתוך מערך מול מערך חדש",
+  "uncertain": false,
+  "lock": true,
+  "solution_md": "התשובה: **ב**\n\n**הנוסחה:**\n$$\nPass\\_By\\_Value\\_of\\_Reference\n$$\n\nפונקציית `swap` משנה את התוכן של כתובת הזיכרון שהיא קיבלה (המערך). פונקציית `swapNew` מקבלת עותק של המצביע, ולכן השמה של מערך חדש ל-`a` בתוך הפונקציה לא משנה את המצביע המקורי מחוץ לה.\n\n**למה האחרות שגויות:**\n- **א** – `swap` הצליחה להחליף את ערכי המערך.\n- **ג** – שינוי הפנייה בתוך פונקציה לא משפיע על המשתנה החיצוני.\n- **ד** – אין פעולה שמובילה לתוצאה זו.\n\n> 🔎 נבדק מחדש (28/11): הקוד הורץ והתשובה נבדקה.",
+  "question_md": "מה יודפס בסוף הקוד?\n\n```java\nstatic void swap(int[] a) { int t = a[0]; a[0] = a[1]; a[1] = t; }\nstatic void swapNew(int[] a) { a = new int[]{9, 9}; }\n// main:\nint[] p = {1, 2};\nswap(p);\nswapNew(p);\nSystem.out.println(p[0] + \",\" + p[1]);\n```\n\n**א.** 1,2\n\n**ב.** 2,1\n\n**ג.** 9,9\n\n**ד.** 2,2"
+ },
+ {
+  "id": "d2a1a459-baac-431d-98c8-5693d0178dfd",
+  "title": "תרגיל 2 · העברה לפי ערך: int מול מערך",
+  "uncertain": false,
+  "lock": true,
+  "solution_md": "התשובה: **ד**\n\n**הנוסחה:**\n$$\n\\text{Primitive type: Pass by value}\n$$\n$$\n\\text{Reference type: the reference is copied (still by value)}\n$$\n\nהסבר הפתרון:\n1. המשתנה `n` הוא מסוג פרימיטיבי (int). כאשר מעבירים אותו לפונקציה, מועתק רק הערך שלו (5). השינוי בתוך הפונקציה (`x = 100`) משפיע רק על העותק המקומי, ולא על המשתנה המקורי ב-main.\n2. המשתנה `a` הוא מערך (Reference type). כאשר מעבירים אותו לפונקציה, מועברת כתובת הזיכרון של המערך. לכן, כל שינוי שמתבצע על איברי המערך בתוך הפונקציה (`arr[0] = 100`) מתבצע ישירות על המערך המקורי.\n\nלמה האפשרויות האחרות שגויות:\n- **א** – טעות הנובעת מהנחה שכל המשתנים מועברים לפי כתובת (Reference).\n- **ב** – טעות הנובעת מהנחה ששום שינוי בתוך פונקציה לא משפיע בחוץ.\n- **ג** – טעות הפוכה; הנחה שפרימיטיבים משתנים ומערכים לא.\n\n> בג'אווה **הכול** מועבר לפי ערך: במערך מועתקת ההפניה, ושתי ההפניות מצביעות על אותו מערך – לכן שינוי של `arr[0]` נראה בחוץ.\n\n> 🔎 נבדק מחדש (28/11): הקוד הודר והורץ – הפלט תואם.",
+  "question_md": "מה יודפס למסך לאחר הרצת הקוד הבא?\n\n```java\nstatic void change(int x, int[] arr) {\n    x = 100;\n    arr[0] = 100;\n}\n// main:\nint n = 5;\nint[] a = {5, 6};\nchange(n, a);\nSystem.out.println(n + \" \" + a[0]);\n```\n\n**א.** `100 100`\n\n**ב.** `5 5`\n\n**ג.** `100 5`\n\n**ד.** `5 100`"
+ },
+ {
+  "id": "e31b24f2-804f-4c30-98a4-1e111aec8c0e",
+  "title": "תרגיל 4 · טווח הכרה: משתנה מקומי שמסתיר שדה",
+  "uncertain": false,
+  "lock": true,
+  "solution_md": "התשובה: **א**\n\n**הנוסחה:**\n$$\nx_{local} = x_{field} + 1\n$$\n$$\nx_{static} = x_{static} + \\sum_{i=0}^{n} y_i\n$$\n\nבתוך המתודה `f`, המשתנה `x` המקומי מסתיר את השדה `x` הסטטי. לכן `x++` מעלה את המקומי ל-3. המשתנה הסטטי נותר 1. לאחר מכן, הלולאה מבצעת פעולות על המשתנה הסטטי: התוספות הן $0$ ו-$10$, מה שנותן $1+0+10=11$.\n\n**למה האחרות שגויות:**\n- **ב** – טעות בהנחה שהמקומי משנה את השדה.\n- **ג** – טעות בחישוב ערך ה-`x` המקומי לאחר ה-increment.\n- **ד** – טעות בחישוב הסכום המצטבר של `x` בסוף הלולאה.\n\n> 🔎 נבדק מחדש (28/11): הקוד הודר והורץ – הפלט תואם.",
+  "question_md": "מה יודפס למסך בריצת הקוד הבא?\n\n```java\npublic class Scope {\n    static int x = 1;\n\n    static void f() {\n        int x = 2;\n        x++;\n        System.out.print(x + \" \");\n    }\n\n    public static void main(String[] args) {\n        f();\n        System.out.print(x + \" \");\n        for (int i = 0; i < 2; i++) {\n            int y = i * 10;\n            x += y;\n        }\n        System.out.println(x);\n    }\n}\n```\n\n**א.** 3 1 11\n\n**ב.** 3 3 13\n\n**ג.** 2 1 11\n\n**ד.** 3 1 10"
+ },
+ {
+  "id": "b915b79c-5901-4f9c-8411-5d05468d47ab",
+  "title": "מה מודפס? חילוק שלמים והמרה",
+  "uncertain": false,
+  "lock": true,
+  "solution_md": "התשובה: **ג**\n\n**הנוסחה:**\n$$\nint / int = int\n$$\n$$\n(double)int / int = double / int = double\n$$\n$$\n(double)(int / int) = (double)int = double\n$$\n\nב-`d1` מתבצע חילוק שלמים (5/4=1) ומומר ל-1.0. ב-`d2` ה-`x` הופך ל-double, לכן התוצאה היא חילוק ממשי (1.25). ב-`d3` החילוק מתבצע קודם בשלמים (1), ורק אז התוצאה מומרת ל-1.0.\n\n**למה האחרות שגויות:**\n- **א** – טעות בסדרי קדימויות והמרה.\n- **ב** – ב-`d3` המרה קורית אחרי החילוק.\n- **ד** – `double` תמיד מודפס עם נקודה עשרונית.\n\n> 🔎 נבדק מחדש (28/11): הקוד הודר והורץ – הפלט תואם.",
+  "question_md": "מה יהיה הפלט של הקוד הבא?\n\n```java\nint x = 5, y = 4;\ndouble d1 = x / y;\ndouble d2 = (double) x / y;\ndouble d3 = (double) (x / y);\nSystem.out.println(d1 + \" \" + d2 + \" \" + d3);\n```\n\n**א.** 1.25 1.25 1.25\n\n**ב.** 1.0 1.25 1.25\n\n**ג.** 1.0 1.25 1.0\n\n**ד.** 1 1.25 1"
+ },
+ {
+  "id": "bad4f789-8557-4420-a48f-6c0f6369afc2",
+  "title": "getClass ו-instanceof",
+  "uncertain": false,
+  "lock": true,
+  "question_md": "```java\nclass Car {}\nclass Toyota extends Car {}\n// ...\nCar c = new Toyota();\nSystem.out.println((c instanceof Toyota) + \" \" + (c instanceof Car) + \" \" + c.getClass().getSimpleName());\n```\nמה הפלט?\n\n**א.** `false true Car`\n\n**ב.** `true true Toyota`\n\n**ג.** `true false Toyota`\n\n**ד.** `false true Toyota`",
+  "solution_md": "התשובה: **ב**\n\n**הנוסחה:**\n$$\n\\text{instanceof} \\text{ and } \\text{getClass()} \\text{ evaluate the actual runtime object, not the reference type.}\n$$\n\n1. `c` מצביע לאובייקט שנבנה ב-`new Toyota()`.\n2. `c instanceof Toyota` – האובייקט הוא טויוטה ⇐ `true`.\n3. `c instanceof Car` – טויוטה יורשת מ-Car, ולכן היא גם Car ⇐ `true`.\n4. `c.getClass()` – המחלקה האמיתית של האובייקט ⇐ `Toyota`.\n\nלמה האחרות שגויות:\n- **א** – getClass ו-instanceof בודקים את האובייקט בזמן ריצה ולא את סוג המשתנה (Car), ולכן ה-instanceof הראשון אינו false.\n- **ג** – אובייקט Toyota הוא גם מופע של המחלקה Car, ולכן `c instanceof Car` אינו false.\n- **ד** – האובייקט נבנה כ-Toyota, ולכן `c instanceof Toyota` הוא true ולא false.\n\n> 🔎 נבדק מחדש (28/11): הקוד הודר והורץ – הפלט תואם."
+ },
+ {
+  "id": "5a6a33b5-4519-4cea-8dcc-9ac7caf20006",
+  "title": "מחלקת כלב ושדות סטטיים מול אינסטנטיביים",
+  "uncertain": false,
+  "lock": true,
+  "question_md": "בהינתן מחלקה `Dog` המכילה שדות אינסטנטיביים `name`, `color`, `height`, `weight` ושדה סטטי `dogCount`, מה יודפס בהרצת קטע הקוד הבא?\n```java\nclass Dog {\n    static int dogCount = 0;\n    Dog() { dogCount++; }\n    static void getDogCount() {\n        System.out.println(\"Number of dogs created: \" + dogCount);\n    }\n}\n```\n```java\nDog d1 = new Dog();\nDog d2 = new Dog();\nDog.getDogCount();\n```\n**א.** Number of dogs created: 0\n**ב.** Number of dogs created: 1\n**ג.** Number of dogs created: 2\n**ד.** שגיאת קומפילציה",
+  "solution_md": "התשובה: **ג**\n**הנוסחה:**\n$$\n\\text{dogCount}_{new} = \\text{dogCount}_{old} + 1\n$$\n\n**הצבה:**\n$$\n\\text{dogCount} = 0 + 1 + 1 = 2\n$$\n\n**תוצאה:**\n\n✅ 2\nשלבי הפתרון:\n1. יצירת אובייקט ראשון `d1` באמצעות הבנאי `new Dog()`, המפעיל את השורה `dogCount++`. כעת `dogCount` שווה ל-1.\n2. יצירת אובייקט שני `d2` באמצעות הבנאי, המפעיל שוב את `dogCount++`. כעת `dogCount` שווה ל-2.\n3. קריאה למתודה הסטטית `Dog.getDogCount()` מדפיסה את הערך הנוכחי של השדה הסטטי המשותף לכל המחלקה, כלומר 2.\nמדוע האחרות שגויות:\n- אפשרות א שגויה כי הבנאי מעלה את המונה בכל יצירת מופע.\n- אפשרות ב שגויה כי נוצרו שני כלבים ולא אחד.\n- אפשרות ד שגויה כי הקוד תקין תחבירית.\n\n💡 הרעיון: שדה סטטי משותף לכל המופעים של המחלקה ומעודכן בכל קריאה לבנאי.\n\n> 🔎 נבדק מחדש (28/11): הקוד הודר והורץ – הפלט תואם."
+ },
+ {
+  "id": "417ac933-d432-4683-a06e-8a3816b57b61",
+  "title": "המרת טיפוסים (Casting) ואיבוד מידע",
+  "uncertain": false,
+  "lock": true,
+  "solution_md": "התשובה: **ג**\n**הנוסחה:**\n$$\n(\\text{int})\\,v = \\text{קיצוץ החלק השברי (לכיוון 0)}\n$$\n\n**הצבה:**\n$$\n\\text{Casting}(4.9) = 4\n$$\n\n**תוצאה:**\n\n✅ 4\nשלבי הפתרון:\n1. המרת טיפוס (Casting) מפורשת מ-`double` ל-`int` נעשית על ידי כתיבת טיפוס היעד בסוגריים לפני הערך.\n2. טיפוס `int` אינו תומך בנקודה צפה (שברים), ולכן החלק השבר (`0.9`) נחתך לחלוטין ונשמר רק החלק השלם (`4`).\nמדוע האחרות שגויות:\n- אפשרות א שגויה כי `int` אינו שומר שברים.\n- אפשרות ב שגויה כי אין עיגול כלפי מעלה אלא חיתוך (truncation).\n- אפשרות ד שגויה כי הערך השלם לא מתאפס.\n\n💡 הרעיון: קאסט מטיפוס עשרוני לשלם גורם תמיד לאיבוד החלק השברי.\n\n> שים לב: זה **קיצוץ** ולא עיגול כלפי מטה – `(int) -4.9` הוא `-4` (הורץ).\n\n> 🔎 נבדק מחדש (28/11): הקוד הודר והורץ – הפלט תואם.",
+  "question_md": "נתון משתנה מסוג `double` בעל הערך `4.9`. אם נבצע לו המרת טיפוס (Casting) לטיפוס שלם `int` בצורה הבאה: `int x = (int) 4.9;`, מה יהיה ערכו של `x`?\n**א.** 4.9\n**ב.** 5\n**ג.** 4\n**ד.** 0"
+ }
+]
