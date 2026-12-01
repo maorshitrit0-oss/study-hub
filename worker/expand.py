@@ -38,6 +38,8 @@ solution_md - מורחב, אף פעם לא מקוצר:
   סעיף עם ✅. בהוכחה / שאלה מילולית - שלבים ממוספרים, כל אחד עם הנימוק שלו.
 - גם אם המרצה (או הפתרון הקיים) דילג על צעד - כאן כותבים אותו.
 """ + author.EXPLAIN_RULE + """
+- תרגיל אמריקאי (הפתרון מתחיל ב"התשובה:"): האפשרויות א-ד הן לא סעיפים - בלי כותרות "סעיף"; מרחיבים את החישוב / ההסבר
+  שמוביל לתשובה, ואת "למה לא האחרות" - לכל אפשרות שגויה איזו טעות בדיוק נותנת אותה.
 - שמור בדיוק: כל תשובה סופית וכל מספר שבפתרון הקיים, כל הערה שמתחילה ב-⚠️ / 🔎 / 📘, וכל בלוק קוד (``` ... ```) כמו שהוא.
 - כל ביטוי מתמטי בתוך $...$ או $$...$$, בלי \\text סביב סימנים, בלי שורות מוזחות.
 החזר את כל הפריטים לפי id."""
@@ -72,11 +74,29 @@ def ok(old_q, new_q, old_s, new_s):
     for mark in ("```", "⚠️", "🔎"):
         if old_s.count(mark) > new_s.count(mark):
             return f"lost {mark}"
+    for old, new in ((old_q, new_q), (old_s, new_s)):  # code (blocks and `inline`) word for word
+        if not set(CODE.findall(old)) <= set(CODE.findall(new)):
+            return "code changed"
+        bad = {ch for ch in new if not _allowed(ch)} - set(old)
+        if bad:
+            return f"foreign letters {''.join(sorted(bad))[:10]!r}"
+    if (old_s.lstrip().startswith("התשובה") or "**ד.**" in old_q) and "### סעיף" in new_s:
+        return "multiple choice options made into parts"
     return ""
 
 
+CODE = re.compile(r"```.*?```|`[^`\n]+`", re.S)
+
+
+def _allowed(ch):
+    """Hebrew, Latin, Greek, digits, punctuation, math symbols, arrows, emoji - never Arabic, Burmese, CJK..."""
+    o = ord(ch)
+    return (o < 0x250 or 0x370 <= o <= 0x3FF or 0x590 <= o <= 0x5FF or 0x2000 <= o <= 0x2BFF or 0x1F000 <= o <= 0x1FAFF
+            or o in (0xFE0F, 0x200D, 0xFB1D) or 0x1D400 <= o <= 0x1D7FF)
+
+
 def _done_path(c):
-    return f"{c['user_id']}/materials/{c['id']}/expanded.json"
+    return f"{c['user_id']}/materials/{c['id']}/expanded2.json"  # 2: the 30/11 pass was restored (01/12)
 
 
 def _done(sb, c):
@@ -129,7 +149,11 @@ def expand(sb, c, ids, dry=False):
         return list(ids)
     listing = json.dumps([{"id": j, "title": r.get("title"), "question_md": r["question_md"], "solution_md": r["solution_md"]}
                           for j, r in enumerate(batch)], ensure_ascii=False)
-    items = author._generate_json([types.Part.from_text(text=listing)], PROMPT, SCHEMA, "MEDIUM").get("items") or []
+    author.STRICT = True  # Gemini only: the backups corrupted the text on 30/11
+    try:
+        items = author._generate_json([types.Part.from_text(text=listing)], PROMPT, SCHEMA, "MEDIUM").get("items") or []
+    finally:
+        author.STRICT = False
     finished = [i for i in ids if i not in rows or not (rows[i].get("solution_md") or "").strip()]
     changed = 0
     for it in items:

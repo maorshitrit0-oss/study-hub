@@ -302,9 +302,15 @@ def _keys():
     return list(dict.fromkeys(k.strip().strip('"\'') for k in re.split(r"[\s,;]+", raw) if k.strip().strip('"\'')))
 
 
+# 01/12/2026: STRICT = Gemini only (no Gemma, no backup providers) - for rewrites of verified text, where the backups
+# slipped Arabic / Burmese letters into Hebrew and into code.
+STRICT = False
+
+
 def _models():
     own = _list(os.environ.get("GEMINI_MODELS") or os.environ.get("GEMINI_MODEL"))
-    return list(dict.fromkeys(own + WORK_MODELS))
+    models = list(dict.fromkeys(own + WORK_MODELS))
+    return [m for m in models if not m.startswith("gemma")] if STRICT else models
 
 
 def _is(e, *words):
@@ -454,7 +460,7 @@ def _generate_json(parts, system, schema, thinking="MEDIUM"):
         return _with_gemini(call)
     except Exception as e:  # noqa: BLE001
         # Gemini busy / out of quota: a text-only task goes to GitHub Models (free with the repo's token, 24/11/2026)
-        if not (_is(e, "UNAVAILABLE", "503", "overloaded", "high demand", "RESOURCE_EXHAUSTED", "429", "quota", "עמוסים", "המכסה")
+        if STRICT or not (_is(e, "UNAVAILABLE", "503", "overloaded", "high demand", "RESOURCE_EXHAUSTED", "429", "quota", "עמוסים", "המכסה")
                 and _text_only(parts)):
             raise
         out = _backup_json(parts, system, schema)
