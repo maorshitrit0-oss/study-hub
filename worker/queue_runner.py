@@ -356,7 +356,7 @@ def run():
             coverage.merge_extra_all(sb)
         except Exception as e:  # noqa: BLE001
             print(f"::warning title=Extra::{str(e)[:200]}", flush=True)
-    if not waiting_lesson and os.environ.get("EXPAND_ON"):  # OFF 01/12/2026: the backup models wrote Arabic/Burmese
+    if not waiting_lesson:  # 01/12/2026: Gemini only + foreign-letter / code guards (the backups wrote Arabic, Burmese)
         try:  # his request 30/11/2026: every open week-set exercise expanded (expand.py), a few per round
             import expand
             expand.step(sb)

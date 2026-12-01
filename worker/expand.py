@@ -33,7 +33,8 @@ solution_md - מורחב, אף פעם לא מקוצר:
   כותבים קודם, מתוך הנתונים, איך קיבלנו 13.3, ואז את ההמרה מ-dB ללינארי שלב אחר שלב.
 - אסור להמציא: מקור של מספר שאי אפשר לגזור מהנתונים ומהפתרון - כותבים לידו "> ⚠️ לא ברור מהנתונים מאיפה המספר הזה"
   במקום לנחש.
-- כל המרה (dB ↔ לינארי, יחידות, קידומות כמו m/µ/k, רדיאנים/מעלות) כתובה בשלב משלה.
+- כל המרה (dB ↔ לינארי, יחידות, קידומות כמו m/µ/k, רדיאנים/מעלות) כתובה בשלב משלה, וגם קבוע של המרה מוסבר (למשל
+  ה-30 במעבר dBW → dBm: $1\,\text{W}=1000\,\text{mW}$ ולכן $10\log_{10}(1000)=30$).
 - כל שלב: שורת הסבר "למה עושים את זה", ואז **נוסחה:** $$...$$ / **הצבה:** $$...$$ / **תוצאה:** $$...$$; התשובה הסופית של כל
   סעיף עם ✅. בהוכחה / שאלה מילולית - שלבים ממוספרים, כל אחד עם הנימוק שלו.
 - גם אם המרצה (או הפתרון הקיים) דילג על צעד - כאן כותבים אותו.
@@ -69,8 +70,9 @@ def ok(old_q, new_q, old_s, new_s):
         return f"question lost content {sorted(_nums(old_q) - _nums(new_q))[:8]}"
     if len(new_s) < len(old_s):
         return f"solution shorter ({len(new_s)} < {len(old_s)})"
-    if not _nums(old_s) <= _nums(new_s):
-        return f"solution lost numbers {sorted(_nums(old_s) - _nums(new_s))[:8]}"
+    lost = {n for n in _nums(old_s) - _nums(new_s) if len(n) > 1}  # a lone digit is usually a step number
+    if lost:
+        return f"solution lost numbers {sorted(lost)[:8]}"
     if not _finals(old_s) <= _nums(new_s):
         return "final answer changed"
     for mark in ("```", "⚠️", "🔎"):
