@@ -261,6 +261,12 @@ if __name__ == "__main__":
         drop_originals()
     if sys.argv[1:] == ["sample"]:
         sample()
+    if sys.argv[1:] == ["probe"]:  # 04/12: do the videos play? (2 bytes of one real video, as a browser asks)
+        from supabase import create_client
+        sb = create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_KEY"])
+        m = sb.table("lesson_media").select("storage_path").eq("status", "ready").like("storage_path", PREFIX + "%").limit(1).execute().data
+        r = requests.get(public_url(m[0]["storage_path"]), headers={"Range": "bytes=0-1"}, timeout=60)
+        print(f"::notice title=Video probe::{r.status_code} {r.headers.get('content-type')} {r.text[:200] if r.status_code >= 400 else ''}", flush=True)
     if sys.argv[1:] == ["sizes"]:
         sizes()
     if sys.argv[1:2] == ["dedupe"]:
