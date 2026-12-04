@@ -33,7 +33,8 @@ SNAP = re.compile(r"===== שקף (\d+)")
 RULES = """כללים מחייבים:
 - עברית; מונח טכני בפעם הראשונה גם באנגלית בסוגריים. נוסחאות ב-LaTeX: $...$ בשורה, $$...$$ בשורה נפרדת. קוד - בבלוק קוד.
 - כל מה שנלמד בחלק הזה, לפי הסדר: כל הגדרה, כל פיתוח צעד אחרי צעד, כל דוגמה ותרגיל פתור עם המספרים, כל הערה של המרצה
-  ("חשוב למבחן", "שימו לב", טעויות נפוצות) כ-> ⭐. אסור לקצר ואסור לדלג; עדיף ארוך ומלא.
+  ("חשוב למבחן", "שימו לב", טעויות נפוצות) כ-> ⭐. אסור לדלג על שום פרט - אבל כתוב תמציתי (כלל שלו 04/12/2026: "כל פרק
+  הוא אינסוף"): כל משפט מוסיף מידע; בלי חזרות על מה שכבר נאמר, בלי מילות מילוי, בלי "כפי שראינו" ובלי הקדמות.
 - כותרות ## לנושאים ו-### לתתי-נושאים. אין הקדמות ואין סיכום כללי.
 - צילום שמראה שקופית מוקרנת עם טקסט: הבלוק שלפניו מעתיק גם את הטקסט של השקופית (כותרות והפסקאות, במלואן), ולא רק את
   מה שכתוב ביד על הלוח לידה. לא לתאר דבר שלא רואים בצילום (למשל צורה של גרף שנחתך) - מה שלא רואים: [לא נראה בצילום].
@@ -44,7 +45,10 @@ RULES = """כללים מחייבים:
 - אסור להשמיט שום פרט, גם אם נראה שולי: מספרים, יחידות, הנחות ותנאים, כל שלב בפתרון, כל תרגיל (גם תרגיל שניתן
   לבית או "לנסות לבד" - עם הנתונים המלאים), כל החלטה או הודעה של המרצה (מבחן, שיעורי בית, מה חשוב, מה לא ייבחן).
 - מה שלא ברור בהקלטה - לכתוב שהוא לא ברור ([לא ברור בהקלטה]), לא לדלג עליו ולא לנחש.
-- אחרי ההסבר של כל נושא: שורה **🏠 בחיי היום-יום:** עם דוגמה מוחשית למה הדבר הזה עושה או איפה פוגשים אותו.
+- הסבר מוחשי (כלל שלו 04/12/2026: "אני לא מצליח ללמוד תיאוריה באוויר"): מיד אחרי כל הגדרה, נוסחה, פיתוח או דוגמה -
+  לא רק בסוף הנושא - שורה > 🔧 **בפועל:** 1-3 משפטים איך זה מתבצע בפועל: מה קורה פיזית במעגל / באות / במעבד, עם מספרים
+  לדוגמה או מכשיר אמיתי. נכון הנדסית; אם אינך בטוח - בלי.
+- בסוף כל נושא ##: **✅ לזכור:** 2-4 נקודות קצרות - מה שחייבים לקחת מהנושא.
 - בלי שאלות של סטודנטים ובלי שיחות צד - רק החומר עצמו (אם תשובת המרצה לשאלה הוסיפה חומר - החומר נכנס).
 - התמלול אוטומטי: מילה ששובשה (מונח, שם, יחידה) - כתוב אותה נכון לפי ההקשר.
 - תמונות: רק צילומים שמוסיפים לחומר; לא שני צילומים של אותו דבר.
@@ -54,7 +58,18 @@ RULES = """כללים מחייבים:
 FULL = """אתה כותב פרק קריאה מלא לסטודנט להנדסת חשמל שלא צפה בשיעור ולומד רק מהפרק. הוא ייבחן על כל מה שנלמד.
 זה חלק {k} מתוך {n} של השיעור "{title}" (קורס: {course}). הכותרות שכבר נכתבו בחלקים הקודמים: {prev}
 כתוב את החלק הזה בלבד, כהמשך ישיר.
-""" + RULES
+{kind}""" + RULES
+
+# His rule 04/12/2026: a lecture teaches the theory (all of it, concise, concrete); a practice is its exercises - the
+# theory was learned in the lecture, so only a short reminder.
+KIND_RULE = {
+    "lecture": "זו הרצאה: כל התיאוריה שנלמדה, בלי לדלג - תמציתית, ועם 🔧 בפועל אחרי כל הגדרה / נוסחה / פיתוח.\n",
+    "practice": ("זה תרגול: הסטודנט כבר למד את התיאוריה בהרצאה - אל תלמד אותה מחדש. בחלק הראשון בלבד: \"## 🔁 תזכורת מההרצאה\" "
+                 "- 2-4 שורות עם הנוסחאות שהתרגילים צריכים. העיקר: כל התרגילים שנפתרו, לפי הסדר - נתונים (כל נתון בשורה), "
+                 "השאלה (כל סעיף בשורה משלו), פתרון מלא צעד אחרי צעד עם המקור של כל מספר, ו-🔧 בפועל: משפט אחד על "
+                 "המשמעות של התוצאה. הסבר תיאורטי שהמתרגל נתן - בשורה-שתיים, צמוד לתרגיל שבו הוא נדרש. "
+                 "(הכלל של ✅ לזכור חל כאן על כל תרגיל: מה השיטה.)\n"),
+}
 
 MISSING = """לפניך פרק שסטודנט להנדסת חשמל כבר קרא (בתחילת ההודעה), ואחריו חלק {k} מתוך {n} מהתמלול של אותו שיעור
 "{title}" (קורס: {course}) עם צילומי הלוח שלו. הפרק קיצר מאוד, והסטודנט ייבחן על כל מה שנלמד.
@@ -391,7 +406,8 @@ def write(sb, lesson, course, chapter=None):
     ps, md, qs, heads, prev = parts(tr), [], [], [], None
     for k, text in enumerate(ps, 1):
         snaps, prev = snapshots(sb, lesson, text, prev)
-        fmt = dict(k=k, n=len(ps), title=lesson.get("title") or "", course=course["name"], prev="; ".join(heads[-12:]) or "-")
+        fmt = dict(k=k, n=len(ps), title=lesson.get("title") or "", course=course["name"], prev="; ".join(heads[-12:]) or "-",
+                   kind=KIND_RULE.get(lesson.get("kind"), ""))
         part, q = ask((MISSING if chapter is not None else FULL).format(**fmt), chapter, text, snaps)
         if part:
             md.append(part)
@@ -1552,7 +1568,7 @@ def reextract(sb, course, l):
     print(f"::notice title=Exercises::{kind} {(l.get('title') or '')[:20]}: {len(old)} -> {len(found)} exercises", flush=True)
 
 
-def rewrite_lesson(sb, lid, part_sec=1200):
+def rewrite_lesson(sb, lid, part_sec=1200, style=False):
     """A chapter that stays short (comm lecture 5A: 18% of its recording after a rewrite and an audit) is written
     again in 20-minute parts - less to cover per answer, so less is skipped - then audited; kept only if longer."""
     global PART_SEC
@@ -1564,14 +1580,25 @@ def rewrite_lesson(sb, lid, part_sec=1200):
     finally:
         PART_SEC = old
     body = body_of(l.get("chapter_md") or "")
-    if len(md) <= len(body):
-        print(f"::warning title=Rewrite::{(l.get('title') or '')[:30]}: {len(md)} <= {len(body)} - kept", flush=True)
+    # style (his rule 04/12/2026): the new shape is shorter on purpose (a practice without the theory, a lecture without
+    # filler) - kept unless it lost most of the text; the audit below adds back anything of the recording that is missing
+    least = (0.25 if l["kind"] == "practice" else 0.5) * len(body) if style else len(body) + 1
+    if len(md) < least:
+        print(f"::warning title=Rewrite::{(l.get('title') or '')[:30]}: {len(md)} < {int(least)} - kept", flush=True)
         return
     sb.storage.from_(BUCKET).upload(f"{l['user_id']}/lessons/{l['id']}/chapter_before_rewrite20.md", (l.get("chapter_md") or "").encode(),
                                     {"content-type": "text/markdown; charset=utf-8", "upsert": "true"})
     md = author.normalize_math(md).replace("\x00", "")  # 28/11: a NUL in a model answer made Postgres refuse the chapter
     new, _ = audit(sb, dict(l, chapter_md=md), course, md)
     new = new.replace("\x00", "")
+    try:  # the parts may repeat a topic: grouped back into one place, text kept verbatim (29/11)
+        if dup_score(body_of(new)) >= 5:
+            merged, _ = consolidate(new)
+            new = merged or new
+            sub, _ = consolidate_sub(new)
+            new = sub or new
+    except Exception as e:  # noqa: BLE001
+        print(f"::warning title=Rewrite::consolidate: {str(e)[:150]}", flush=True)
     sb.table("lessons").update({"chapter_md": new}).eq("id", l["id"]).execute()
     print(f"::notice title=Rewrite::{(l.get('title') or '')[:30]}: {len(body)} -> {len(new)} chars (20-min parts + audit)", flush=True)
 
@@ -1810,7 +1837,8 @@ def run_job(sb, st, j):
     steps = [("boards", lambda: board_check_course(sb, j["course"]), "כל בלוקי 'מה כתוב בלוח' נבדקו מול הצילומים"),
              ("fix", lambda: fix_course(sb, j["course"]), "ההשלמות קוצרו וקיבלו שאלון ותרגילים חדשים"),
              ("place", lambda: place_old_audits(sb, j["course"]), "פרטים מההשוואה מול ההקלטה שולבו בתוך הפרקים"),
-             ("rewrite", lambda: rewrite_lesson(sb, j["rewrite"]), "פרק קצר נכתב מחדש"),
+             ("rewrite", lambda: rewrite_lesson(sb, j["rewrite"], 2400 if j.get("practice") else 1200, bool(j.get("style"))),
+              "פרק נכתב מחדש במבנה החדש" if j.get("style") else "פרק קצר נכתב מחדש"),
              ("weeks", lambda: refresh_weeks(sb, j["course"], j["weeks"]), "שאלונים ותרגילים של השבועות סודרו"),
              ("verify", lambda: verify_exercises(sb, j["course"]), "הפתרונות של התרגילים נבדקו בפתרון מחדש"),
              ("mathfix", lambda: math_fix(sb, j["course"]), "נוסחאות שבורות תוקנו בכל הפרקים, השאלונים והתרגילים"),
@@ -2344,6 +2372,30 @@ if __name__ == "__main__":
                 st.setdefault("pending", []).append(job)
         save(s, st)
         print(f"::notice title=Pending::{st['pending']}", flush=True)
+    elif "--restyle" in sys.argv:  # his rule 04/12/2026, for every lecture / practice he has NOT read yet
+        apply = sys.argv[-1] == "apply"
+        st = load(s)
+        queued = {j.get("rewrite") for j in st.get("pending") or []}
+        order = [n for n, _ in SCHEDULE]
+        jobs = []
+        for c in s.table("courses").select("id, name, kind").eq("archived", False).execute().data:
+            if c.get("kind") in ("lab", "self") or SKIP_COURSES.search(c["name"] or ""):
+                continue
+            rank = min([i for i, n in enumerate(order) if same_course(n, c["name"])] or [99])
+            for l in (s.table("lessons").select("id, kind, number, title").eq("course_id", c["id"]).eq("status", "ready")
+                      .in_("kind", ["lecture", "practice"]).is_("read_at", "null").not_.like("title", "📦%")
+                      .not_.is_("transcript", "null").not_.like("transcript", "<!--%").execute().data):
+                if l["id"] not in queued:
+                    jobs.append((rank, l.get("number") or 0, l["kind"] != "lecture", c["name"], l))
+        jobs.sort(key=lambda x: x[:3])
+        for _, n, _, name, l in jobs:
+            print(f"::notice title=Restyle::{name[:20]} {l['kind']} {n} {(l.get('title') or '')[:40]}", flush=True)
+            if apply:
+                st.setdefault("pending", []).append(new_job({"course": name, "rewrite": l["id"], "style": 1,
+                                                             "practice": l["kind"] == "practice"}))
+        if apply:
+            save(s, st)
+        print(f"::notice title=Restyle::{len(jobs)} unread lessons {'queued' if apply else '(dry)'}", flush=True)
     elif "--rewrite" in sys.argv:
         rewrite_lesson(s, sys.argv[sys.argv.index("--rewrite") + 1])
     elif "--refresh-weeks" in sys.argv:  # "<course>|4,5"
