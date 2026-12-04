@@ -1468,7 +1468,9 @@ Done 04/12:
   supabase-py 2.34 accepts).
 - Files: worker/dbmove.py + .github/workflows/dbmove.yml: export = main's "study" bucket minus sources/ (~586 MB) into
   an Actions cache "study-files-<run>" (7-day eviction when unused); import = that cache -> media bucket "study"
-  (upsert, then every path + size checked). Media storage: 323 MB videos + ~586 MB = ~0.9 of its 1 GB.
+  (upsert, then every path + size checked). Export 04/12: 7850 files, 613 MB (cache study-files-47343745137).
+  Media storage: 323 MB videos + 613 MB = ~936 MB of its 1 GB - tight: if the import hits the limit, leave out
+  materials/*.zip / *.7z / *.pptx (course archives, not read in the app) rather than anything else.
 To do (scheduled into this session):
 - 11/12 evening: dbmove export again (adds new files, refreshes the cache).
 - 12/12 morning: when media answers 200 (media-probe inspect): python scripts/db_copy.py --fresh (empties ONLY the 21
