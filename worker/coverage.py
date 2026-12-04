@@ -46,8 +46,9 @@ RULES = """כללים מחייבים:
   לבית או "לנסות לבד" - עם הנתונים המלאים), כל החלטה או הודעה של המרצה (מבחן, שיעורי בית, מה חשוב, מה לא ייבחן).
 - מה שלא ברור בהקלטה - לכתוב שהוא לא ברור ([לא ברור בהקלטה]), לא לדלג עליו ולא לנחש.
 - הסבר מוחשי (כלל שלו 04/12/2026: "אני לא מצליח ללמוד תיאוריה באוויר"): מיד אחרי כל הגדרה, נוסחה, פיתוח או דוגמה -
-  לא רק בסוף הנושא - שורה > 🔧 **בפועל:** 1-3 משפטים איך זה מתבצע בפועל: מה קורה פיזית במעגל / באות / במעבד, עם מספרים
-  לדוגמה או מכשיר אמיתי. נכון הנדסית; אם אינך בטוח - בלי.
+  לא רק בסוף הנושא - שורה > 🔧 **בפועל:** 1-3 משפטים שמראים את זה עובד: דוגמה עם מספרים אמיתיים (מציבים ערכים ורואים מה
+  יוצא - למשל בייט לפני ואחרי פעולה, מתח וזרם במעגל, אות לפני ואחרי מסנן) או מכשיר אמיתי שבו זה קורה. רק מה שנכון ומדויק -
+  בלי תיאורים כלליים ("המעבד מבצע...", "המתח בקווי הזיכרון יורד..."); אם אין דוגמה טובה - בלי.
 - בסוף כל נושא ##: **✅ לזכור:** 2-4 נקודות קצרות - מה שחייבים לקחת מהנושא.
 - בלי שאלות של סטודנטים ובלי שיחות צד - רק החומר עצמו (אם תשובת המרצה לשאלה הוסיפה חומר - החומר נכנס).
 - התמלול אוטומטי: מילה ששובשה (מונח, שם, יחידה) - כתוב אותה נכון לפי ההקשר.
@@ -1568,6 +1569,44 @@ def reextract(sb, course, l):
     print(f"::notice title=Exercises::{kind} {(l.get('title') or '')[:20]}: {len(old)} -> {len(found)} exercises", flush=True)
 
 
+FACT = """אתה בודק עובדות קפדן בהנדסת חשמל ובתכנות. לפניך קטע מפרק לימוד (Markdown). הסטודנט ייבחן על החומר.
+מצא רק טעויות של תוכן: הגדרה שגויה, נוסחה / חישוב / יחידה שגויים, תיאור לא נכון של מה שקוד עושה, משפט "בפועל" שאינו נכון
+הנדסית. לא סגנון, לא ניסוח, לא תוספות. לכל טעות: find - הקטע השגוי, מועתק מילה במילה מהטקסט (מספיק ארוך כדי שיופיע פעם אחת);
+replace - אותו קטע מתוקן, באותו סגנון ובאותו אורך בערך. אם אין טעויות - רשימה ריקה. עברית בלבד."""
+FACT_SCHEMA = {"type": "object", "properties": {"fixes": {"type": "array", "items": {"type": "object", "properties": {
+    "find": {"type": "string"}, "replace": {"type": "string"}}, "required": ["find", "replace"]}}}, "required": ["fixes"]}
+
+
+def fact_fix(md, label=""):
+    """04/12/2026: a rewritten chapter is checked for content errors (e.g. "status negative = off" in a C setter) and
+    each wrong passage is replaced in place - nothing else in the text changes. Gemini only."""
+    from google.genai import types
+    out, k, fixed = md, 0, 0
+    chunks = re.split(r"(?=^## )", md, flags=re.M)
+    batch = []
+    for c in chunks + [None]:
+        if c is not None and sum(map(len, batch)) + len(c) < 15000:
+            batch.append(c)
+            continue
+        if batch:
+            author.STRICT = True
+            try:
+                got = author._generate_json([types.Part.from_text(text="".join(batch))], FACT, FACT_SCHEMA, "HIGH").get("fixes") or []
+            except Exception as e:  # noqa: BLE001
+                print(f"::warning title=Fact check::{label[:30]}: {str(e)[:150]}", flush=True)
+                got = []
+            finally:
+                author.STRICT = False
+            for f in got:
+                a, b = f.get("find") or "", f.get("replace") or ""
+                if len(a) >= 12 and b and a != b and out.count(a) == 1 and abs(len(b) - len(a)) < max(80, len(a)):
+                    out = out.replace(a, b)
+                    fixed += 1
+        batch = [c] if c is not None else []
+    print(f"::notice title=Fact check::{label[:30]}: {fixed} passages corrected", flush=True)
+    return out
+
+
 def rewrite_lesson(sb, lid, part_sec=1200, style=False):
     """A chapter that stays short (comm lecture 5A: 18% of its recording after a rewrite and an audit) is written
     again in 20-minute parts - less to cover per answer, so less is skipped - then audited; kept only if longer."""
@@ -1599,6 +1638,8 @@ def rewrite_lesson(sb, lid, part_sec=1200, style=False):
             new = sub or new
     except Exception as e:  # noqa: BLE001
         print(f"::warning title=Rewrite::consolidate: {str(e)[:150]}", flush=True)
+    if style:
+        new = fact_fix(new, l.get("title") or "")
     sb.table("lessons").update({"chapter_md": new}).eq("id", l["id"]).execute()
     print(f"::notice title=Rewrite::{(l.get('title') or '')[:30]}: {len(body)} -> {len(new)} chars (20-min parts + audit)", flush=True)
 
