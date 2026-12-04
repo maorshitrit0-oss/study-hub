@@ -2389,7 +2389,7 @@ if __name__ == "__main__":
                     jobs.append((rank, l.get("number") or 0, l["kind"] != "lecture", c["name"], l))
         jobs.sort(key=lambda x: x[:3])
         for _, n, _, name, l in jobs:
-            print(f"::notice title=Restyle::{name[:20]} {l['kind']} {n} {(l.get('title') or '')[:40]}", flush=True)
+            print(f"::notice title=Restyle::{name[:20]} {l['kind']} {n} {(l.get('title') or '')[:40]} {l['id']}", flush=True)
             if apply:
                 st.setdefault("pending", []).append(new_job({"course": name, "rewrite": l["id"], "style": 1,
                                                              "practice": l["kind"] == "practice"}))
@@ -2397,7 +2397,12 @@ if __name__ == "__main__":
             save(s, st)
         print(f"::notice title=Restyle::{len(jobs)} unread lessons {'queued' if apply else '(dry)'}", flush=True)
     elif "--rewrite" in sys.argv:
-        rewrite_lesson(s, sys.argv[sys.argv.index("--rewrite") + 1])
+        lid = sys.argv[sys.argv.index("--rewrite") + 1]
+        if sys.argv[-1] == "style":  # one lesson in the 04/12 shape, now (a check before the queue does the rest)
+            k = s.table("lessons").select("kind").eq("id", lid).execute().data[0]["kind"]
+            rewrite_lesson(s, lid, 2400 if k == "practice" else 1200, True)
+        else:
+            rewrite_lesson(s, lid)
     elif "--refresh-weeks" in sys.argv:  # "<course>|4,5"
         name, ws = sys.argv[sys.argv.index("--refresh-weeks") + 1].split("|", 1)
         refresh_weeks(s, name, [int(x) for x in ws.split(",")])
