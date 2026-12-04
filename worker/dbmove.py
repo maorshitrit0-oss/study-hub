@@ -10,6 +10,7 @@ import json
 import mimetypes
 import os
 import sys
+import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -50,13 +51,17 @@ def export(d):
         p = d / "files" / f["path"]
         if p.exists() and p.stat().st_size == f["size"]:
             return 0
-        r = requests.get(f"{url}/storage/v1/object/{BUCKET}/{f['path']}", headers=h, timeout=600)
+        for k in range(8):  # 429 (rate limit) / 5xx: wait and try again
+            r = requests.get(f"{url}/storage/v1/object/{BUCKET}/{f['path']}", headers=h, timeout=600)
+            if r.status_code < 429 or k == 7:
+                break
+            time.sleep(2 ** k)
         r.raise_for_status()
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_bytes(r.content)
         return len(r.content)
 
-    with ThreadPoolExecutor(8) as ex:
+    with ThreadPoolExecutor(4) as ex:
         got = sum(ex.map(one, files))
     (d / "manifest.json").write_text(json.dumps(files, ensure_ascii=False))
     print(f"::notice title=Export::{len(files)} files, {sum(f['size'] for f in files) / 1e6:.0f} MB "
@@ -74,14 +79,15 @@ def import_(d):
     def one(f):
         data = (d / "files" / f["path"]).read_bytes()
         ctype = f["type"] or mimetypes.guess_type(f["path"])[0] or "application/octet-stream"
-        for _ in range(3):
+        for k in range(8):  # 429 (rate limit) / 5xx: wait and try again
             r = requests.post(f"{MEDIA_URL}/storage/v1/object/{BUCKET}/{f['path']}", data=data,
                               headers={**h, "content-type": ctype}, timeout=600)
             if r.ok:
                 return None
+            time.sleep(2 ** k)
         return f"{f['path']}: {r.status_code} {r.text[:120]}"
 
-    with ThreadPoolExecutor(8) as ex:
+    with ThreadPoolExecutor(4) as ex:
         errors = [e for e in ex.map(one, todo) if e]
     have = {f["path"]: f["size"] for f in _walk(MEDIA_URL, key)}
     missing = [f["path"] for f in files if have.get(f["path"]) != f["size"]]
