@@ -1444,3 +1444,31 @@ Also 25/11: missing_for() counted completions with an empty state (no v2 / audit
 - 04/12 restyle queue: a course studied in "מפגש" sessions (random signals) is skipped – its recorded lectures are not
   his reading; its 15 queued jobs were dropped (coverage-restyle-drop "אקראיים") to keep Gemini quota for the rest.
 - 04/12 videos: Studio Player shows "⏸️ הסרטון לא נטען ... עד 12/12" when a video fails to load (onError).
+
+## OPEN – move the app to the study-media project for the 12–22/12 block (his approval 04/12: "fix everything now, no study content may be deleted")
+Facts (04/12): main project (org study-hub) is over its 5 GB egress (cycle 22/11–22/12); grace ends 12/12 -> every API
+answers 402 until 22/12. study-media (org study-media, project zpjjrsgosphapghxlbsl) is 402 NOW on rest / auth / storage
+(media-probe inspect) until its cycle resets 12/12, then it has a fresh 5 GB. His random signals exam is 22/12.
+He studies on the app until 12/12 as usual (nothing breaks before). A Supabase personal access token (both orgs, full
+access, 30 days, made 04/12) is to be saved by him as a Network secret of the cloud environment "study-hub"
+(host api.supabase.com, Authorization: Bearer) – a NEW session in that environment picks it up. Delete it after 22/12.
+Plan (never delete anything in main; main stays the source of truth until the switch):
+1. With the token, from the session (api.supabase.com, POST /v1/projects/{ref}/database/query): check SQL works on both
+   projects even while 402 (the block is at the API gateway). Main ref: from SUPABASE_URL; media ref zpjjrsgosphapghxlbsl.
+2. Schema on media = main's real DDL (not only supabase/*.sql – some changes were made in the dashboard): build it from
+   pg_catalog (tables/columns/defaults, pg_get_constraintdef, pg_indexes, pg_get_functiondef, pg_get_triggerdef,
+   pg_policies, RLS enabled flags, grants, extensions, pg_cron jobs from notify_cron.sql / usage.sql) and compare
+   table/column lists after applying.
+3. Auth: copy auth.users + auth.identities rows by SQL (same id and password hash -> same login; he signs in once).
+4. Data: every public table, set session_replication_role = replica while inserting; row counts compared table by table.
+5. Storage: bucket "study" (private, same policies) – copy lessons/ and materials/ (~580 MB; skip sources/ = original
+   recordings 88 MB) with Actions (main service key -> media key). media storage limit 1 GB, ~310 MB of videos there.
+   The storage API of media opens only on 12/12; the main one closes on 12/12 -> export main's files BEFORE (11/12,
+   e.g. actions/cache or an encrypted fetch-style branch) and upload on 12/12.
+6. Switch on 12/12 (as soon as media answers 200): final delta of changed rows (progress, read_at, done_at, deadlines,
+   exercises, quiz answers), then web: NEXT_PUBLIC_SUPABASE_URL / ANON_KEY -> media (publishable key from
+   GET /v1/projects/zpjjrsgosphapghxlbsl/api-keys; constants in web/src/lib/supabase/*.ts if Vercel env cannot be
+   changed; CSP host), worker / workflows: SUPABASE_URL + SUPABASE_SERVICE_KEY -> media URL + MEDIA_SUPABASE_KEY via a
+   flag file. Tell him to sign in again.
+7. 22/12: decide with him – copy back to main (delta) or stay on media until its cycle (12/1).
+Backup in any case: the 10/12 PDF copy to his Drive (trig_01AAYXtkFFNvfwvcTUnK8r7q).
