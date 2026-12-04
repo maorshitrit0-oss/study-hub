@@ -269,6 +269,10 @@ if __name__ == "__main__":
         print(f"::notice title=Video probe::{r.status_code} {r.headers.get('content-type')} {r.text[:200] if r.status_code >= 400 else ''}", flush=True)
         a = requests.get(f"{URL}/storage/v1/object/{BUCKET}/{m[0]['storage_path'][len(PREFIX):]}", headers={**_headers(), "Range": "bytes=0-1"}, timeout=60)
         print(f"::notice title=Video probe (service key)::{a.status_code} {a.text[:120] if a.status_code >= 400 else ''}", flush=True)
+    if sys.argv[1:] == ["probe-api"]:  # 04/12: is the media project's database / auth reachable during its block?
+        for path in ("/rest/v1/", "/auth/v1/admin/users?per_page=1", "/storage/v1/bucket"):
+            r = requests.get(URL + path, headers={"apikey": os.environ["MEDIA_SUPABASE_KEY"]}, timeout=60)
+            print(f"::notice title=Media API::{path} {r.status_code} {r.text[:160]}", flush=True)
     if sys.argv[1:] == ["sizes"]:
         sizes()
     if sys.argv[1:2] == ["dedupe"]:
