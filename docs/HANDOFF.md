@@ -1416,3 +1416,21 @@ Also 25/11: missing_for() counted completions with an empty state (no v2 / audit
 - 30/11 his rule: solutions never short – every number with its origin, each part (א/ב/ג) on its own line, all steps even if the lecturer skipped. author.EXPLAIN_RULE has it (all new exercises). worker/expand.py rewrites every open (not done) week-set exercise once (marker file materials/<course>/expanded.json); queue_runner runs expand.step() each round when no lesson waits (2×3 exercises). Guards: question/solution not shorter, every number and every ✅ final answer kept, ⚠️/🔎/code kept – else the old text stays. Inspect: publish.yml inspect=expand (title=dry prints old/new, course regex).
 - 01/12: the 30/11 expand pass ran on backup models (Gemini quota out) and slipped Arabic/Burmese letters into 19 Java/micro week exercises (one into code: `ا.mine`). Restored from the verified 28/11 fix files (chapters/restore_0112_*.json, published). expand.py now: author.STRICT (Gemini only, no Gemma, no backups), rejects foreign letters, changed code (blocks and inline), MCQ options turned into "סעיף" headings; markers moved to expanded2.json. Re-enabled in the queue after a dry run on Java and comm looked right.
 - 01/12 his question "why are the digital practices not from the recordings": practices 1–5 were written from course files (no recordings then). His practice recording (30/11) was matched to week 1 and then MERGED INTO the file-based practice 1 (hub.py "practice N once" rule), so it disappeared. Fixed: a recording is the practice – a file-based practice N is merged into the recording, two recordings are never merged; reorder op "unmerge" added. Data: chapters/reorder_0112_digital.json (recording = practice 1, the file chapter inside it). His second link: lesson 790f07c9 was deleted in the app a minute after it was made – not in the system.
+- 04/12 his rule (chapter style, ONLY lessons he has not read – read_at null; read ones untouched): chapters felt endless,
+  but nothing may be left out (he relies on the system 100%). Lecture = all the theory of the recording, concise, and after
+  each definition / formula / derivation a "🔧 בפועל" line = a worked example with real numbers (never generic talk), and
+  "✅ לזכור" at the end of each topic. Practice = no theory: "## 🔁 תזכורת מההרצאה" of 2–4 lines, then the exercises (every
+  number's origin, each part on its own line). coverage.RULES / KIND_RULE / FULL, author.SYSTEM / KIND_TASK["practice"].
+  coverage.rewrite_lesson(style=True): rewrite from the recording, audit, consolidate, fact_fix (Gemini finds factual
+  slips, find/replace applied only when unambiguous); backup chapter_before_rewrite20.md. Tested on micro practice 2
+  (9714 -> 9497 chars, 0 fact fixes). `coverage-restyle apply` queued all 44 unread lecture/practice lessons (queue_runner
+  runs them by SCHEDULE order as Gemini quota allows). Inspects: coverage-restyle [dry|apply], coverage-rewrite "<id> style".
+- 04/12 videos do not play: study-media is 402 (exceed_cached_egress_quota) until its cycle resets 12/12 – checked with
+  the new `media-probe` inspect. The copies cannot be read even to move them. Nothing to do but wait; from 12/12 the
+  video links work again while the MAIN app is blocked (12–22/12), so the 10/12 offline copy (trig_01AAYXtkFFNvfwvcTUnK8r7q,
+  prompt updated) puts each lesson's public video link in the PDFs, random signals first (exam 22/12).
+- 04/12 random signals: he did not study sessions 3 (26/11, PSD/filters) and 4 (3/12, Poisson) – his request: joined into
+  next week's session. Reorder op merge with "number"/"weeks" (chapters/merge_0412_random.json): session 3's lesson
+  7091d817 is now "מפגש 5 · 10/12 · צפיפות הספק ומסננים + תהליך פואסון (שאלות 2, 3) + מבחן סימולציה 1" (number 5; parts
+  in order 3 -> 4 -> mock 1, each under its heading), 152c08e2 / a37db3de are 📦; week lists 3+4+5 -> week 5 (10
+  exercises). Session 6 (17/12, mock 2) unchanged – falls inside the main-project block: offline copy.
