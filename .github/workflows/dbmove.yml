@@ -1,0 +1,40 @@
+# The files of the app for the 12–22/12/2026 move to the second Supabase project (worker/dbmove.py, docs/HANDOFF.md).
+# export: main's "study" bucket -> a GitHub Actions cache (kept 7 days unused); import: that cache -> the media project.
+name: dbmove
+
+on:
+  workflow_dispatch:
+    inputs:
+      op:
+        description: "export | import"
+        required: true
+
+jobs:
+  move:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests
+      - name: last export (import, or an export that only adds what changed)
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/move
+          key: study-files-none
+          restore-keys: study-files-
+      - name: export / import
+        working-directory: worker
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          MEDIA_SUPABASE_KEY: ${{ secrets.MEDIA_SUPABASE_KEY }}
+        run: python dbmove.py "${{ inputs.op }}" /tmp/move
+      - name: save the export
+        if: inputs.op == 'export'
+        uses: actions/cache/save@v4
+        with:
+          path: /tmp/move
+          key: study-files-${{ github.run_id }}
