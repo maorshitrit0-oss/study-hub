@@ -1604,9 +1604,13 @@ def cmd_reorder(match, path):
         if op.get("merge"):  # {"merge": [id, id], "into": id, "title": "..."} - parts become ONE lesson (21/11/2026)
             into = sb.table("lessons").select("id, user_id, title, chapter_md, summary_md, slide_count").eq("id", op["into"]).single().execute().data
             md, summ = [into["chapter_md"] or ""], [into.get("summary_md") or ""]
+            # a study session's title is "מפגש N · date · topic": its heading is the topic alone (04/12/2026)
+            topic = lambda t: re.sub(r"^(מפגש \d+ · [\d/]+ · |.*?·\s*)", "", t or "")
+            if op.get("number"):  # sessions joined into a later one: every part, the first too, under its own heading
+                md[0] = f"# {topic(into['title'])}\n\n{md[0]}"
             for sid in op["merge"]:
                 src = sb.table("lessons").select("id, user_id, title, chapter_md, summary_md, slide_count").eq("id", sid).single().execute().data
-                head = re.sub(r"^.*?·\s*", "", src["title"] or "")
+                head = topic(src["title"])
                 md.append(f"---\n\n# {head}\n\n{carry_slides(sb, src, into, src['chapter_md'] or '')}")
                 if src.get("summary_md"):
                     summ.append(f"---\n\n### {head}\n\n{src['summary_md']}")
@@ -1615,7 +1619,22 @@ def cmd_reorder(match, path):
                 sb.table("lessons").update({"kind": "other", "number": None,
                                             "title": f"📦 (שולב ב{op.get('title') or into['title']}) {src['title']}"}).eq("id", sid).execute()
             sb.table("lessons").update({"chapter_md": "\n\n".join(md), "summary_md": "\n\n".join(x for x in summ if x),
-                                        "title": op.get("title") or into["title"]}).eq("id", into["id"]).execute()
+                                        "title": op.get("title") or into["title"],
+                                        **({"number": op["number"]} if op.get("number") else {})}).eq("id", into["id"]).execute()
+            if op.get("weeks"):  # {"weeks": [3, 4, 5]}: their exercise lists become week "number" (sessions he moved)
+                import weekset
+                data = weekset.load(sb, course)
+                weeks = data.setdefault("weeks", {})
+                joined = {"practice": [], "exam": [], "manual": True}
+                for w in op["weeks"]:
+                    part = weeks.pop(str(w), None) or {}
+                    for k in ("practice", "exam"):
+                        joined[k] += [i for i in part.get(k, []) if i not in joined[k]]
+                weeks[str(op["number"])] = joined
+                sb.storage.from_(BUCKET).upload(f"{course['user_id']}/materials/{course['id']}/week_sets.json",
+                                                json.dumps(data, ensure_ascii=False).encode("utf-8"),
+                                                {"content-type": "application/json", "upsert": "true", "cache-control": "0"})
+                print(f"::notice title=Merge::weeks {op['weeks']} -> {op['number']}: {len(joined['practice'])}+{len(joined['exam'])}", flush=True)
             print(f"::notice title=Merge::{len(op['merge'])} parts -> {op.get('title') or into['title']}", flush=True)
             continue
         if op.get("unmerge"):  # {"unmerge": id, "from": id, "kind", "number", "title"} - undo a wrong merge (01/12/2026)
