@@ -1,0 +1,74 @@
+[
+{
+"lesson_id": "54a99132-f4e8-4bfb-86f2-1081092de96e",
+"start": "```java\nclass Car {\n    String manuf; // יצרן\n    float engine; // נפח מנוע\n    String color; // צבע\n    static String msg; // הודעה שנשלחת לכל האובייקטים\n    \n    void turn(int angle) {\n        // ...\n    }\n    \n    boolean engineOK() {\n        return a;\n    }\n}\n```",
+"end": "### הוספת מתודה סטטית למחלקה\nנוסיף מתודה סטטית בשם",
+"md": "```java\nclass Car {                  // התבנית: כל מכונית תיבנה ממנה\n    String manuf;            // instance: יצרן – לכל מכונית משלה\n    float engine;            // instance: נפח מנוע\n    String color;            // instance: צבע\n    static String msg;       // static: הודעה אחת משותפת לכל המכוניות\n\n    void turn(int angle) {   // מתודת instance: מסובבת מכונית מסוימת\n        // ...               // (הגוף לא נכתב בשקף)\n    }\n\n    boolean engineOK() {     // מחזירה true / false: המנוע תקין?\n        return a;            // a = תוצאת הבדיקה (לא מוגדר בשקף)\n    }\n}\n```\nמחלקה לבדה לא מריצה כלום ולא מדפיסה כלום: היא רק מתארת איך תיראה כל מכונית שניצור עם `new`."
+},
+{
+"lesson_id": "54a99132-f4e8-4bfb-86f2-1081092de96e",
+"start": "```java\n    static void sendMsg(String s) {\n        msg = s;\n    }\n```",
+"end": "### הוספת משתנה סטטי למעקב אחר מספר המכוניות\nנוסיף",
+"md": "```java\n    static void sendMsg(String s) {  // static: נקראת דרך Car.sendMsg(...)\n        msg = s;                     // שומרת את ההודעה במשתנה המשותף\n    }\n```"
+},
+{
+"lesson_id": "54a99132-f4e8-4bfb-86f2-1081092de96e",
+"start": "```java\npublic static void main(String[] args) {\n    Car myCar;\n    myCar = new Car(); // יוצר אובייקט של Car\n    Car yourCar = new Car(); // יוצר אובייקט שני של Car\n    \n    myCar.color = \"Red\";\n    yourCar.color = \"Blue\";\n}\n```",
+"end": "⭐ ⭐ ⭐ **חשוב למבחן**: שימו לב להבדל בגישה: למשתני ",
+"md": "```java\npublic static void main(String[] args) {\n    Car myCar;                // משתנה reference – עדיין לא מצביע לשום מכונית\n    myCar = new Car();        // new בונה מכונית ב-Heap, myCar מצביע אליה\n    Car yourCar = new Car();  // מכונית שנייה, נפרדת לגמרי\n\n    myCar.color = \"Red\";      // הצבע של המכונית הראשונה בלבד\n    yourCar.color = \"Blue\";   // הצבע של השנייה – לא נוגע בראשונה\n}\n```\n**▶️ אחרי ההרצה** (הקוד לא מדפיס כלום): בזיכרון שתי מכוניות נפרדות – `myCar.color` הוא `\"Red\"` ו-`yourCar.color` הוא `\"Blue\"`. אם נוסיף בסוף `System.out.println(myCar.color + \" \" + yourCar.color);` – על המסך:\n```text\nRed Blue\n```"
+},
+{
+"lesson_id": "54a99132-f4e8-4bfb-86f2-1081092de96e",
+"start": "```java\npublic static void main(String[] args) {\n    Car.numbCars = 0; // מאתחל את מספר המכוניות\n    \n    Car myCar = new Car();\n    Car.numbCars++; // מעדכן את מספר המכוניות בהתאם למספר האובייקטים שנוצרו\n}\n```",
+"end": "⭐ טעות נפוצה: לנסות לגשת למשתנה $\\text{static}$ דר",
+"md": "```java\npublic static void main(String[] args) {\n    Car.numbCars = 0;          // static: פונים דרך שם המחלקה, מתחילים מ-0\n    Car myCar = new Car();     // נבנתה מכונית ראשונה\n    Car.numbCars++;            // המונה המשותף עולה ל-1\n}\n```\n**▶️ דוגמת הרצה** (ערכים לדוגמה – בונים שתי מכוניות ושולחים הודעה, ואז מדפיסים):\n```java\nCar.numbCars = 0;                 // מונה = 0\nCar myCar = new Car();            // מכונית 1\nCar.numbCars++;                   // מונה = 1\nCar yourCar = new Car();          // מכונית 2\nCar.numbCars++;                   // מונה = 2\nCar.sendMsg(\"Recall\");            // msg המשותף = \"Recall\"\nSystem.out.println(Car.numbCars);                  // מדפיס את המונה המשותף\nSystem.out.println(myCar.msg + \" \" + yourCar.msg); // אותו msg דרך שתי המכוניות\n```\n**▶️ מה מופיע על המסך:**\n```text\n2\nRecall Recall\n```\nהמונה הוא 2 כי יש רק עותק אחד שלו לכל המחלקה, וההודעה זהה בשתי המכוניות מאותה סיבה."
+},
+{
+"lesson_id": "54a99132-f4e8-4bfb-86f2-1081092de96e",
+"start": "```java\nmyCar.turn(25); // מפעיל מתודה על האובייקט myCar מצביע אליו\n\nboolean ans = yourCar.engineOK(); // מחזיר true או false\nif (ans) {\n    System.out.println(\"Car ...\");\n}\n```",
+"end": "🏠 בחיי היום-יום: כמו שמד האבזור הכולל של הדגם (Sta",
+"md": "```java\nmyCar.turn(25);                   // מסובב את המכונית ש-myCar מצביע עליה ב-25\n\nboolean ans = yourCar.engineOK(); // ans מקבל true או false מהבדיקה\nif (ans) {                        // רק אם המנוע תקין\n    System.out.println(\"Car ...\"); // מדפיס את הטקסט ויורד שורה\n}\n```\n**▶️ מה מופיע על המסך** – אם `engineOK()` החזירה `true`:\n```text\nCar ...\n```\nאם היא החזירה `false` – לא מודפס כלום (`turn` לא מדפיסה)."
+},
+{
+"lesson_id": "54a99132-f4e8-4bfb-86f2-1081092de96e",
+"start": "```java\nint n = myAddress.lastIndexOf(\"Un\");\n```",
+"end": "המתודה `lastIndexOf` אחראית על החזרת המיקום (אינדק",
+"md": "```java\nint n = myAddress.lastIndexOf(\"Un\"); // המיקום של \"Un\" האחרון במחרוזת\n```\n**▶️ דוגמת הרצה** (כתובת לדוגמה):\n```java\nString myAddress = \"Ariel University, Unit 5\"; // המחרוזת שבה מחפשים\nint n = myAddress.lastIndexOf(\"Un\");            // מחפש מהסוף: \"Un\" של Unit\nSystem.out.println(n);                          // מדפיס את המיקום\nSystem.out.println(\"Ariel\".lastIndexOf(\"Un\"));  // אין \"Un\" בכלל\n```\n**▶️ מה מופיע על המסך:**\n```text\n18\n-1\n```\nהספירה מתחילה מ-0: `A`=0, `r`=1 ... ה-`U` של `Unit` יושב במקום 18 (ה-`Un` הראשון, של `University`, במקום 6 – אבל `lastIndexOf` מחזירה את האחרון). כשאין התאמה – `-1`."
+},
+{
+"lesson_id": "54a99132-f4e8-4bfb-86f2-1081092de96e",
+"start": "```java\npublic class TestPassByValue {\n    public static void main( String[] args ) {\n        int i = 10;\n        System.out.println( i );\n        test( i );\n        System.out.println( i );\n    }\n    public static void test( int j ) {\n        j = 33;\n    }\n}\n```",
+"end": "⭐️ **שימו לב:** כאשר מעבירים משתנה פרימיטיבי `i` ל",
+"md": "```java\npublic class TestPassByValue {\n    public static void main( String[] args ) {\n        int i = 10;                // i = 10 (ב-Stack של main)\n        System.out.println( i );   // מדפיס 10\n        test( i );                 // שולח עותק של הערך 10\n        System.out.println( i );   // i לא השתנה – מדפיס שוב 10\n    }\n    public static void test( int j ) { // j = עותק חדש עם 10\n        j = 33;                    // משנה רק את העותק j\n    }                              // ביציאה j נמחק מה-Stack\n}\n```\n**▶️ מה מופיע על המסך:**\n```text\n10\n10\n```"
+},
+{
+"lesson_id": "54a99132-f4e8-4bfb-86f2-1081092de96e",
+"start": "```java\nclass TestPassByReference {\n    public static void main( String[] args ) {\n        int[] ages = {10, 11, 12};\n        test( ages );\n        // ages values are now changed!\n    }\n    public static void test( int[] arr ) {\n        for( int i=0; i<arr.length; i++ ) {\n            arr[i] = i + 50;\n        }\n    }\n}\n```",
+"end": "⭐️ **חשוב למבחן:** כאשר מעבירים מערך `ages` למתודה",
+"md": "```java\nclass TestPassByReference {\n    public static void main( String[] args ) {\n        int[] ages = {10, 11, 12};  // מערך ב-Heap, ages = הכתובת שלו\n        test( ages );               // שולח עותק של הכתובת, לא של המערך\n        // ages values are now changed!\n    }\n    public static void test( int[] arr ) {      // arr = אותה כתובת\n        for( int i=0; i<arr.length; i++ ) {     // i = 0, 1, 2\n            arr[i] = i + 50;                    // כותב ישר למערך המקורי\n        }\n    }\n}\n```\n**▶️ אחרי ההרצה** (לא מודפס כלום): `ages` הוא עכשיו `{50, 51, 52}` – כי `arr` ו-`ages` מצביעים לאותו מערך."
+},
+{
+"lesson_id": "54a99132-f4e8-4bfb-86f2-1081092de96e",
+"start": "```java\nclass TestPassByReference {\n    public static void main( String[] args ) {\n        int[] ages = {10, 11, 12};\n        for( int i=0; i<ages.length; i++ ) {\n            System.out.println( ages[i] );\n        }\n        test( ages );\n        for( int i=0; i<ages.length; i++ ) {\n            System.out.println( ages[i] );\n        }\n    }\n    public static void test( int[] arr ) {\n        for( int i=0; i<arr.length; i++ ) {\n            arr[i] = i + 50;\n        }\n    }\n}\n```",
+"end": "⭐️ **חשוב למבחן:** כאשר מעבירים אובייקט או מערך (ש",
+"md": "```java\nclass TestPassByReference {\n    public static void main( String[] args ) {\n        int[] ages = {10, 11, 12};             // ages[0]=10, ages[1]=11, ages[2]=12\n        for( int i=0; i<ages.length; i++ ) {   // i = 0, 1, 2 (length = 3)\n            System.out.println( ages[i] );     // מדפיס את הערך במקום i ויורד שורה\n        }\n        test( ages );                          // המתודה משנה את המערך עצמו\n        for( int i=0; i<ages.length; i++ ) {   // אותה לולאה שוב\n            System.out.println( ages[i] );     // עכשיו מדפיס את הערכים החדשים\n        }\n    }\n    public static void test( int[] arr ) {     // arr מצביע לאותו מערך כמו ages\n        for( int i=0; i<arr.length; i++ ) {\n            arr[i] = i + 50;                   // 0+50, 1+50, 2+50\n        }\n    }\n}\n```\n**מעקב:**\n\n| שלב | i | מה קורה | על המסך |\n|---|---|---|---|\n| לולאה 1 | 0 | `ages[0]` = 10 | `10` |\n| לולאה 1 | 1 | `ages[1]` = 11 | `11` |\n| לולאה 1 | 2 | `ages[2]` = 12 | `12` |\n| `test` | 0, 1, 2 | `arr[0]=50`, `arr[1]=51`, `arr[2]=52` – וזה אותו מערך כמו `ages` | – |\n| לולאה 2 | 0 | `ages[0]` = 50 | `50` |\n| לולאה 2 | 1 | `ages[1]` = 51 | `51` |\n| לולאה 2 | 2 | `ages[2]` = 52 | `52` |\n\n**▶️ מה מופיע על המסך** (`println` = כל ערך בשורה משלו):\n```text\n10\n11\n12\n50\n51\n52\n```"
+},
+{
+"lesson_id": "54a99132-f4e8-4bfb-86f2-1081092de96e",
+"start": "```java\npublic class ScopeExample {\n    public static void main( String[] args ) {\n        int i = 0;\n        int j = 0;\n        //... some code here\n        {\n            int k = 0;\n            int m = 0;\n            {\n                int n = 0;\n            }\n        }\n    }\n}\n```",
+"end": "המושג **Scope** (תחום ההכרה) מגדיר את האזור בקוד ש",
+"md": "```java\npublic class ScopeExample {\n    public static void main( String[] args ) {\n        int i = 0;          // מוכר מכאן עד סוף main\n        int j = 0;          // מוכר מכאן עד סוף main\n        //... some code here\n        {                   // בלוק פנימי נפתח\n            int k = 0;      // מוכר רק בתוך הבלוק הזה\n            int m = 0;      // מוכר רק בתוך הבלוק הזה\n            {               // בלוק פנימי עוד יותר\n                int n = 0;  // מוכר רק כאן; i, j, k, m מוכרים גם כאן\n            }               // n נמחק\n        }                   // k, m נמחקים\n    }\n}\n```\n**▶️ ניסיון לגשת למשתנה מחוץ לבלוק שלו** – למשל `System.out.println(k);` אחרי ה-`}` של הבלוק של `k`: הקוד לא מתקמפל, והקומפיילר כותב:\n```text\nerror: cannot find symbol\n  symbol:   variable k\n```"
+},
+{
+"lesson_id": "54a99132-f4e8-4bfb-86f2-1081092de96e",
+"start": "```java\n// דוגמה לשגיאת קומפילציה בהגדרת משתנה כפול באותו בלוק\nint test;\nint test; // שגיאה: הקומפיילר לא יאפשר זאת\n```",
+"end": "⭐ **שימו לב:** הגדרת משתנה פעמיים באותו בלוק קוד ב",
+"md": "```java\n// דוגמה לשגיאת קומפילציה בהגדרת משתנה כפול באותו בלוק\nint test;   // הגדרה ראשונה – תקין\nint test;   // אותו שם באותו בלוק – שגיאה\n```\n**▶️ מה הקומפיילר כותב** (התוכנית לא רצה בכלל):\n```text\nerror: variable test is already defined in method main(String[])\n```"
+},
+{
+"lesson_id": "54a99132-f4e8-4bfb-86f2-1081092de96e",
+"start": "```java\nstatic String name = \"Ariel\"; // type instance\nstatic int x;\n```",
+"end": "- הסקופ של משתנה מסוג `instance` או `static` שהוגד",
+"md": "```java\nstatic String name = \"Ariel\"; // על הלוח: \"type instance\" – בפועל static, מוכר בכל המחלקה\nstatic int x;                 // static בלי ערך – מתחיל אוטומטית מ-0\n```"
+}
+]

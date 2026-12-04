@@ -120,6 +120,7 @@ const readSpeed = () => { try { return Number(window.localStorage.getItem("study
 /** Keeps its first src (a re-signed URL would restart playback) and offers any speed; the chosen speed is remembered. */
 function Player({ kind, url }: { kind: "audio" | "video"; url: string }) {
   const [src] = useState(url);
+  const [failed, setFailed] = useState(false);
   const ref = useRef<HTMLMediaElement | null>(null);
   const rate = useSyncExternalStore(onSpeed, readSpeed, () => 1); // the saved speed, without a hydration mismatch
   useEffect(() => {
@@ -138,8 +139,10 @@ function Player({ kind, url }: { kind: "audio" | "video"; url: string }) {
   return (
     <div className="space-y-1.5">
       {kind === "audio"
-        ? <audio ref={(e) => { ref.current = e; }} controls preload="none" src={src} className="w-full" onPlay={keep} onLoadedMetadata={keep} onSeeked={keep} />
-        : <video ref={(e) => { ref.current = e; }} controls playsInline preload="none" src={src} className="w-full rounded-lg" onPlay={keep} onLoadedMetadata={keep} onSeeked={keep} />}
+        ? <audio ref={(e) => { ref.current = e; }} controls preload="none" src={src} className="w-full" onPlay={keep} onLoadedMetadata={keep} onSeeked={keep} onError={() => setFailed(true)} />
+        : <video ref={(e) => { ref.current = e; }} controls playsInline preload="none" src={src} className="w-full rounded-lg" onPlay={keep} onLoadedMetadata={keep} onSeeked={keep} onError={() => setFailed(true)} />}
+      {/* 04/12/2026: the media project is over its monthly download quota (402) - say so instead of a dead player */}
+      {failed && <p className="text-xs text-amber-600">⏸️ הסרטון לא נטען: שרת הסרטונים עבר את מכסת ההורדות החודשית החינמית ונחסם עד שהיא מתאפסת (12/12). הפרק, השאלון והתרגילים עובדים כרגיל.</p>}
       <div className="flex flex-wrap items-center gap-1 text-xs" dir="ltr">
         <span className="text-slate-400 mr-1">מהירות</span>
         {SPEEDS.map((r) => (

@@ -1434,3 +1434,13 @@ Also 25/11: missing_for() counted completions with an empty state (no v2 / audit
   7091d817 is now "מפגש 5 · 10/12 · צפיפות הספק ומסננים + תהליך פואסון (שאלות 2, 3) + מבחן סימולציה 1" (number 5; parts
   in order 3 -> 4 -> mock 1, each under its heading), 152c08e2 / a37db3de are 📦; week lists 3+4+5 -> week 5 (10
   exercises). Session 6 (17/12, mock 2) unchanged – falls inside the main-project block: offline copy.
+- 04/12 his rule for CODE (every course with code): the explanation is a short Hebrew comment at the end of each line
+  INSIDE the code block (not paragraphs under it – he wants to reread the code alone), and after every code that prints /
+  returns / changes values a real run with concrete values + "▶️ מה מופיע על המסך:" in a ```text block with exactly what
+  is printed (trace table for loops; compile errors with the real message). author.CODE_RULE, coverage.RULES (restyle),
+  expand.PROMPT (week exercises), quiz explanations. Java lecture 4 (he is reading it, marked read) done by hand: all 12
+  code blocks commented, outputs checked by running them with javac/java (chapters/patch_0412_java_l4_code.json, boards
+  patch; backup chapter_before_patch.md).
+- 04/12 restyle queue: a course studied in "מפגש" sessions (random signals) is skipped – its recorded lectures are not
+  his reading; its 15 queued jobs were dropped (coverage-restyle-drop "אקראיים") to keep Gemini quota for the rest.
+- 04/12 videos: Studio Player shows "⏸️ הסרטון לא נטען ... עד 12/12" when a video fails to load (onError).

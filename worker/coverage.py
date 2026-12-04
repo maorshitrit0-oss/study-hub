@@ -49,6 +49,9 @@ RULES = """כללים מחייבים:
   לא רק בסוף הנושא - שורה > 🔧 **בפועל:** 1-3 משפטים שמראים את זה עובד: דוגמה עם מספרים אמיתיים (מציבים ערכים ורואים מה
   יוצא - למשל בייט לפני ואחרי פעולה, מתח וזרם במעגל, אות לפני ואחרי מסנן) או מכשיר אמיתי שבו זה קורה. רק מה שנכון ומדויק -
   בלי תיאורים כלליים ("המעבד מבצע...", "המתח בקווי הזיכרון יורד..."); אם אין דוגמה טובה - בלי.
+- קוד (כלל שלו 04/12/2026): הסבר כהערה קצרה בעברית בסוף כל שורה בתוך בלוק הקוד (// או #), לא בפסקאות מתחתיו; אחרי
+  כל קוד שמדפיס / מחזיר / משנה ערכים - ערכים מוחשיים (למשל `int[] arr = {5, 8, 2};`), טבלת מעקב קצרה ללולאה, ו-
+  **▶️ מה מופיע על המסך:** בבלוק ```text עם בדיוק מה שיודפס, שורה אחרי שורה. במקום 🔧 בפועל לקוד - ההרצה הזו.
 - בסוף כל נושא ##: **✅ לזכור:** 2-4 נקודות קצרות - מה שחייבים לקחת מהנושא.
 - בלי שאלות של סטודנטים ובלי שיחות צד - רק החומר עצמו (אם תשובת המרצה לשאלה הוסיפה חומר - החומר נכנס).
 - התמלול אוטומטי: מילה ששובשה (מונח, שם, יחידה) - כתוב אותה נכון לפי ההקשר.
@@ -2413,6 +2416,13 @@ if __name__ == "__main__":
                 st.setdefault("pending", []).append(job)
         save(s, st)
         print(f"::notice title=Pending::{st['pending']}", flush=True)
+    elif "--restyle-drop" in sys.argv:  # take a course's waiting restyle jobs out of the queue (04/12/2026)
+        st = load(s)
+        rx = sys.argv[sys.argv.index("--restyle-drop") + 1]
+        keep = [j for j in st.get("pending") or [] if not (j.get("style") and name_match(rx, j.get("course") or ""))]
+        print(f"::notice title=Restyle::{len(st.get('pending') or []) - len(keep)} jobs of {rx} dropped", flush=True)
+        st["pending"] = keep
+        save(s, st)
     elif "--restyle" in sys.argv:  # his rule 04/12/2026, for every lecture / practice he has NOT read yet
         apply = sys.argv[-1] == "apply"
         st = load(s)
@@ -2423,6 +2433,9 @@ if __name__ == "__main__":
             if c.get("kind") in ("lab", "self") or SKIP_COURSES.search(c["name"] or ""):
                 continue
             rank = min([i for i, n in enumerate(order) if same_course(n, c["name"])] or [99])
+            # a course he studies in "מפגש" sessions (random signals): its recorded lectures are not his reading (04/12)
+            if s.table("lessons").select("id").eq("course_id", c["id"]).like("title", "מפגש %").limit(1).execute().data:
+                continue
             for l in (s.table("lessons").select("id, kind, number, title").eq("course_id", c["id"]).eq("status", "ready")
                       .in_("kind", ["lecture", "practice"]).is_("read_at", "null").not_.like("title", "📦%")
                       .not_.is_("transcript", "null").not_.like("transcript", "<!--%").execute().data):
