@@ -2416,6 +2416,12 @@ if __name__ == "__main__":
                 st.setdefault("pending", []).append(job)
         save(s, st)
         print(f"::notice title=Pending::{st['pending']}", flush=True)
+    elif "--jobs" in sys.argv:  # 05/12: the waiting repair jobs, short (read only)
+        st = load(s)
+        for j in st.get("pending") or []:
+            print(f"::notice title=Job::{(j.get('course') or '')[:16]} {[k for k in j if k not in ('course',)]} "
+                  f"{str(j.get('rewrite') or '')[:8]} skip={j.get('_skip')} mine={_mine(st, j)}", flush=True)
+        print(f"::notice title=Jobs::{len(st.get('pending') or [])} waiting; focus={st.get('focus')}", flush=True)
     elif "--restyle-drop" in sys.argv:  # take a course's waiting restyle jobs out of the queue (04/12/2026)
         st = load(s)
         rx = sys.argv[sys.argv.index("--restyle-drop") + 1]
