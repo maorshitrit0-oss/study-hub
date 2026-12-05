@@ -1491,3 +1491,13 @@ Backup in any case: the 10/12 PDF copy to his Drive (trig_01AAYXtkFFNvfwvcTUnK8r
   falls back to the app's storage (plays until 12/12; the 11/12 export carries them to the second project).
 - 05/12 his study order for every job (coverage.SCHEDULE, retry_studio): waves, comm, digital, Java, micro, linear,
   random signals, VLSI. The repo is public -> Actions minutes are not limited.
+
+## 05/12/2026 – study method he agreed to + two app features
+- Method: chapter summary → quiz (the safety net) → read in full only the topics he got wrong → exercises.
+- Quiz (Quiz.tsx `chapterId`): after a wrong answer (or "לא יודע") a button "📖 לקרוא את הנושא בפרק: <heading>" opens the
+  chapter fold and scrolls to the matching ## / ### heading (word overlap of topic + question + right option + explanation
+  with the headings, rarer words count more); a floating "↩️ חזרה לשאלה" brings him back. Quizzes outside the lesson page
+  (review / practice) link to the lesson's chapter.
+- Exercises (Exercises.tsx `stepsOf` / `StepSolution`): an open solution opens one step at a time ("👣 השלב הבא", "הצג הכל").
+  Steps = the solution's own marks (שלב N / סעיף / מקרה / ### headings); without marks a step ends at its "תוצאה".
+  Solutions with ≤ 2 steps show whole.

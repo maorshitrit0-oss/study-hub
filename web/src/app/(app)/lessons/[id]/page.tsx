@@ -64,7 +64,7 @@ export default async function LessonPage({ params }: PageProps<"/lessons/[id]">)
   const codeEx = (exercises ?? []).filter((x) => !(x.title ?? "").startsWith("🔧"));
   const quizBody = (
     <>
-      <Quiz questions={understandingOnly(questions)} title="שאלון סיכום" />
+      <Quiz questions={understandingOnly(questions)} title="שאלון סיכום" chapterId={full ? `chapter-${id}` : undefined} />
       {interview.length > 0 && (
         <div className="mt-5 border-t border-line pt-3 text-sm">
           <p className="font-semibold">🎤 לסיום: שאלות מראיונות עבודה</p>
@@ -145,7 +145,7 @@ export default async function LessonPage({ params }: PageProps<"/lessons/[id]">)
     <section className="space-y-3" id="quiz">
       {questions.length > 0 && lesson.kind !== "practice" && (
         <Fold id={`quiz-${id}`} title="✅ שאלון אמריקאי" hint={`${understandingOnly(questions).length}`}>
-          <Quiz questions={understandingOnly(questions)} title="שאלון סיכום" />
+          <Quiz questions={understandingOnly(questions)} title="שאלון סיכום" chapterId={full ? `chapter-${id}` : undefined} />
           {interview.length > 0 && (
             <div className="mt-5 border-t border-line pt-3 text-sm">
               <p className="font-semibold">🎤 לסיום: שאלות מראיונות עבודה</p>

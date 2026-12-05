@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import Link from "next/link";
 import { answerQuestion } from "@/app/(app)/actions";
 import type { Question } from "@/lib/types";
 import { Rich } from "./Chapter";
@@ -21,12 +22,45 @@ function order(id: string, n: number) {
   return p;
 }
 
+/** Words of a text for matching a question to a chapter heading (Hebrew prefixes ו/ה/ב/ל/מ/ש/כ dropped once). */
+function words(t: string) {
+  return new Set((t.toLowerCase().replace(/\$[^$]*\$/g, " ").match(/[a-z]{3,}|[\u05d0-\u05ea"'׳״]{3,}/g) ?? [])
+    .map((w) => w.replace(/["'׳״]/g, "")).map((w) => (/^[והבלמשכ][\u05d0-\u05ea]{3,}$/.test(w) ? w.slice(1) : w)).filter((w) => w.length >= 3));
+}
+
+/**
+ * The chapter topic that explains a question (his request 05/12/2026: after a wrong answer, a link straight to the topic
+ * to read instead of the whole chapter). Reads the chapter's headings from the page; a word shared by many headings
+ * counts less. null when nothing matches.
+ */
+function topicFor(root: HTMLElement, q: Q): { el: HTMLElement; title: string } | null {
+  const hs = [...root.querySelectorAll<HTMLElement>(".chapter h2, .chapter h3")].map((el) => {
+    const c = el.cloneNode(true) as HTMLElement;
+    c.querySelectorAll(".katex-mathml").forEach((m) => m.remove());  // the formula once, not its TeX twice
+    const title = (c.textContent ?? "").trim();
+    return { el, title, w: words(title) };
+  }).filter((h) => h.title && !/בדיקת עובדות|סיכום הפרק|שאלות לחזרה/.test(h.title));
+  if (!hs.length) return null;
+  const df = new Map<string, number>();
+  hs.forEach((h) => h.w.forEach((w) => df.set(w, (df.get(w) ?? 0) + 1)));
+  const topic = words(q.topic ?? "");
+  const body = words(`${q.question} ${q.options[q.correct] ?? ""} ${q.explanation ?? ""}`);
+  let best: (typeof hs)[number] | null = null, top = 0;
+  for (const h of hs) {
+    let s = 0;
+    h.w.forEach((w) => { s += ((topic.has(w) ? 2 : 0) + (body.has(w) ? 1 : 0)) / (df.get(w) ?? 1); });
+    if (s > top) { top = s; best = h; }
+  }
+  return best && top >= 0.5 ? { el: best.el, title: best.title } : null;
+}
+
 /**
  * One question at a time; feedback is instant and the answer is recorded in the background. "לא יודע" shows the answer
  * with its explanation instead of a random guess; it counts as a miss (chosen -1), so the topic comes back in review.
  */
-export default function Quiz({ questions, title = "שאלון", end }: {
+export default function Quiz({ questions, title = "שאלון", end, chapterId }: {
   questions: Q[]; title?: string;
+  chapterId?: string; // the DOM id of the lesson's chapter on this page: a wrong answer links to its topic there
   end?: (results: Record<string, boolean>, again: () => void) => ReactNode; // a custom end screen (the warm-up)
 }) {
   const [results, setResults] = useState<Record<string, boolean>>({});
@@ -34,6 +68,8 @@ export default function Quiz({ questions, title = "שאלון", end }: {
   const [chosen, setChosen] = useState<number | null>(null);
   const [correct, setCorrect] = useState<number | null>(null);
   const [score, setScore] = useState(0);
+  const [where, setWhere] = useState<{ el: HTMLElement; title: string } | null>(null);
+  const [back, setBack] = useState<HTMLElement | null>(null); // after a jump to the chapter: the way back to the question
   const done = i >= questions.length;
 
   if (!questions.length) return <p className="text-muted">אין שאלות.</p>;
@@ -58,6 +94,8 @@ export default function Quiz({ questions, title = "שאלון", end }: {
     setChosen(k);
     setCorrect(right);
     if (right === k) setScore((s) => s + 1);
+    const root = chapterId ? document.getElementById(chapterId) : null;
+    setWhere(right !== k && root ? topicFor(root, q) : null);
     setResults((r) => ({ ...r, [q.id]: right === k }));
     answerQuestion(q.id, k < 0 ? -1 : shown[k]).catch(() => {});
   }
@@ -94,10 +132,28 @@ export default function Quiz({ questions, title = "שאלון", end }: {
         <div className={`rounded-xl p-3 ${chosen === correct ? "bg-good-soft" : "bg-bad-soft"}`}>
           <p className="font-semibold mb-1">{chosen === correct ? "נכון ✓" : chosen === -1 ? `התשובה היא ${correct + 1} - קרא את ההסבר` : `לא נכון - התשובה היא ${correct + 1}`}</p>
           {q.explanation && <div className="text-sm"><Rich text={q.explanation} /></div>}
+          {chosen !== correct && where && (
+            <button type="button" className="mt-2 text-sm text-accent underline text-start" onClick={(e) => {
+              const box = document.getElementById(chapterId!);
+              if (box instanceof HTMLDetailsElement) box.open = true;
+              setBack(e.currentTarget.closest("section, .card") as HTMLElement | null ?? e.currentTarget);
+              where.el.classList.add("hl");
+              setTimeout(() => where.el.classList.remove("hl"), 2500);
+              where.el.scrollIntoView({ behavior: "smooth", block: "start" });
+            }}>📖 לקרוא את הנושא בפרק: {where.title}</button>
+          )}
+          {chosen !== correct && !chapterId && q.lesson_id && (
+            <Link href={`/lessons/${q.lesson_id}#chapter-${q.lesson_id}`} className="mt-2 block text-sm text-accent underline">📖 לפרק של השיעור</Link>
+          )}
         </div>
       )}
+      {back && (
+        <button type="button" className="btn fixed bottom-4 start-4 z-50 shadow-lg" onClick={() => { back.scrollIntoView({ behavior: "smooth", block: "center" }); setBack(null); }}>
+          ↩️ חזרה לשאלה
+        </button>
+      )}
       {correct !== null && (
-        <button className="btn w-full" onClick={() => { setI(i + 1); setChosen(null); setCorrect(null); }}>
+        <button className="btn w-full" onClick={() => { setI(i + 1); setChosen(null); setCorrect(null); setWhere(null); setBack(null); }}>
           {i + 1 < questions.length ? "לשאלה הבאה" : "לסיכום"}
         </button>
       )}

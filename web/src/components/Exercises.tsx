@@ -73,6 +73,69 @@ function formulaOf(sol: string | null): string | null {
   return out.length ? out.join("\n\n") : null;
 }
 
+/**
+ * A solution cut into steps (his request 05/12/2026: open the solution one step at a time, try the next step alone).
+ * Blocks are separated by blank lines; a code / $$ formula block stays whole; a heading or a short line ("**שלב 2:**")
+ * joins the block after it.
+ */
+export function stepsOf(md: string): string[] {
+  const blocks: string[] = [];
+  let cur: string[] = [], fence = "", math = false;
+  for (const line of md.split("\n")) {
+    const t = line.trim();
+    if (!fence && !math && !t) { if (cur.length) blocks.push(cur.join("\n")); cur = []; continue; }
+    cur.push(line);
+    if (fence) { if (t.startsWith(fence)) fence = ""; }
+    else if (/^(```|~~~)/.test(t)) fence = t.slice(0, 3);
+    else if (t === "$$" || (t.startsWith("$$") && !t.slice(2).includes("$$"))) math = !math;
+    else if (math && t.endsWith("$$")) math = false;
+  }
+  if (cur.length) blocks.push(cur.join("\n"));
+  // The solution's own steps ("**שלב 2:**", "### סעיף ב", "**מקרה 1**"): each step with its formula, substitution, result.
+  const mark = (b: string) => /^\s*(#{2,4}\s|(\*\*\s*)?(שלב|סעיף|מקרה|חלק|צעד)\s*[\dאבגדהו]|\*\*\s*[אבגדהו]['׳.)]|\(?[אבגדהו]\)\s)/.test(b);
+  const at = blocks.map((b, k) => (mark(b) ? k : -1)).filter((k) => k >= 0);
+  if (at.length >= 2) {
+    const out = at[0] > 0 ? [blocks.slice(0, at[0]).join("\n\n")] : [];
+    at.forEach((k, j) => out.push(blocks.slice(k, at[j + 1] ?? blocks.length).join("\n\n")));
+    return out;
+  }
+  // No step marks: a step ends with its result ("**תוצאה:**"), so formula, substitution and result come together.
+  const out: string[] = [];
+  let cur2: string[] = [];
+  for (const b of blocks) {
+    cur2.push(b);
+    if (/תוצאה/.test(b) || /^💡/.test(b.trim())) { out.push(cur2.join("\n\n")); cur2 = []; }
+  }
+  if (cur2.length) { if (out.length && cur2.join("").length < 120) out[out.length - 1] += `\n\n${cur2.join("\n\n")}`; else out.push(cur2.join("\n\n")); }
+  return out;
+}
+
+/** The solution: one step, then "השלב הבא" (or all at once). */
+function StepSolution({ md, slideUrls }: { md: string; slideUrls: Record<number, string> }) {
+  const steps = stepsOf(md);
+  const [n, setN] = useState(1);
+  if (steps.length <= 2) return <Chapter md={md} slideUrls={slideUrls} />;
+  return (
+    <div className="space-y-3">
+      {steps.slice(0, n).map((st, k) => (
+        <div key={k} className="border-s-2 border-accent ps-3">
+          <p className="text-xs text-muted">שלב {k + 1} מתוך {steps.length}</p>
+          <Chapter md={st} slideUrls={slideUrls} />
+        </div>
+      ))}
+      {n < steps.length ? (
+        <div className="flex gap-2">
+          <button type="button" className="btn flex-1" onClick={() => setN(n + 1)}>👣 השלב הבא ({n + 1}/{steps.length})</button>
+          <button type="button" className="btn-ghost" onClick={() => setN(steps.length)}>הצג הכל</button>
+        </div>
+      ) : (
+        <button type="button" className="text-xs text-accent" onClick={() => setN(1)}>↺ להסתיר ולנסות שוב משלב 1</button>
+      )}
+      {n < steps.length && <p className="text-xs text-muted">✍️ לפני כל לחיצה: לנסות לכתוב את השלב הבא לבד.</p>}
+    </div>
+  );
+}
+
 const SOURCE: Record<string, string> = { lesson: "מהשיעור", homework: "שיעורי בית", exam: "מבחן קודם", sheet: "דף תרגילים" };
 
 /** Exercises to solve on paper: the question, the solution hidden until he has tried, and "✓ פתרתי". */
@@ -146,7 +209,7 @@ export default function Exercises({ items, slideUrls = {} }: { items: Exercise[]
               <details className="mt-2">
                 <summary className="cursor-pointer text-sm text-accent">פתרון (קודם לפתור לבד על דף)</summary>
                 {x.uncertain && <p className="text-sm text-warn mt-2">⚠️ לא בטוח בפתרון - לבדוק מול המרצה / הפתרון הרשמי.</p>}
-                <div className="mt-2"><Chapter md={x.solution_md} slideUrls={slideUrls} /></div>
+                <div className="mt-2"><StepSolution md={x.solution_md} slideUrls={slideUrls} /></div>
               </details>
             )}
             <button className={`mt-2 text-sm ${solved ? "text-good" : "text-muted"}`} onClick={() => {
