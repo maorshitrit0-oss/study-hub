@@ -15,7 +15,7 @@ import collections
 import io
 import json
 import re
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 import author
@@ -1727,8 +1727,16 @@ def progress_push(sb, what, course=""):
         st = load(sb)
         for c in sb.table("courses").select("id, name, user_id").execute().data:
             if same_course(course, c["name"]):
-                left = missing_for(sb, c, st)
-                notify.send(sb, c["user_id"], f"🔧 {c['name']}: {what}", ("נשאר: " + ", ".join(left)) if left else "הקורס מוכן")
+                # 05/12/2026 he got a push for every rewritten chapter ("אני מקבל מלא התראות"): only one push, when
+                # the course has nothing left, and once a day per course.
+                if missing_for(sb, c, st):
+                    break
+                day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+                sent = st.setdefault("ready_push", {})
+                if sent.get(c["name"]) != day:
+                    sent[c["name"]] = day
+                    save(sb, st)
+                    notify.send(sb, c["user_id"], f"✅ {c['name']}: הכל מוכן", f"אחרון שנעשה: {what}")
                 break
     except Exception as e:  # noqa: BLE001
         print(f"::warning title=Progress push::{str(e)[:150]}", flush=True)
