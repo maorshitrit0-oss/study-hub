@@ -135,6 +135,14 @@ def candidates(sb):
             and r["created_at"] > (now - timedelta(days=2)).isoformat()]
     # 25/11/2026: a new lesson that failed on anything else (a code bug, a broken model answer) is tried again by
     # itself an hour later - twice (23/11, 24/11) new lectures stayed failed on a bug that was already fixed.
+    # 05/12/2026: a YouTube video Gemini is not allowed to open (private) fails the same way every time - it waits for
+    # him (a public / unlisted link or the file) instead of holding the queue (no videos were made while it "waited")
+    for r in rows:
+        if r["status"] == "error" and "PERMISSION_DENIED" in (r.get("error") or "") and "youtu" in (r.get("source_url") or ""):
+            sb.table("lessons").update({"error": "🔒 הסרטון ביוטיוב פרטי - Gemini לא יכול לפתוח אותו. צריך להגדיר אותו "
+                                                 "'ציבורי' או 'לא רשום' (Unlisted) ולנסות שוב, או להעלות את ההקלטה כקובץ."}).eq("id", r["id"]).execute()
+            r["error"] = "🔒"
+    rows = [r for r in rows if not (r["status"] == "error" and (r.get("error") or "").startswith("🔒"))]
     known = {x[0]["id"] for x in quota + zoom + busy}
     busy += [(r, "full") for r in rows if r["status"] == "error" and r["id"] not in known
              and r["updated_at"] < (now - timedelta(hours=1)).isoformat()

@@ -79,6 +79,7 @@ jobs:
           if [ "$INSPECT" = "studio-redo" ]; then python hub.py studio-redo "$COURSE"; exit $?; fi
           if [ "$INSPECT" = "studio-backfill" ]; then python hub.py studio-backfill "$COURSE"; exit $?; fi
           if [ "$INSPECT" = "studio-list" ]; then python hub.py studio-list "$TITLE"; exit $?; fi
+          if [ "$INSPECT" = "studio-ids" ]; then python hub.py studio-ids "$TITLE"; exit $?; fi
           if [ "$INSPECT" = "studio-new" ]; then python hub.py studio-new "$COURSE" "$NUMBER" "$TITLE"; exit $?; fi
           if [ "$INSPECT" = "studio-retry" ]; then python hub.py studio-retry; exit $?; fi
           if [ "$INSPECT" = "tts" ]; then python hub.py tts; exit $?; fi

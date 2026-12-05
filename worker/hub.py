@@ -1121,6 +1121,20 @@ def cmd_studio_backfill(match):
         auto_studio(j, wait=True)  # all wait in the queue: retry_studio makes 2 per run, as the voice quota allows
 
 
+def cmd_studio_ids(ids):
+    """05/12/2026: a video now for each lesson id (comma separated), in that order. The media project is blocked for
+    its download quota until 12/12, so studio.store_media falls back to the app's own storage - they play now."""
+    sb = db()
+    for lid in [x.strip() for x in ids.split(",") if x.strip()]:
+        l = sb.table("lessons").select("id, user_id, course_id, status").eq("id", lid).single().execute().data
+        if l["status"] != "ready":
+            print(f"::warning title=Studio ids::{lid[:8]} not ready - skipped", flush=True)
+            continue
+        row = sb.table("lesson_media").insert({"user_id": l["user_id"], "course_id": l["course_id"], "kind": "video",
+                                               "lesson_ids": [l["id"]]}).execute().data[0]
+        print(f"::notice title=Studio ids::{lid[:8]}: {course_site.dispatch_inputs('media.yml', {'media_id': row['id']})}", flush=True)
+
+
 def cmd_studio_new(match, number, kind):
     """One podcast / video for lecture N of the course, now (a test or his request)."""
     if kind == "podcast" and not os.environ.get("PODCAST_OK"):  # his rule 27/11/2026: no podcasts unless he asks
@@ -1842,6 +1856,7 @@ if __name__ == "__main__":
     sub.add_parser("studio-retry")
     p = sub.add_parser("media-get"); p.add_argument("out_dir")
     p = sub.add_parser("studio-new"); p.add_argument("course"); p.add_argument("number"); p.add_argument("kind")
+    p = sub.add_parser("studio-ids"); p.add_argument("ids")
     p = sub.add_parser("studio-backfill"); p.add_argument("course")
     p = sub.add_parser("studio-redo"); p.add_argument("course")
     sub.add_parser("studio-count")
@@ -1928,6 +1943,8 @@ if __name__ == "__main__":
         cmd_studio_redo(a.course)
     elif a.cmd == "studio-backfill":
         cmd_studio_backfill(a.course)
+    elif a.cmd == "studio-ids":
+        cmd_studio_ids(a.ids)
     elif a.cmd == "studio-new":
         cmd_studio_new(a.course, a.number, a.kind)
     elif a.cmd == "media-get":
