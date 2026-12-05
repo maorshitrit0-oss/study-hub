@@ -1501,3 +1501,5 @@ Backup in any case: the 10/12 PDF copy to his Drive (trig_01AAYXtkFFNvfwvcTUnK8r
 - Exercises (Exercises.tsx `stepsOf` / `StepSolution`): an open solution opens one step at a time ("👣 השלב הבא", "הצג הכל").
   Steps = the solution's own marks (שלב N / סעיף / מקרה / ### headings); without marks a step ends at its "תוצאה".
   Solutions with ≤ 2 steps show whole.
+- 05/12 evening: Next.js 16.5.0 (security). Pushes: progress_push no longer sends one per repaired chapter (he got a flood
+  during the 29-lesson restyle) - one "✅ <course>: הכל מוכן" when a course has nothing left, once a day (state.ready_push).
