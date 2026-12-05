@@ -1480,3 +1480,14 @@ To do (scheduled into this session):
 - 22/12 (main's quota resets): decide with him - scripts/db_target.py main after copying the media changes back
   (db_copy logic reversed), or stay on media until its cycle ends 12/1.
 Backup in any case: the 10/12 PDF copy to his Drive (trig_01AAYXtkFFNvfwvcTUnK8r7q).
+- 05/12: NO restyle job had run - the 04/12 code rule had "{5, 8, 2}" inside coverage.RULES, which FULL.format() read
+  as a field (KeyError); the crashing jobs fell out of the queue (0 pending). Fixed (no braces in rules that are
+  formatted), 29 unread lessons queued again (coverage-jobs inspect lists the queue).
+- 05/12: micro lecture 5 (+ last year's 5) are private YouTube links: Gemini 403 PERMISSION_DENIED. Such a lesson
+  now gets a 🔒 message (make it public / unlisted or upload the file) and no longer holds the queue - before, it
+  counted as "a lesson is waiting" and blocked every video.
+- 05/12: videos while the media project is blocked: hub studio-ids (inspect studio-ids, ids comma separated) made 21
+  videos at once (Java 4-7, random session 5, micro 2-4, linear 4-5, digital 4-7, waves 7, comm 5-7); studio.store_media
+  falls back to the app's storage (plays until 12/12; the 11/12 export carries them to the second project).
+- 05/12 his study order for every job (coverage.SCHEDULE, retry_studio): waves, comm, digital, Java, micro, linear,
+  random signals, VLSI. The repo is public -> Actions minutes are not limited.
