@@ -1678,8 +1678,10 @@ PLAN_START = "2026-11-23T20:00:00+02:00"
 # Tuesday 01/12 only new lectures. Each course is worked on until its deadline (or until nothing is left in it);
 # new uploads are processed whenever they come. After the last deadline: no focus (everything by the timetable).
 # 24/11 17:00: Gemini's daily quota ran out - Java and micro move to Wednesday with linear and random signals
-SCHEDULE = [(n, "2026-11-25T23:59:00+02:00") for n in (  # 25/11 morning, his request: EVERY course is finished today
-    "Java", "מיקרו", "מעגלים לינאריים", "אותות אקראיים", "VLSI", "גלים", "מבוא למערכות תקשורת", "מעגלים ספרתיים")]
+# 05/12/2026 his study order - every job (chapter rewrites, videos) goes by it: waves, comm, digital, Java, micro,
+# linear, random signals (VLSI self-study last)
+SCHEDULE = [(n, "2026-11-25T23:59:00+02:00") for n in (
+    "גלים", "מבוא למערכות תקשורת", "מעגלים ספרתיים", "Java", "מיקרו", "מעגלים לינאריים", "אותות אקראיים", "VLSI")]
 
 
 def plan_focus(sb):

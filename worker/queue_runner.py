@@ -196,6 +196,9 @@ def retry_studio(sb):
     # Only items that stopped on the quota (requested by him or for him); a video waits for the natural Gemini voice.
     rows = [r for r in rows if names.get(r["course_id"]) and r["kind"] == "video"]  # podcasts dropped 22/11/2026
     rows = _focus_only(sb, rows, names)
+    import coverage  # 05/12/2026: his study order (waves, comm, digital, Java, micro, linear, random signals)
+    rank = lambda r: min([i for i, (n, _) in enumerate(coverage.SCHEDULE) if coverage.same_course(n, names[r["course_id"]])] or [99])  # noqa: E731
+    rows.sort(key=rank)
     # not when the same lessons already have a ready one of that kind from the current engine (made after it failed, or
     # after ENGINE_SINCE: the subtitled, synced video he approved 08/11/2026) - a duplicate would waste the voice quota
     redo = [r for r in rows if "נוסחאות שנחתכו" in (r.get("error") or "")]  # studio-redo: made again on purpose
