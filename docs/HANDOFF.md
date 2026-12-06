@@ -1548,13 +1548,16 @@ wave ↔ transmission line analogy table) → lecture 7 + practice 7. He does NO
 Sunday only the new lecture (+ the short twins warm-up, which he kept).
 
 ## 06/12/2026 – his weekly agreement (all courses except אותות אקראיים ורעש and מעבדה 2)
-- This week and next he watches ALL lectures and practices of: גלים, תקשורת, ספרתיים, Java, מיקרו, לינאריים. He keeps
-  uploading recordings, practices and material.
-- After he watches a lesson and marks it read, he wants a CONCISE summary ("סיכום מתומצת") to read right after watching,
-  plus the exercises taken from that lecture/practice. Built only for lessons he marked read (read_at), never assumed.
-- Nothing is built before his approval: every Saturday night (scheduled task trig_01VjPd154GGkLjUpwyaQyibf, now
-  "מוצאי שבת – איפה אנחנו עומדים", Sat 18:41 Asia/Jerusalem, fresh session + push) first reports per course read/unread,
-  new uploads, done exercises, and asks "לבנות עכשיו?". Only after his yes in that session: briefs (study_docs key
-  brief-<kind>-<n>, ord n*10+5/+6) + the waves weekly session. The briefs make the course's "🧭 מסלול למידה" link appear.
-- Read status on 06/12: waves 7/7 lectures + 7/7 practices; comm 8/14 + 4/6; Java 6/7 + 7/8; micro 1/5 + 1/5;
-  linear 3/6 + 3/6; digital 3/7 + 2/7; VLSI 3/24 lectures (ask whether it counts).
+- His flow for EVERY lecture/practice: he uploads the recording → watches it himself → in the app reads the SHORT summary
+  ("📝 סיכום קצר – לקרוא אחרי הצפייה", lessons.summary_md, shown again on the lesson page since 06/12 – it was hidden
+  23/11) → the multiple-choice quiz → the exercises of the lecture + practice, now WITH exam exercises (exam is near).
+  summary_md is written automatically (queue_runner write_summary / coverage rewrite, Gemini from the chapter). 06/12 all
+  86 summaries of the six courses checked with KaTeX: fixed \m units (waves L4) and Hebrew inside \text (Java, comm dBm).
+- Goal: finish watching all lectures + practices of גלים, תקשורת, ספרתיים, Java, מיקרו, לינאריים this week and next.
+  A course is "on target" when every lecture and practice is marked read; for such a course every new upload is worked on
+  at once (automatic pipeline) – no waiting. Waves is on target (7/7 + 7/7): lecture 8 is next.
+- The Saturday report is ONE-TIME (12/12 18:41, scheduled task trig_01VjPd154GGkLjUpwyaQyibf, fresh session + push):
+  on target or not per course, VLSI gap status, then he decides. NOT every week; no automatic weekly waves building.
+- VLSI: less relevant now; he attended ~1 of 5 meetings – the goal there is closing gaps and learning to build the project.
+- Read status on 06/12: waves 7/7 + 7/7; comm 8/14 + 4/6; Java 6/7 + 7/8; micro 1/5 + 1/5; linear 3/6 + 3/6;
+  digital 3/7 + 2/7; VLSI 3/24.

@@ -49,6 +49,8 @@ export default async function LessonPage({ params }: PageProps<"/lessons/[id]">)
   const self = (lesson.transcript ?? "").startsWith("<!-- vlsi-session -->");
   // 23/11/2026: the summary is no longer shown, so a lesson written as a summary shows it as its chapter.
   const full = lesson.chapter_md || null;
+  const brief = lesson.summary_md && lesson.summary_md !== lesson.chapter_md && (lesson.kind === "lecture" || lesson.kind === "practice")
+    ? (lesson.summary_md as string) : null;
   // Self-study: the session's job-interview questions also close the quiz (his request, 06/11/2026), each with its source.
   const interview = self && lesson.number ? VLSI_PROGRAM[lesson.number - 1]?.interview ?? [] : [];
   const project = (exercises ?? []).filter((x) => (x.title ?? "").startsWith("🔧"));
@@ -273,7 +275,13 @@ export default async function LessonPage({ params }: PageProps<"/lessons/[id]">)
         </Fold>
       )}
 
-      {/* 23/11/2026 his decision: no condensed summary - the full chapter only (the data stays). */}
+      {/* 23/11/2026 the condensed summary was hidden; 06/12/2026 his flow is back: watch the recording himself ->
+          the short summary (did I understand?) -> the quiz -> the exercises. The full chapter stays for reference. */}
+      {!self && brief && (
+        <Fold id={`brief-${id}`} title="📝 סיכום קצר – לקרוא אחרי הצפייה" hint="בדיקה שהבנת · אחריו השאלון והתרגילים">
+          <Chapter md={brief} slideUrls={slideUrls} />
+        </Fold>
+      )}
       {/* Always both (his wish 11/11/2026): no button - the queue writes the missing full chapter by itself. */}
 
       {/* Lectures and practices: the exercises are solved only in the course's exercises tab, week N = lecture N

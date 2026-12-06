@@ -25,6 +25,7 @@ export type Lesson = {
   progress: string | null;
   error: string | null;
   chapter_md: string | null;
+  summary_md?: string | null;
   topics: string[];
   slide_count: number;
   author: string | null;
