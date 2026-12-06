@@ -136,6 +136,18 @@ function StepSolution({ md, slideUrls }: { md: string; slideUrls: Record<number,
   );
 }
 
+/** "💡 רמז 1: ..." paragraphs at the start of a solution (the study track's bank, 06/12/2026): each opens on its own. */
+export function hintsOf(sol: string | null): { hints: string[]; rest: string | null } {
+  if (!sol || !/^💡 רמז \d/m.test(sol)) return { hints: [], rest: sol };
+  const hints: string[] = [];
+  const rest = sol.split(/\n{2,}/).filter((b) => {
+    const m = b.match(/^💡 רמז \d+\s*[:.]\s*([\s\S]*)$/);
+    if (m) hints.push(m[1].trim());
+    return !m;
+  }).join("\n\n");
+  return { hints, rest };
+}
+
 const SOURCE: Record<string, string> = { lesson: "מהשיעור", homework: "שיעורי בית", exam: "מבחן קודם", sheet: "דף תרגילים" };
 
 /** Exercises to solve on paper: the question, the solution hidden until he has tried, and "✓ פתרתי". */
@@ -163,6 +175,7 @@ export default function Exercises({ items, slideUrls = {} }: { items: Exercise[]
               מקור: {x.label ?? SOURCE[x.source] ?? "-"}{x.where ? ` · 📍 ${x.where}` : ""} · {SOURCE[x.source] ?? ""}{x.exam_style ? " · ⭐ סגנון מבחן" : ""}
             </p>
             {x.why && <p className="text-xs text-accent mt-1">🎯 למה עכשיו: {x.why}</p>}
+            {x.topic && /רמה \d/.test(x.title ?? "") && <p className="text-xs mt-1"><span className="rounded-full bg-accent-soft px-2 py-0.5">🏷️ {x.topic}</span></p>}
             {formulaOf(x.solution_md) && (
               <details className="mt-2 rounded-xl bg-accent-soft p-2">
                 <summary className="cursor-pointer text-sm text-accent">📐 הנוסחה לשאלה (בלי התשובה)</summary>
@@ -205,13 +218,24 @@ export default function Exercises({ items, slideUrls = {} }: { items: Exercise[]
                 </div>
               );
             })()}
-            {x.solution_md && !mcqOf(x.question_md, x.solution_md) && (
-              <details className="mt-2">
-                <summary className="cursor-pointer text-sm text-accent">פתרון (קודם לפתור לבד על דף)</summary>
-                {x.uncertain && <p className="text-sm text-warn mt-2">⚠️ לא בטוח בפתרון - לבדוק מול המרצה / הפתרון הרשמי.</p>}
-                <div className="mt-2"><StepSolution md={x.solution_md} slideUrls={slideUrls} /></div>
-              </details>
-            )}
+            {x.solution_md && !mcqOf(x.question_md, x.solution_md) && (() => {
+              const { hints, rest } = hintsOf(x.solution_md);
+              return (
+                <>
+                  {hints.map((h, k) => (
+                    <details key={k} className="mt-2 rounded-xl bg-accent-soft px-2 py-1">
+                      <summary className="cursor-pointer text-sm text-accent">💡 רמז {k + 1}{k === 0 ? " (הכי עדין)" : k === hints.length - 1 ? " (כמעט הפתרון)" : ""}</summary>
+                      <div className="mt-1"><Chapter md={h} slideUrls={slideUrls} /></div>
+                    </details>
+                  ))}
+                  <details className="mt-2">
+                    <summary className="cursor-pointer text-sm text-accent">פתרון מלא (קודם לפתור לבד על דף)</summary>
+                    {x.uncertain && <p className="text-sm text-warn mt-2">⚠️ לא בטוח בפתרון - לבדוק מול המרצה / הפתרון הרשמי.</p>}
+                    <div className="mt-2"><StepSolution md={rest ?? ""} slideUrls={slideUrls} /></div>
+                  </details>
+                </>
+              );
+            })()}
             <button className={`mt-2 text-sm ${solved ? "text-good" : "text-muted"}`} onClick={() => {
               const next = new Set(done);
               if (solved) next.delete(x.id); else next.add(x.id);

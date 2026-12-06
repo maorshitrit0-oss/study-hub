@@ -171,6 +171,12 @@ export async function toggleExercise(id: string, done: boolean) {
   await sb.from("exercises").update({ done_at: done ? new Date().toISOString() : null }).eq("id", id);
 }
 
+/** His status for a question type of the study track: not started / with the card / alone (06/12/2026). */
+export async function setTypeStatus(id: string, status: "new" | "card" | "solo") {
+  const { sb } = await requireUser();
+  await sb.from("study_types").update({ status }).eq("id", id);
+}
+
 export async function retryLesson(id: string) {
   const { sb } = await requireUser();
   // Row-level security limits the update to the user's own lessons; dispatch only if it matched.

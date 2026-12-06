@@ -7,8 +7,36 @@ import { fixTextSymbols, noIndentedCode, promoteLongMath, wrapBareLatex } from "
 import Wave from "./Wave";
 import CodeLines from "./CodeLines";
 
-/** Renders a reading chapter; images written as ![..](slide:N) resolve to signed slide URLs. */
+/**
+ * Renders a reading chapter; images written as ![..](slide:N) resolve to signed slide URLs. A block between a line
+ * ":::hide <title>" and a line ":::" is folded under its title (hints, answers to check yourself - 06/12/2026).
+ */
 export default function Chapter({ md, slideUrls }: { md: string; slideUrls: Record<number, string> }) {
+  if (!/^:::hide/m.test(md)) return <Body md={md} slideUrls={slideUrls} />;
+  const parts: { title?: string; md: string }[] = [];
+  let cur: string[] = [], title: string | undefined;
+  for (const line of md.split("\n")) {
+    const open = title === undefined ? line.match(/^:::hide\s*(.*)$/) : null;
+    if (open || (title !== undefined && line.trim() === ":::")) {
+      parts.push({ title, md: cur.join("\n") });
+      cur = [];
+      title = open ? open[1] || "להציג" : undefined;
+    } else cur.push(line);
+  }
+  parts.push({ title, md: cur.join("\n") });
+  return (
+    <>
+      {parts.filter((x) => x.md.trim()).map((x, k) => x.title === undefined ? <Body key={k} md={x.md} slideUrls={slideUrls} /> : (
+        <details key={k} className="my-2 rounded-xl border border-line px-3 py-2">
+          <summary className="cursor-pointer font-medium text-accent">{x.title}</summary>
+          <Body md={x.md} slideUrls={slideUrls} />
+        </details>
+      ))}
+    </>
+  );
+}
+
+function Body({ md, slideUrls }: { md: string; slideUrls: Record<number, string> }) {
   return (
     <div className="chapter">
       <ReactMarkdown

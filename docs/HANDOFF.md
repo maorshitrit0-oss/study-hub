@@ -1503,3 +1503,26 @@ Backup in any case: the 10/12 PDF copy to his Drive (trig_01AAYXtkFFNvfwvcTUnK8r
   Solutions with ≤ 2 steps show whole.
 - 05/12 evening: Next.js 16.5.0 (security). Pushes: progress_push no longer sends one per repaired chapter (he got a flood
   during the 29-lesson restyle) - one "✅ <course>: הכל מוכן" when a course has nothing left, once a day (state.ready_push).
+
+## 06/12/2026 – waves study track ("מסלול למידה") – his plan, waves only
+- His template: today = basics (phasors, Maxwell in words, ε/μ/σ/η, plane wave: explanation + analogy + open question),
+  review of lectures 1-5 (one page "על מה ההרצאה": the physical question, 3-5 formulas, symbols + units; a recipe card
+  per question type; one open question), lecture 6 + practice 6 in the full format; exercise bank levels 1-2 for 1-6.
+  Bank levels: 1 warm-up (1-2 steps), 2 the course's own exercises (the main thing), 3 twins (other numbers), 4 exam
+  style (several parts, combining lectures). Every exercise: question + data table, 3 hidden hints, full solution
+  (why → formula → substitution with units → result), sanity check, tags (type + level).
+- Every Sunday (scheduled task, see below): twin (level 3) of each question type of last week without card / hints,
+  the next lecture + practice in the full format with its bank, one level-4 question on everything so far, new types
+  (statuses are HIS - never reset), the 2-page formula sheet built from the cards. From 27/12: start every Sunday with a
+  full exam question with a clock. When he sends a photo of his solution: check it step by step, name the exact line.
+- Built: tables `study_docs` (key, lecture, title, md, ord) and `study_types` (lecture, name, recipe_md, status
+  new/card/solo) – supabase/study_track.sql, created in BOTH projects. Page /courses/[id]/study (link on the course page
+  when docs exist). Bank = exercises whose title starts "🟢/🔵/🟣/🔴 רמה N · ", topic = the type name; hints are
+  "💡 רמז N:" paragraphs at the start of solution_md (Exercises.tsx hintsOf), sanity check = "### 🔎 בדיקת שפיות".
+  Markdown blocks ":::hide <title>" … ":::" fold (Chapter.tsx) – answers to open questions.
+- Content lives in chapters/study_waves/ (00_session, 01_basics, 10_review_1_5, 20_lecture6, 30_types = 29 types
+  T1..T29 in file order, 40_bank = 44 exercises). Load: `python scripts/study_load.py chapters/study_waves <course_id>
+  <user_id>` (Management API; idempotent; picks the media project when target.ts says media). Waves course
+  c9403769-acdf-47e8-8a68-3a14b39fc487, user b05ed388-de85-49c3-9eb5-63b4d25a835e.
+- Fixed on the way: exercise 1d44efec (Snell) moved from lecture 2 to lecture 4; 8c561610 (TM with μ1=μ0) is the level-3
+  twin of the board's c68c49ac (μ1=2μ0). Practice 6 board: m=1 gave θ=7π/4 (= −45°); +45° is right (noted in the card).

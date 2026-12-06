@@ -90,6 +90,7 @@ export default async function CoursePage({ params }: PageProps<"/courses/[id]">)
   if (!course) notFound();
   const c = course as Course;
   if (c.kind === "self") redirect(`/self/${id}`); // self-study has its own page
+  const { count: studyDocs } = await sb.from("study_docs").select("id", { count: "exact", head: true }).eq("course_id", id);
   const [plan, { data: grades }] = await Promise.all([
     weeklyPlan(sb).then((all) => all.find((p) => p.course.id === id)),
     sb.from("grades").select("*"),
@@ -211,6 +212,7 @@ export default async function CoursePage({ params }: PageProps<"/courses/[id]">)
       <BackLink href={"/courses"}>→ כל הקורסים</BackLink>
       {header}
 
+      {!!studyDocs && <Link href={`/courses/${id}/study`} className="card block text-center font-semibold bg-accent-soft">🧭 מסלול למידה: הסשן, סוגי שאלות ובנק תרגילים</Link>}
       <Link href={`/courses/${id}/warmup`} className="card block text-center font-semibold bg-accent-soft">🔥 חימום לפני השיעור הבא</Link>
 
       <div className="grid grid-cols-2 gap-3">
