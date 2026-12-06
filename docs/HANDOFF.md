@@ -1526,3 +1526,10 @@ Backup in any case: the 10/12 PDF copy to his Drive (trig_01AAYXtkFFNvfwvcTUnK8r
   c9403769-acdf-47e8-8a68-3a14b39fc487, user b05ed388-de85-49c3-9eb5-63b4d25a835e.
 - Fixed on the way: exercise 1d44efec (Snell) moved from lecture 2 to lecture 4; 8c561610 (TM with μ1=μ0) is the level-3
   twin of the board's c68c49ac (μ1=2μ0). Practice 6 board: m=1 gave θ=7π/4 (= −45°); +45° is right (noted in the card).
+
+**Weekly Sunday preparation (scheduled task trig_01VjPd154GGkLjUpwyaQyibf, "גלים – הסשן של יום ראשון"):** every Saturday
+21:23 Asia/Jerusalem a fresh session builds Sunday's waves session: level-3 twins for last week's types (no card/hints), the next
+lecture + practice in full format with types and a level 1–2 bank, one level-4 question, new types appended at the END of
+30_types.md, a 2-page formula sheet doc (key `formula-sheet`), a new `session-<date>` doc (ord 0, older ones 90+). From 27/12 a timed
+full exam question first (`:::timer` in Chapter.tsx if missing). It loads with scripts/study_load.py, commits, pushes and sends a push
+notification. First run: 12/12 → lecture 7 + practice 7.
