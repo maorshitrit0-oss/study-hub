@@ -1546,3 +1546,15 @@ is really 1−j0.76 at d=0.156λ; parallel-stub short/open sides (admittance rea
 practices 1–6 (doc `summary-1-6`, 05_summary_1_6.md: 7 parts, "why" for each formula, open question per part, part 7 = plane
 wave ↔ transmission line analogy table) → lecture 7 + practice 7. He does NOT want a lecture-by-lecture review week; from next
 Sunday only the new lecture (+ the short twins warm-up, which he kept).
+
+## 06/12/2026 – his weekly agreement (all courses except אותות אקראיים ורעש and מעבדה 2)
+- This week and next he watches ALL lectures and practices of: גלים, תקשורת, ספרתיים, Java, מיקרו, לינאריים. He keeps
+  uploading recordings, practices and material.
+- After he watches a lesson and marks it read, he wants a CONCISE summary ("סיכום מתומצת") to read right after watching,
+  plus the exercises taken from that lecture/practice. Built only for lessons he marked read (read_at), never assumed.
+- Nothing is built before his approval: every Saturday night (scheduled task trig_01VjPd154GGkLjUpwyaQyibf, now
+  "מוצאי שבת – איפה אנחנו עומדים", Sat 18:41 Asia/Jerusalem, fresh session + push) first reports per course read/unread,
+  new uploads, done exercises, and asks "לבנות עכשיו?". Only after his yes in that session: briefs (study_docs key
+  brief-<kind>-<n>, ord n*10+5/+6) + the waves weekly session. The briefs make the course's "🧭 מסלול למידה" link appear.
+- Read status on 06/12: waves 7/7 lectures + 7/7 practices; comm 8/14 + 4/6; Java 6/7 + 7/8; micro 1/5 + 1/5;
+  linear 3/6 + 3/6; digital 3/7 + 2/7; VLSI 3/24 lectures (ask whether it counts).
