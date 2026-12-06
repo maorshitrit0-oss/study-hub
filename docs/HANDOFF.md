@@ -1532,4 +1532,12 @@ Backup in any case: the 10/12 PDF copy to his Drive (trig_01AAYXtkFFNvfwvcTUnK8r
 lecture + practice in full format with types and a level 1–2 bank, one level-4 question, new types appended at the END of
 30_types.md, a 2-page formula sheet doc (key `formula-sheet`), a new `session-<date>` doc (ord 0, older ones 90+). From 27/12 a timed
 full exam question first (`:::timer` in Chapter.tsx if missing). It loads with scripts/study_load.py, commits, pushes and sends a push
-notification. First run: 12/12 → lecture 7 + practice 7.
+notification. First run: 12/12 → lecture 8 + practice 8 (twins for the lecture-7 types T30–T36).
+
+**06/12 correction (his words: lectures 1–6 already studied, only lecture 7 + practice 7 not):** today's session doc now
+targets lecture 7 + practice 7. Added 25_lecture7.md (docs lecture-7, practice-7, full format), types T30–T36 (lecture 7) at the
+end of 30_types.md, and the lecture-7 bank: 4 level-2 course exercises (ed55fecb, 1c2292f1, affb7c0d → T25, c724c00c), 2 new
+level-2 from the lecture's own ADS examples (line + quarter-wave 75+j67 → 87.1 Ω; L-network 52.4 nH ∥ / 2.44 pF series), 4 new
+level-1. Fixes: affb7c0d Z_in 202.5−j2.9 → 203.0−j5.2 Ω (exact); lecturer's 86.9 Ω → 87.1 Ω; practice-7 slide label P1=1+j0.76
+is really 1−j0.76 at d=0.156λ; parallel-stub short/open sides (admittance reading: short right, open left). Totals: 11 docs,
+36 types, 54 bank exercises, 2009 formulas render.
