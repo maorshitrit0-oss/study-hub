@@ -1541,3 +1541,8 @@ level-2 from the lecture's own ADS examples (line + quarter-wave 75+j67 → 87.1
 level-1. Fixes: affb7c0d Z_in 202.5−j2.9 → 203.0−j5.2 Ω (exact); lecturer's 86.9 Ω → 87.1 Ω; practice-7 slide label P1=1+j0.76
 is really 1−j0.76 at d=0.156λ; parallel-stub short/open sides (admittance reading: short right, open left). Totals: 11 docs,
 36 types, 54 bank exercises, 2009 formulas render.
+
+**06/12, his goal clarified:** the track is for UNDERSTANDING. Today (4 h): basics → one long connected summary of lectures +
+practices 1–6 (doc `summary-1-6`, 05_summary_1_6.md: 7 parts, "why" for each formula, open question per part, part 7 = plane
+wave ↔ transmission line analogy table) → lecture 7 + practice 7. He does NOT want a lecture-by-lecture review week; from next
+Sunday only the new lecture (+ the short twins warm-up, which he kept).
