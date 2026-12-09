@@ -44,6 +44,13 @@ function courseFields(f: FormData) {
   };
 }
 
+// Security scan 09/12/2026: the actions below start GitHub workflows that run with the service key. Row-level security
+// stops a foreign id in the app's own queries, but not the dispatch - so it starts only for the user's own row.
+async function ownsCourse(sb: Awaited<ReturnType<typeof requireUser>>["sb"], id: string) {
+  const { data } = await sb.from("courses").select("id").eq("id", id).maybeSingle();
+  return !!data;
+}
+
 // ---------- courses ----------
 
 export async function createCourse(f: FormData) {
@@ -135,7 +142,8 @@ export async function addLecturerText(courseId: string, text: string): Promise<s
 /** The full reading chapter of one lesson, on request (lessons get a summary + exercises by default). */
 export async function requestFullChapter(id: string) {
   const { sb } = await requireUser();
-  await sb.from("lessons").update({ status: "processing", progress: "כותב פרק מלא...", error: null }).eq("id", id);
+  const { data } = await sb.from("lessons").update({ status: "processing", progress: "כותב פרק מלא...", error: null }).eq("id", id).select("id");
+  if (!data?.length) return;
   await startLesson(sb, id, "gemini", "full");
   revalidatePath(`/lessons/${id}`);
 }
@@ -146,6 +154,7 @@ export async function rebuildDoc(courseId: string, kind: DocKind): Promise<strin
   // The formula sheet is updated by worker/docs.py (exercises.yml): only additions to a sheet Claude wrote, and the PDF
   // to print made again every time (08/11/2026) - the app itself cannot make the PDF.
   if (kind === "formulas") {
+    if (!(await ownsCourse(sb, courseId))) return "הקורס לא נמצא";
     const err = await dispatchExercises(courseId);
     return err ?? "✓ מתעדכן ברקע (הדף וה-PDF) - בעוד כמה דקות לרענן";
   }
@@ -160,7 +169,8 @@ export async function rebuildDoc(courseId: string, kind: DocKind): Promise<strin
 
 /** The lab's practical-exam bank, rebuilt now (worker/practical.py through exercises.yml - minutes). */
 export async function rebuildPractical(courseId: string): Promise<string> {
-  await requireUser();
+  const { sb } = await requireUser();
+  if (!(await ownsCourse(sb, courseId))) return "הקורס לא נמצא";
   const err = await dispatchExercises(courseId);
   return err ?? "✓ נבנה מחדש - בעוד כמה דקות לרענן את הדף";
 }
@@ -233,6 +243,7 @@ export async function updateLesson(id: string, f: FormData) {
   const kind = str(f, "kind");
   const url = str(f, "url") ?? (str(f, "source_path") ? str(f, "watch_url") : null);
   const { data: before } = await sb.from("lessons").select("source_url, status").eq("id", id).single();
+  if (!before) return;  // not his lesson
   // A new recording link (e.g. the class Zoom instead of a YouTube link YouTube would not serve): process it again.
   // Only for a lesson that never finished: a ready chapter (and its transcript) is never thrown away.
   const relink = !!url && url !== before?.source_url && before?.status !== "ready"
@@ -359,6 +370,7 @@ export async function addMaterial(courseId: string, m: { title: string; kind: st
     course_id: courseId, title, kind, storage_path: m.path, mime: m.mime, size_bytes: m.size,
   }).select("id").single();
   revalidatePath(`/courses/${courseId}`);
+  if (!data) return null;  // not his course (row-level security refused the insert): start nothing
   // Homework, exams and exercise sheets: their exercises are read right away (worker/exercises.py), no button needed.
   dispatchExercises(courseId).catch(() => null);
   return kind === "syllabus" && data ? readSyllabus(data.id) : null;
@@ -404,6 +416,7 @@ export type StudioState = { error?: string; ok?: boolean };
 export async function createMedia(courseId: string, kind: string, lessonIds: string[], title?: string): Promise<StudioState> {
   const { sb } = await requireUser();
   if (!["podcast", "video", "examples"].includes(kind) || !lessonIds.length) return { error: "לא נבחרו שיעורים" };
+  if (!(await ownsCourse(sb, courseId))) return { error: "הקורס לא נמצא" };
   const { data, error } = await sb.from("lesson_media")
     .insert({ course_id: courseId, kind, lesson_ids: lessonIds.slice(0, 30), title: title ?? null }).select("id").single();
   if (error || !data) return { error: /lesson_media/.test(error?.message ?? "") ? "צריך להריץ את קוד ה-SQL של הסטודיו ב-Supabase" : (error?.message ?? "שגיאה") };

@@ -1605,3 +1605,23 @@ exercises → a hands-on lab on his own ESP32 at home (VS Code + PlatformIO, sof
   1 LONG 20-pt code analysis + the lab (5 min) ≈ 25 min, so every week practises all three exam question types.
   The second long question of each week + the other short ones stay in the lesson as an optional bank; before the
   micro exam: the 5 remaining long questions (~1.25 h). New micro lectures: same 1+1+1+lab pattern.
+
+## 09/12/2026 – security scan (his request)
+No sign of a break-in: main project has 1 auth user (him), no sign-ups in 30 days; no secret in the git history
+(only the media project's anon key, which is public by design); all public tables have RLS, bucket `study` is private;
+workflows are workflow_dispatch / schedule only (no pull_request_target).
+Fixed:
+- Server actions that start GitHub workflows (run with the service key) now start them only for his own course /
+  lesson (ownsCourse / RLS-checked update): requestFullChapter, rebuildDoc(formulas), rebuildPractical, addMaterial,
+  updateLesson, createMedia. Before, a signed-in stranger could start a workflow on his course id (ids are in this
+  PUBLIC repo).
+- Main project: sign-up disabled (disable_signup = true; he is the only user). EXECUTE on rls_auto_enable revoked
+  from anon/authenticated.
+- next 16.5.1, react 19.3.1, supabase-js 2.120.0, `npm audit fix` (critical cross-spawn + moderate minimatch were
+  dev tools only). Left: 4 low (katex prototype pollution, fix needs the breaking katex 0.19 – it renders only his
+  own text).
+Open, his decision:
+- The MEDIA project (app moves there 12/12) still allows sign-up and its site_url is http://localhost:3000 (email
+  links would point to localhost). It is his other project with another user, so not changed without his OK.
+- Leaked-password protection (HIBP) is a paid-plan feature – skipped (he pays nothing).
+- The repo is public (keeps GitHub Actions free); it holds his study notes and ids but no personal data or secrets.
