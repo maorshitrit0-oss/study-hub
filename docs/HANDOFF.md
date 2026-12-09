@@ -1570,3 +1570,12 @@ full sample exam), reservist: "הערכה חלופית" on page 1, Q1 and Q2 ans
 parts. Digital: computer MCQ, 11 questions (last year), best 10 count, his best 8. Linear: MCQ, he answers 5 of 6 with the
 method in the notebook, assignments optional (10% bonus) – he submits if time allows. Comm: may skip 1.5 parts (earlier:
 4 of 5 per question – details with the lecturer), assignments optional – he submits them. CLAUDE.md exam line updated.
+- 09/12 (cont.): Java – grade 80% MCQ exam + 20% mini project at the end of the semester, optional (he will do it);
+  exam structure = the lecturer's "שאלות דוגמא למבחן" (already in the course files, 4 exercises extracted). He will NOT
+  watch Java lectures (tried, not practical) – only the practices; lectures he learns from the chapter + explainer
+  video (keep making Java lecture videos). Micro – exam structure from the two תשפ"ו papers (materials f36f923e = מועד
+  א, b06c3eb9 = מועד ב): 8 questions; Q1–6 short, 10 pts (A: short open explain/compute; B: mostly multiple choice),
+  Q7–8 long code analysis, 20 pts; reservists answer 4 of Q1–6 and both Q7–8 (both papers). Week micro exercises
+  (MCQ + one open code question a week) already match. Could not open the PDFs themselves this session (fetching the
+  storage key was refused) – the structure is from the extracted exam exercises + his reading. He is testing whether
+  watching micro recordings is useful. Facts added (manual) + merge dispatched; CLAUDE.md exam line updated.

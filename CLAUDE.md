@@ -57,9 +57,12 @@ before it is marked ready.
 - Quiz after a lecture: 10–12 understanding questions covering the whole lecture. Practices: no quiz, no video.
 - Exercises follow the course exam: waves open (sample exam 09/12: 2 h, 3 questions 30/30/40; the COURSE formula
   sheet + Smith charts are attached to the exam), comm open (+ his assignments), digital / Java / linear multiple
-  choice (always with the full worked method – he writes it in the notebook), micro half multiple choice half open.
+  choice (always with the full worked method – he writes it in the notebook), micro: Q1–6 short, 10 pts each (moed A
+  short open answers, moed B mostly multiple choice – practise both) + Q7–8 long code analysis, 20 pts each. Java
+  grade: 80% MCQ exam + 20% optional mini project at the end of the semester (he does it). Java: he watches ONLY the
+  practices; lectures he learns from the chapter + explainer video.
   Quiz stays multiple choice everywhere. He is entitled to the alternative assessment (reservist): waves 4 of 5 parts
-  in Q1–Q2 and all of Q3; digital best 8 of 11; linear 5 of 6, assignments optional (he still submits); comm may skip
+  in Q1–Q2 and all of Q3; digital best 8 of 11; micro 4 of Q1–6 + both Q7–8; linear 5 of 6, assignments optional (he still submits); comm may skip
   1.5 parts, assignments optional (he submits them).
 - Exercises of a week = the lecture's and practice's own exercises at exam level + matching exam / assignment
   exercises. Drop trivial ones (the "1+1" of the exam's material). Never 1 exercise, never one already solved.
