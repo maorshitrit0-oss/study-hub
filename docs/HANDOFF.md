@@ -1579,3 +1579,18 @@ method in the notebook, assignments optional (10% bonus) – he submits if time 
   (MCQ + one open code question a week) already match. Could not open the PDFs themselves this session (fetching the
   storage key was refused) – the structure is from the extracted exam exercises + his reading. He is testing whether
   watching micro recordings is useful. Facts added (manual) + merge dispatched; CLAUDE.md exam line updated.
+
+## 09/12/2026 – micro: exam-style exercises + a home ESP32 lab every week (his request)
+His micro flow: watch lecture + practice → short summary (full chapter + video only if unclear) → many exam-style
+exercises → a hands-on lab on his own ESP32 at home (VS Code + PlatformIO, software already installed).
+- `chapters/fixes/micro_exam_0912.py` → `chapters/micro-exam-0912.json` (42 entries, published with publish.yml
+  inspect=exercises, course=מיקרו). Weeks 1–4 → lecture N: 6 short (open like moed A / MCQ like moed B, 10 pts),
+  2 long code analyses (20 pts, like Q7–8), 1 "🔧 מעבדה בבית N". Week 5 → practice 5 (lecture 5 has no chapter):
+  4 short + 1 long + lab 5 (Simon + potentiometer).
+- Verified: every C output in gcc (`micro_exam_0912/*.c`); button/threshold/Simon traces asserted in the script;
+  the lab sketches (`micro_exam_0912/lab*.cpp`) compile with g++ against a stub Arduino.h and lab1 was run.
+  NOT compiled for the real chip: the PlatformIO registry is blocked in the cloud container (asked nobody to open it).
+- Labs assume the course board ESP32-S3-DevKitC-1 (pins 4/5/16/17, pot on GPIO1; plain ESP32: pot on 34).
+- Only material taught so far (no interrupts / timers / WDT / I2C yet). When lectures 5+ arrive, the same pattern
+  continues for each new micro lecture: ~6 short + 2 long + 1 lab, in the תשפ"ו style.
+- He may want the same theory + hands-on concept for self-study (VLSI) later – NOT now ("בינתיים אל תשנה כלום").
