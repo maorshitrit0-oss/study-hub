@@ -1601,3 +1601,7 @@ exercises → a hands-on lab on his own ESP32 at home (VS Code + PlatformIO, sof
   in each lesson. The 10 long 20-pt questions (Q7-8 = 40% of the exam, mandatory for him) are NOT in the 15 minutes:
   before the micro exam plan ~2.5 h on them (one long question per lecture/practice 1-5, two each in weeks 1-4).
   New micro lectures: same pattern (3 exam questions + lab in the week set, the rest in the lesson).
+- 09/12 (later still): "take 25 minutes for every micro exercise session". Week sets now = 1 MCQ + 1 short open +
+  1 LONG 20-pt code analysis + the lab (5 min) ≈ 25 min, so every week practises all three exam question types.
+  The second long question of each week + the other short ones stay in the lesson as an optional bank; before the
+  micro exam: the 5 remaining long questions (~1.25 h). New micro lectures: same 1+1+1+lab pattern.
