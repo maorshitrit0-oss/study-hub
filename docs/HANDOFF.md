@@ -909,7 +909,7 @@ EXAM FORMAT PER COURSE (his decision 19/11/2026) - the week exercises look like 
 | Course | Exam | Week exercises |
 |---|---|---|
 | Digital circuits | multiple choice, 4 options | MCQ + full method (chapters/fixes/mcq_digital_1911.py, weeks 1-4, 20) |
-| Linear circuits | 6 MCQ; reservists 4 of 6 | MCQ + full method (mcq_linear_1911.py, weeks 1-3, 17) |
+| Linear circuits | 6 MCQ; reservists 5 of 6 (09/12) | MCQ + full method (mcq_linear_1911.py, weeks 1-3, 17) |
 | Java | MCQ | MCQ (mcq_1811.py) |
 | Micro | 6 MCQ (10 pts) + 2 open code questions (20 pts) | MCQ + ONE open code question a week (micro_open_1911.py, weeks 1-3, run in gcc) |
 | Comm | OPEN: 2 questions × 5 parts, 1.5h; alternative assessment 4 parts each | open, full method per part |
@@ -1561,3 +1561,12 @@ Sunday only the new lecture (+ the short twins warm-up, which he kept).
 - VLSI: less relevant now; he attended ~1 of 5 meetings – the goal there is closing gaps and learning to build the project.
 - Read status on 06/12: waves 7/7 + 7/7; comm 8/14 + 4/6; Java 6/7 + 7/8; micro 1/5 + 1/5; linear 3/6 + 3/6;
   digital 3/7 + 2/7; VLSI 3/24.
+
+## 09/12/2026 – exam formats with his alternative assessment (reservist; this semester and next)
+Manual course_facts added (source manual; facts merge dispatched): waves – sample exam תשפ"ז א': 2 h, 3 open questions
+(30/30/40), full worked solution, the COURSE formula sheet + Smith chart pages are attached (on 27/11 he was told a
+personal 2 double-sided sheet – the sample exam names only the course sheet; asked him for the official sheet and the
+full sample exam), reservist: "הערכה חלופית" on page 1, Q1 and Q2 answer 4 of 5 parts (7.5 each, list them), Q3 all
+parts. Digital: computer MCQ, 11 questions (last year), best 10 count, his best 8. Linear: MCQ, he answers 5 of 6 with the
+method in the notebook, assignments optional (10% bonus) – he submits if time allows. Comm: may skip 1.5 parts (earlier:
+4 of 5 per question – details with the lecturer), assignments optional – he submits them. CLAUDE.md exam line updated.
