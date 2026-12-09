@@ -1594,3 +1594,10 @@ exercises → a hands-on lab on his own ESP32 at home (VS Code + PlatformIO, sof
 - Only material taught so far (no interrupts / timers / WDT / I2C yet). When lectures 5+ arrive, the same pattern
   continues for each new micro lecture: ~6 short + 2 long + 1 lab, in the תשפ"ו style.
 - He may want the same theory + hands-on concept for self-study (VLSI) later – NOT now ("בינתיים אל תשנה כלום").
+- 09/12 (later): he wants ~15 minutes of micro exercises a week INCLUDING the hands-on lab ("do what's right so I
+  reach the exam able to solve"). Week sets of micro set by hand (manual, weekset-set): per week 2 MCQ + 1 short open
+  (the most exam-like: bits/XOR, INPUT_PULLUP/duty cycle, W1TS/volatile/bounce, ADC/UART/hysteresis, printf/Simon)
+  + the lab, whose top now says "5 min: only steps 1-3, the rest optional". Everything else stays as an optional bank
+  in each lesson. The 10 long 20-pt questions (Q7-8 = 40% of the exam, mandatory for him) are NOT in the 15 minutes:
+  before the micro exam plan ~2.5 h on them (one long question per lecture/practice 1-5, two each in weeks 1-4).
+  New micro lectures: same pattern (3 exam questions + lab in the week set, the rest in the lesson).
