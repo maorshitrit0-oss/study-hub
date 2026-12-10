@@ -48,7 +48,8 @@ SEG_TASK = """זה קטע {k} מתוך {total} של {item} (מ-{t0} עד {t1} ב
 - כל שקף מצורף: אם יש בו תוכן - ![תיאור קצר](slide:N) במקום שבו מדברים עליו (השקף צולם בסוף מה שהוסבר עליו), לפי סדר
   המספרים, וכתוב במלל את מה שכתוב בו (נוסחאות כנוסחאות). שקף כפול לקודם / ריק / מצלמה בלי תוכן - ב-skipped עם הסיבה.
   תרגיל שנפרש על כמה שקפים - כתוב אותו במלל המלא, עם השקף העיקרי.
-- אל תכתוב מבוא או סיכום לקטע. נושא חדש = כותרת ##, תת-נושא = ###. {cont}
+- אל תכתוב מבוא, סיכום או "🔁 תזכורת" לקטע. נושא חדש = כותרת ##, תת-נושא = ###. המשך של אותו נושא - בלי כותרת
+  חדשה (לא "המשך ..."). {cont}
 - אל תוסיף תוכן שלא בהקלטה ולא בשקפים. טעות של המרצה - השאר מה שאמר והוסף > ⚠️ עם הנכון.
 - לפני שאתה מחזיר: ודא שכל מספר שנאמר בקטע מופיע, וכל שקף מופיע או נמצא ב-skipped.
 {feedback}"""
@@ -101,6 +102,33 @@ def numbers(text):
 
 def _norm(md):
     return re.sub(r"[{}\\ , ]|\\,", "", md).replace("{,}", ".")
+
+
+REPEATABLE = re.compile(r"^(דוגמה|תרגיל|פתרון|סיכום)\b")
+
+
+def _key(h):
+    return re.sub(r"\s*\((המשך|חלק \S+)\)\s*$", "", h).strip()
+
+
+def tidy(md):
+    """Joins the segments into one chapter: a "🔁 תזכורת" only at the very start, and a heading that repeats an earlier
+    one (or a bare "המשך ...") is dropped - its text simply continues the section (P4 of linear, 10/12/2026)."""
+    out, seen, skip = [], set(), False
+    for line in md.split("\n"):
+        m = re.match(r"^(#{2,3})\s+(.+?)\s*$", line)
+        if m:
+            h = _key(m.group(2))
+            skip = False
+            if "🔁" in h and (out and any(x.strip() for x in out)):
+                skip = True
+                continue
+            if h in seen and not REPEATABLE.match(h):
+                continue
+            seen.add(h)
+        if not skip:
+            out.append(line)
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(out)).strip()
 
 
 def check(seg, md, skipped):
@@ -170,7 +198,7 @@ def write(course, lesson, transcript, slides, previous_topics, log=print):
         heads = re.findall(r"^#{2,3}\s+(.+)$", md, re.M)
         last_head = heads[-1].strip() if heads else last_head
         out.append(md)
-    chapter = "\n\n".join(out)
+    chapter = tidy("\n\n".join(out))
     if failed:
         chapter = ("> ⚠️ **בדיקת שלמות:** " + "; ".join(f"קטע {k} ({s['t0']}–{s['t1']})" for k, s, _ in failed)
                    + " לא עבר את הבדיקה - הפירוט במקום עצמו בפרק.\n\n" + chapter)
