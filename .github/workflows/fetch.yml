@@ -41,7 +41,7 @@ jobs:
           elif [ "$LESSON_ID" = "queued" ]; then mkdir -p /tmp/lesson && python hub.py queued > /tmp/lesson/queued.txt
           elif [ "$LESSON_ID" = "export" ]; then python hub.py export /tmp/lesson
           elif [[ "$LESSON_ID" =~ ^course:(.+)$ ]]; then python hub.py course-dump "${BASH_REMATCH[1]}" /tmp/lesson
-          elif [[ "$LESSON_ID" =~ ^examheads:(.+)$ ]]; then python hub.py exam-heads "${BASH_REMATCH[1]}" /tmp/lesson
+          elif [[ "$LESSON_ID" =~ ^examheads:(.+)$ ]]; then pip install -q pymupdf gdown && python hub.py exam-heads "${BASH_REMATCH[1]}" /tmp/lesson
           elif [[ "$LESSON_ID" =~ ^pack:(.+)$ ]]; then python hub.py pack "${BASH_REMATCH[1]}" /tmp/lesson
           elif [[ "$LESSON_ID" =~ ^drills:(.+)$ ]]; then python hub.py drills-dump "${BASH_REMATCH[1]}" /tmp/lesson
           elif [[ "$LESSON_ID" =~ ^files:([^:]+):(.+)$ ]]; then python hub.py materials "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}" /tmp/lesson
