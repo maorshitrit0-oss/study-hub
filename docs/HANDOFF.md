@@ -1690,3 +1690,4 @@ P1 P4-7, micro L3-4 P2-5, comm P7 L8, waves L8 P8).
   markdown says `![..](study:materials/...)` and lib/exercises.signStudyImages signs it. Open questions got options
   made of the results of all their parts (Golan's own MCQ style), with "why not the others"
   (chapters/fixes/linear_golan_mcq_1012.py). Do the same for every later linear week.
+  Fix 10/12: the image path must use the COURSE id (linear = 4bd5c9dc-…); check with publish.yml inspect=exam-crops-check (all 9 → 200).
