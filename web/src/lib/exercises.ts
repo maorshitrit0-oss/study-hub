@@ -9,6 +9,21 @@ export type ExerciseRow = Exercise & {
   fits_lesson_id?: string | null; duplicate?: boolean; // supabase/exercises_assign.sql
 };
 
+const STUDY_IMG = /\]\(study:([^)\s]+)\)/g;
+
+/** Replaces `study:<path>` image links in exercises with signed URLs of `<userId>/<path>` (bucket "study", 6 h). */
+export async function signStudyImages(sb: SupabaseClient, userId: string, rows: Exercise[]) {
+  const paths = [...new Set(rows.flatMap((x) => [...`${x.question_md}\n${x.solution_md ?? ""}`.matchAll(STUDY_IMG)].map((m) => m[1])))];
+  if (!paths.length) return;
+  const { data } = await sb.storage.from("study").createSignedUrls(paths.map((p) => `${userId}/${p}`), 6 * 3600);
+  const url = new Map(paths.map((p, i) => [p, data?.[i]?.signedUrl ?? ""]));
+  const swap = (md: string) => md.replace(STUDY_IMG, (all, p: string) => (url.get(p) ? `](${url.get(p)})` : all));
+  for (const x of rows) {
+    x.question_md = swap(x.question_md);
+    if (x.solution_md) x.solution_md = swap(x.solution_md);
+  }
+}
+
 const israelDate = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jerusalem" }).format(d);
 
 /**
@@ -30,6 +45,9 @@ export async function exercisesByWeek(sb: SupabaseClient, courseId?: string, use
       .then(async ({ data }) => (data ? JSON.parse(await data.text()) as Record<string, string> : {})).catch(() => ({}))
       : Promise.resolve({} as Record<string, string>)),
   ]);
+  // The exam question as a picture (his request 10/12/2026): ![..](study:materials/<cid>/exq/<id>.png) in the markdown
+  // is a private file of his - signed here, so the exercise shows the original question with its drawing.
+  if (userId) await signStudyImages(sb, userId, rows);
   // The week a lesson was TAUGHT, by the university timetable: lecture N is the course's Nth lecture meeting, practice N
   // its Nth practice (he uploads a week late, so the upload date or upload order would put it a week off).
   const meetingDates = new Map<string, string[]>(); // `${course}|${kind}` -> dates of its meetings, in order

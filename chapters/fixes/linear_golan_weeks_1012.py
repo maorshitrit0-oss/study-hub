@@ -166,7 +166,8 @@ $$4.3 = 76\text{k}\,I_B + \frac{9.8 - 1\text{k}\,I_B}{6} \;\Rightarrow\; 2.667 =
 ✅ $$I_B = 35.2\ \mu\text{A},\qquad I_C = \frac{9.8-0.0352}{6\text{k}} = 1.627\text{ mA},\qquad I_E = I_B+I_C = 1.663\text{ mA}$$
 
 **בדיקת רוויה:**
-$$\beta_{forced} = \frac{I_C}{I_B} = \frac{1.627}{0.0352} \approx 46 < \beta = 100\ ✔$$
+$$\beta_{forced} = \frac{I_C}{I_B} = \frac{1.627}{0.0352} \approx 46 < \beta = 100$$
+✔ ברוויה $\beta_{forced}<\beta$.
 
 (הפתרון שהיה כאן קודם בחר בתשובה 2 בלי לבדוק את $V_{CE}$ – תוקן.)""")
 
@@ -441,7 +442,8 @@ $$I_D = \frac{41\pm\sqrt{1681-1600}}{200} = \frac{41\pm9}{200}$$
 - $I_D=0.25\text{ mA}$: $V_{GS}=0.5\text{ V}<V_T$ – נפסל ❌.
 - $I_D=0.16\text{ mA}$: $V_{GS}=1.4\text{ V}$, $V_{OV}=0.4\text{ V}$.
 
-$$V_S = 1.6\text{ V},\qquad V_D = 6-1.6 = 4.4\text{ V},\qquad V_{DS} = 2.8\text{ V} > V_{OV}\ ✔\ (\text{רוויה})$$
+$$V_S = 1.6\text{ V},\qquad V_D = 6-1.6 = 4.4\text{ V},\qquad V_{DS} = 2.8\text{ V} > V_{OV}$$
+✔ מצב רוויה.
 ✅ נקודת העבודה: $I_D=0.16\text{ mA}$, $V_{GS}=1.4\text{ V}$, $V_{DS}=2.8\text{ V}$.
 
 **ב. הגבר תדר ביניים:**

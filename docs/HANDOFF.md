@@ -1683,3 +1683,10 @@ P1 P4-7, micro L3-4 P2-5, comm P7 L8, waves L8 P8).
   W5 תשפ"ו Q1 · 07.05.24 Q2 · 15.09.22 Q2; W6 תשפ"ו Q5 · תשפ"ו Q6 (CC) · 03.04.24 Q2 (MOSFET, solved in full).
   There is no תשפ"ו מועד ב in his files (the two "8-2-26" files are the same מועד א). weekset.exam_date sorts the
   Golan pool newest first for later weeks.
+- 10/12/2026 – his request: an exam exercise shows the ORIGINAL question as a picture (with its drawing), then
+  clickable options; the click opens the full worked solution with words. Built for linear weeks 4–6 (9 exercises):
+  pictures cut from the exam pages (`hub.py exam-crops <course> <spec>`, publish.yml inspect=exam-crops, spec
+  chapters/linear_exq_crops_1012.json) into private storage `<uid>/materials/<cid>/exq/<exercise_id>.png`; the
+  markdown says `![..](study:materials/...)` and lib/exercises.signStudyImages signs it. Open questions got options
+  made of the results of all their parts (Golan's own MCQ style), with "why not the others"
+  (chapters/fixes/linear_golan_mcq_1012.py). Do the same for every later linear week.

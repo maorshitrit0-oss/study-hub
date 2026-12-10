@@ -1398,6 +1398,44 @@ def cmd_exam_heads(match, out_dir, title_rx="", every_page=False):
     print(f"{len(heads)} exams", flush=True)
 
 
+def cmd_exam_crops(match, spec_path):
+    """The question as a picture (his request 10/12/2026: the exam question itself, with its drawing, above clickable
+    options): spec [{id, material, page, clip:[x0,y0,x1,y1] page fractions}] -> each exam page rendered at 170 dpi,
+    cut, uploaded to <uid>/materials/<cid>/exq/<exercise_id>.png (private; the exercises page signs `study:` images)."""
+    import fitz
+    import gdown
+    sb = db()
+    course = find_course(sb, match)
+    spec = json.loads(Path(spec_path).read_text(encoding="utf-8"))
+    ids = {x["id"][:8]: x["id"] for x in sb.table("exercises").select("id").eq("course_id", course["id"]).execute().data}
+    mats = {m["id"]: m for m in sb.table("materials").select("id, storage_path").eq("course_id", course["id"]).execute().data}
+    docs = {}
+    n = 0
+    for c in spec:
+        ex = ids.get(c["id"][:8])
+        m = mats.get(c["material"])
+        if not ex or not m:
+            print(f"::warning::{c['id']}: exercise or material not in the course", flush=True)
+            continue
+        if m["id"] not in docs:
+            f = Path(f"/tmp/exq_{m['id']}.pdf")
+            sp = m["storage_path"]
+            if sp.startswith("drive:"):
+                gdown.download(id=sp[6:], output=str(f), quiet=True)
+            else:
+                f.write_bytes(sb.storage.from_(BUCKET).download(sp))
+            docs[m["id"]] = fitz.open(f)
+        page = docs[m["id"]][c["page"] - 1]
+        r = page.rect
+        x0, y0, x1, y1 = c["clip"]
+        png = page.get_pixmap(dpi=170, clip=fitz.Rect(r.x0 + x0 * r.width, r.y0 + y0 * r.height,
+                                                      r.x0 + x1 * r.width, r.y0 + y1 * r.height)).tobytes("png")
+        sb.storage.from_(BUCKET).upload(f"{course['user_id']}/materials/{course['id']}/exq/{ex}.png", png,
+                                        {"content-type": "image/png", "upsert": "true"})
+        n += 1
+    print(f"::notice title=Exam crops::{n}/{len(spec)} uploaded", flush=True)
+
+
 def cmd_materials(match, title_rx, out_dir):
     """Downloads a course's files whose title matches (e.g. a practice booklet) into out_dir, with a list."""
     sb = db()
@@ -2029,6 +2067,7 @@ if __name__ == "__main__":
     p = sub.add_parser("studio-redo"); p.add_argument("course")
     sub.add_parser("studio-count")
     p = sub.add_parser("studio-list"); p.add_argument("drop", nargs="?", default="")
+    p = sub.add_parser("exam-crops"); p.add_argument("course"); p.add_argument("spec")
     p = sub.add_parser("exam-heads"); p.add_argument("course"); p.add_argument("out_dir"); p.add_argument("--title", default=""); p.add_argument("--pages", action="store_true")
     p = sub.add_parser("materials"); p.add_argument("course"); p.add_argument("title"); p.add_argument("out_dir")
     p = sub.add_parser("archive"); p.add_argument("match")
@@ -2084,6 +2123,8 @@ if __name__ == "__main__":
         cmd_forecast(a.course, a.json_path)
     elif a.cmd == "course-set":
         cmd_course_set(a.course, a.json_path)
+    elif a.cmd == "exam-crops":
+        cmd_exam_crops(a.course, a.spec)
     elif a.cmd == "exam-heads":
         cmd_exam_heads(a.course, a.out_dir, a.title, a.pages)
     elif a.cmd == "drivefiles":

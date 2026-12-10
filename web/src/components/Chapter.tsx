@@ -46,7 +46,7 @@ function Body({ md, slideUrls }: { md: string; slideUrls: Record<number, string>
         components={{
           img: ({ src, alt }) => {
             const m = typeof src === "string" ? src.match(/^slide:(\d+)$/) : null;
-            const url = m ? slideUrls[Number(m[1])] : typeof src === "string" ? src : undefined;
+            const url = m ? slideUrls[Number(m[1])] : typeof src === "string" && !src.startsWith("study:") ? src : undefined;
             if (!url) return null;
             return (
               <a href={url} target="_blank" rel="noreferrer">
