@@ -8,7 +8,7 @@ import re
 import sys
 from pathlib import Path
 
-CID = "b05ed388-de85-49c3-9eb5-63b4d25a835e"
+CID = "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658"
 src = Path(__file__).with_name("linear_golan_weeks_1012.py").read_text(encoding="utf-8")
 ns = {}
 exec(src.split('\nif __name__ == "__main__":')[0], ns)
