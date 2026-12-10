@@ -155,6 +155,7 @@ jobs:
           if [ "$INSPECT" = "retitle" ]; then python hub.py retitle "$COURSE" "$KIND" "$NUMBER" "$TITLE"; exit $?; fi
           if [ "$INSPECT" = "weekset-set" ]; then python weekset.py set "$COURSE" "$NUMBER" "$TITLE"; exit $?; fi
           if [ "$INSPECT" = "exam-crops" ]; then pip install -q pymupdf gdown && python hub.py exam-crops "$COURSE" "../$CHAPTER"; exit $?; fi
+          if [ "$INSPECT" = "exam-crops-check" ]; then python hub.py exam-crops-check "$COURSE"; exit $?; fi
           if [ "$INSPECT" = "weekset-setx" ]; then python weekset.py setx "$COURSE" "../$CHAPTER"; exit $?; fi
           if [ "$INSPECT" = "weekset-clean" ]; then python weekset.py clean "$COURSE"; exit $?; fi
           if [ "$INSPECT" = "weekset-fill" ]; then python -c "import hub, weekset; weekset.fill_missing(hub.db())"; exit $?; fi

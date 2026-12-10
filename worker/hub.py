@@ -1436,6 +1436,30 @@ def cmd_exam_crops(match, spec_path):
     print(f"::notice title=Exam crops::{n}/{len(spec)} uploaded", flush=True)
 
 
+def cmd_exam_crops_check(match):
+    """Why a question picture does not show (10/12/2026): the stored files, the image line of each exercise, and a
+    signed URL of each fetched like the site does."""
+    import urllib.request
+    sb = db()
+    course = find_course(sb, match)
+    pre = f"{course['user_id']}/materials/{course['id']}/exq"
+    files = [f["name"] for f in sb.storage.from_(BUCKET).list(pre)]
+    print("files:", len(files), files[:3], flush=True)
+    rows = sb.table("exercises").select("id, question_md, user_id").eq("course_id", course["id"]).like("question_md", "%study:%").execute().data
+    for r in rows:
+        m = re.search(r"\]\(study:([^)\s]+)\)", r["question_md"])
+        path = m.group(1) if m else None
+        st = "-"
+        if path:
+            try:
+                u = sb.storage.from_(BUCKET).create_signed_url(f"{r['user_id']}/{path}", 600)
+                u = u.get("signedURL") or u.get("signedUrl")
+                st = urllib.request.urlopen(u, timeout=20).status
+            except Exception as e:  # noqa: BLE001
+                st = str(e)[:120]
+        print(r["id"][:8], "owner==course" if r["user_id"] == course["user_id"] else "OWNER DIFFERS", path and path[-20:], st, flush=True)
+
+
 def cmd_materials(match, title_rx, out_dir):
     """Downloads a course's files whose title matches (e.g. a practice booklet) into out_dir, with a list."""
     sb = db()
@@ -2068,6 +2092,7 @@ if __name__ == "__main__":
     sub.add_parser("studio-count")
     p = sub.add_parser("studio-list"); p.add_argument("drop", nargs="?", default="")
     p = sub.add_parser("exam-crops"); p.add_argument("course"); p.add_argument("spec")
+    p = sub.add_parser("exam-crops-check"); p.add_argument("course")
     p = sub.add_parser("exam-heads"); p.add_argument("course"); p.add_argument("out_dir"); p.add_argument("--title", default=""); p.add_argument("--pages", action="store_true")
     p = sub.add_parser("materials"); p.add_argument("course"); p.add_argument("title"); p.add_argument("out_dir")
     p = sub.add_parser("archive"); p.add_argument("match")
@@ -2125,6 +2150,8 @@ if __name__ == "__main__":
         cmd_course_set(a.course, a.json_path)
     elif a.cmd == "exam-crops":
         cmd_exam_crops(a.course, a.spec)
+    elif a.cmd == "exam-crops-check":
+        cmd_exam_crops_check(a.course)
     elif a.cmd == "exam-heads":
         cmd_exam_heads(a.course, a.out_dir, a.title, a.pages)
     elif a.cmd == "drivefiles":
