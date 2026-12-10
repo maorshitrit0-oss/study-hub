@@ -1444,7 +1444,7 @@ def cmd_exam_crops_check(match):
     course = find_course(sb, match)
     pre = f"{course['user_id']}/materials/{course['id']}/exq"
     files = [f["name"] for f in sb.storage.from_(BUCKET).list(pre)]
-    print("files:", len(files), files[:3], flush=True)
+    print("files:", pre[37:], len(files), files[:3], flush=True)
     rows = sb.table("exercises").select("id, question_md, user_id").eq("course_id", course["id"]).like("question_md", "%study:%").execute().data
     for r in rows:
         m = re.search(r"\]\(study:([^)\s]+)\)", r["question_md"])
@@ -1457,7 +1457,7 @@ def cmd_exam_crops_check(match):
                 st = urllib.request.urlopen(u, timeout=20).status
             except Exception as e:  # noqa: BLE001
                 st = str(e)[:120]
-        print(r["id"][:8], "owner==course" if r["user_id"] == course["user_id"] else "OWNER DIFFERS", path and path[-20:], st, flush=True)
+        print(r["id"][:8], path and path[:60], "owner==course" if r["user_id"] == course["user_id"] else "OWNER DIFFERS", path and path[-20:], st, flush=True)
 
 
 def cmd_materials(match, title_rx, out_dir):
