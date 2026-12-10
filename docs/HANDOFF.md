@@ -1678,3 +1678,8 @@ P1 P4-7, micro L3-4 P2-5, comm P7 L8, waves L8 P8).
   27.10.22 Q5 f_LE inconsistency flagged. Later weeks: weekset.EXAM_ONLY (3 Golan questions; fewer → the week's own
   exercises fill up to 3) – picked by Gemini, solutions NOT hand-checked unless he asks. Linear L5 + P4 rewritten
   by segwrite and tidied (L5: 652 frames, 6 segments flagged ⚠️ in place, mostly 1–3 numbers).
+- 10/12/2026 evening – his order: in every week the NEWEST exam first (תשפ"ו 2026, then 2024, 2023 …). Weeks 4–6
+  rebuilt: W4 תשפ"ו Q4 (= 07.05.24 Q1, same circuit; answer א confirms the fix) · 03.04.24 Q1 · 02.03.23 Q3;
+  W5 תשפ"ו Q1 · 07.05.24 Q2 · 15.09.22 Q2; W6 תשפ"ו Q5 · תשפ"ו Q6 (CC) · 03.04.24 Q2 (MOSFET, solved in full).
+  There is no תשפ"ו מועד ב in his files (the two "8-2-26" files are the same מועד א). weekset.exam_date sorts the
+  Golan pool newest first for later weeks.

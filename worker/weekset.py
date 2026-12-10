@@ -85,7 +85,24 @@ EXAM_ONLY = {
 }
 EXAM_ONLY_NOTE = """בקורס הזה (בקשת הסטודנט): תרגילי השבוע הם שאלות מבחן בלבד. בחר ב-exam עד 3 שאלות מבחן שעוסקות בנושאי שבוע N
 (עדיף שונות זו מזו בנושא). מותר לבחור שאלה ארוכה, וגם שאלה שאחד הסעיפים שלה עוד לא נלמד - אז כתוב ב-why איזה סעיף לדלג.
+סדר עדיפות: המבחן הכי חדש קודם (השנה מופיעה בסוגריים בתחילת כל שאלה; הרשימה כבר ממוינת מהחדש לישן) - קודם תשפ"ו /
+2026, אחר כך 2024, 2023 וכן הלאה. שאלה ממבחן ישן רק אם אין במבחנים החדשים שאלה מתאימה לנושאי השבוע.
 practice: רק אם בחרת פחות מ-3 שאלות מבחן - תרגילי השבוע להשלמה ל-3."""
+
+
+def exam_date(title):
+    """Sort key of an exam file by its date (his rule 10/12/2026: newest exam first - תשפ"ו, then 2024, 2023 ...)."""
+    t = title or ""
+    m = re.search(r"(\d{1,2})[.\-](\d{1,2})[.\-](\d{2,4})", t)
+    if m:
+        y = int(m.group(3))
+        return (y + 2000 if y < 100 else y, int(m.group(2)), int(m.group(1)))
+    heb = {"תשפ\"ז": 2027, "תשפז": 2027, "תשפ\"ו": 2026, "תשפו": 2026, "תשפ\"ה": 2025, "תשפה": 2025, "תשפ\"ד": 2024, "תשפד": 2024}
+    for k, y in heb.items():
+        if k in t:
+            return (y, 2, 1)
+    m = re.search(r"20\d\d", t)
+    return (int(m.group()), 1, 1) if m else (0, 0, 0)
 
 
 def exam_only(course):
@@ -122,6 +139,10 @@ def run(match, only_missing=False):
     if only:  # his lecturer's exam questions only (EXAM_ONLY)
         mats = {m["id"]: m["title"] or "" for m in sb.table("materials").select("id, title").eq("course_id", course["id"]).execute().data}
         files = [x for x in files if re.search(only, mats.get(x.get("material_id") or "", ""))]
+        date = {x["id"]: exam_date(mats.get(x.get("material_id") or "", "")) for x in files}
+        files.sort(key=lambda x: date[x["id"]], reverse=True)  # newest exam first, in the list Gemini reads too
+        for x in files:
+            x["title"] = f"[{date[x['id']][0]}] {x['title']}"
 
     def topics_of(n):
         out = []
@@ -174,6 +195,7 @@ def run(match, only_missing=False):
         exam = [e for e in exam if e["id"] not in seen and e["id"] in dedupe(practice + [e["id"]], by_id)]  # once per course
         if only:  # 3 exam questions; fewer -> the week's own exercises fill up to 3
             exam = [e for e in got.get("exam", []) if e.get("id") in ids_files and e["id"] not in seen][:3]
+            exam.sort(key=lambda e: date[e["id"]], reverse=True)  # the newest exam's question first
             practice = practice[:max(0, 3 - len(exam))]
         sets[str(n)] = {"practice": practice, "exam": exam}
         print(f"::notice title=Week sets::{course['name']} week {n}: {len(practice)} practice + {len(exam)} exam", flush=True)
