@@ -1625,3 +1625,13 @@ Open, his decision:
   links would point to localhost). It is his other project with another user, so not changed without his OK.
 - Leaked-password protection (HIBP) is a paid-plan feature – skipped (he pays nothing).
 - The repo is public (keeps GitHub Actions free); it holds his study notes and ids but no personal data or secrets.
+
+## 10/12/2026 – linear L4 rewritten; chapter-order problem (his complaint)
+He found linear lecture 4 jumping between slides (17, 18, 30, 15…) with content missing. Cause: Gemini writes chapters
+in parts and the Gemini coverage audit/placement misses content and drops additions into the wrong topic → order
+jumps, duplicates, cut sentences, invented 🔧 examples. Fixed L4 (e3a2893c): rewritten by Claude from the full
+transcript + all 90 frames, in lecture order (old text in chapters/backup/lin4_old_1012.md; chapters/lin4-rewrite-1012.json).
+His rule from now on: no chapter is "ready" without Claude checking it against the transcript, plus an automatic gate
+(slide refs ascending, no duplicate headings, no cut sentences). A scan of 92 ready lessons found many with low
+chapter/transcript ratio or order jumps; check them one by one, unread ones first (linear L5-6 P4-6, digital L4-8
+P1 P4-7, micro L3-4 P2-5, comm P7 L8, waves L8 P8).
