@@ -1652,3 +1652,12 @@ P1 P4-7, micro L3-4 P2-5, comm P7 L8, waves L8 P8).
   5 GB – only Pro lifts it. study-media REST + auth are still unhealthy (402) today, so the app cannot move before its
   cycle resets on 12/12. The switch task trig_01M1stVsoZsVFjo3bq2edVsT moved to 12/12 00:05 UTC (02:05 Israel), retries
   hourly, so the gap is as short as possible.
+- 10/12 PERMANENT FIX for blocks (his request: "deal with it once, never again"): worker/meter.py counts every byte the
+  worker downloads from Supabase (httpx hook, imported by hub.py) into system/egress_meter.json per billing cycle
+  (media cycle starts on the 12th, main on the 22nd; top paths kept). queue_runner.run() returns "budget" (loop stops)
+  once the worker used meter.BUDGET_GB = 2 GB this cycle; uploads he makes are still processed (process.yml).
+  Why it is enough: in the logs of 09–10/12 his own reading (browser) was ~10 MB/day; the rest was the worker.
+  Decision: after 12/12 the app STAYS on the media project (no move back on 22/12 = no second copy, no new risk);
+  main stays as an idle backup. GitHub Releases for videos was checked and rejected: assets are served as
+  application/octet-stream + attachment (iPhone Safari may not play them). Next: read egress_meter.json after a few
+  days and cut the biggest paths; backup.py (urllib) is not metered yet.

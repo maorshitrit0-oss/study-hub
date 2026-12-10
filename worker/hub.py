@@ -31,6 +31,9 @@ BUCKET = "study"
 
 from tidy import tidy  # noqa: E402 - layout of exercise solutions (11/11/2026)
 
+import meter  # noqa: E402,F401 - counts every byte the worker downloads from Supabase (his 5 GB free quota)
+
+
 def db():
     return create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_KEY"])
 

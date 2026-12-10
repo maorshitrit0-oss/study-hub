@@ -316,6 +316,14 @@ def adopt_uploads(sb):
 
 def run():
     sb = hub.db()
+    # 10/12/2026: the worker's downloads have a monthly budget (meter.py). Past it the background work waits for the
+    # next billing cycle, so the organization never reaches Supabase's free quota and the app is never blocked again.
+    # A recording he uploads is still processed (process.yml is dispatched by the app, not by this loop).
+    import meter
+    if meter.over_budget(sb):
+        print(f"::notice title=Queue::download budget of this cycle used ({meter.used_gb(sb):.2f} GB) - "
+              "background work waits for the next cycle", flush=True)
+        return "budget"
     unstick(sb)
     try:
         adopt_uploads(sb)
@@ -482,6 +490,8 @@ def loop(hours=4.75):
     idle = 0
     while time.time() < end:
         why = run()
+        if why == "budget":
+            break  # nothing to do until the next billing cycle; the hourly schedule checks again
         # 25/11/2026 (second night in a row with "0 done" for hours while repairs were left): two empty rounds with
         # work still listed -> the day's focus is dropped for this run and every course's jobs and steps are tried
         if why == "empty" and LAST_DONE == 0 and (repairs_left(sb) or waiting_work(sb)):
