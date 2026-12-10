@@ -1697,4 +1697,4 @@ P1 P4-7, micro L3-4 P2-5, comm P7 L8, waves L8 P8).
   shows hintsOf), (3) "📐 the formulas the question needs" = section of the course formula sheet (shown before
   choosing via formulaOf), (4) a very detailed solution with its own drawing + "how to write it in the notebook" +
   why the other options are wrong (chapters/fixes/linear_detail_1012.py). NOTE: Golan's exams say "חומר עזר אסור" –
-  no formula sheet in the exam; each solution says so. Week 4 done; weeks 5–6 next, same format.
+  no formula sheet in the exam; each solution says so. Weeks 4–6 all done (9 exercises); do the same for later weeks.

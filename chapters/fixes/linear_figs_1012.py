@@ -302,6 +302,110 @@ def week5():
         d += elm.Vdd().label("$V_{CC}=10V$")
         save(d, "9ab74ccd_sat")
 
+# ======================================================================= week 6: amplifiers (DC + small signal)
+def thevenin_bjt(name, rc, vcc, re, rth, vth):
+    with schemdraw.Drawing(show=False) as d:
+        d.config(fontsize=13, unit=2.3)
+        q = elm.BjtNpn(circle=True).at((0, 0))
+        d += q
+        d += elm.Resistor().at(q.collector).up().label(rc, loc="bottom")
+        d += elm.Vdd().label(vcc)
+        d += elm.Resistor().at(q.emitter).down().label(re, loc="bottom")
+        bot = d.here
+        d += elm.Ground()
+        d += elm.Resistor().at(q.base).left().label(rth).color(RED)
+        s0 = d.here
+        d += elm.SourceV().down(s0[1] - bot[1]).reverse().label(vth, loc="bottom").color(RED)
+        d += elm.Ground()
+        save(d, name)
+
+
+def small_signal(name, src, rsig, rb, rin_lbl, ctrl, cs_lbl, loads, out_lbl="$v_o$", follower=False):
+    """Small-signal model: source + Rsig -> input node; RB and the input resistance (r_pi, or open gate) to ground;
+    dependent current source + loads at the output node. follower=True: r_pi from B to E, output at E (CC)."""
+    with schemdraw.Drawing(show=False) as d:
+        d.config(fontsize=13, unit=2.2)
+        d += elm.Ground()
+        d += elm.SourceSin().up().label(src)
+        d += elm.Resistor().right().label(rsig)
+        b = d.here
+        d += elm.Dot().label("B" if "pi" in (rin_lbl or "") or follower else "G", "top")
+        d += elm.Resistor().at(b).down().label(rb, loc="bottom")
+        d += elm.Ground()
+        if follower:
+            d += elm.Line().at(b).right(1.6)
+            d += elm.Resistor().right().label(rin_lbl)
+            e = d.here
+            d += elm.Dot().label("E", "top")
+            d += elm.SourceControlledI().at(e).down().reverse().label(cs_lbl, loc="bottom").color(BLUE)
+            d += elm.Ground()
+            d += elm.Line().at(e).right(2.2)
+            o = d.here
+            for k, rl in enumerate(loads):
+                d += elm.Resistor().at(o).down().label(rl, loc="bottom")
+                d += elm.Ground()
+            d += elm.Line().at(o).right(1.0)
+            d += elm.Dot(open=True).label(out_lbl, "right")
+            d += elm.Label().at((e[0] - 1.5, e[1] + 0.9)).label(ctrl, color=BLUE)
+            save(d, name)
+            return
+        d += elm.Line().at(b).right(3.6)
+        x = d.here
+        if rin_lbl:
+            d += elm.Resistor().down().label(rin_lbl, loc="top").label(["+", ctrl, "−"], loc="bottom", color=BLUE)
+        else:
+            d += elm.Gap().down().label(["+", ctrl, "−"])
+        d += elm.Ground()
+        d += elm.Line().at(x).right(0.01).color("white")
+        o0 = (x[0] + 4.0, x[1])
+        d += elm.SourceControlledI().at(o0).down().label(cs_lbl, loc="bottom").color(BLUE)
+        d += elm.Ground()
+        d += elm.Line().at(o0).right(2.6)
+        for k, rl in enumerate(loads):
+            d += elm.Resistor().at((o0[0] + 2.6 * (k + 1), o0[1])).down().label(rl, loc="bottom")
+            d += elm.Ground()
+            if k + 1 < len(loads):
+                d += elm.Line().at((o0[0] + 2.6 * (k + 1), o0[1])).right(2.6)
+        d += elm.Line().at((o0[0] + 2.6 * len(loads), o0[1])).right(0.8)
+        d += elm.Dot(open=True).label(out_lbl, "right")
+        d += elm.Label().at((o0[0] - 0.3, o0[1] + 0.4)).label("C" if rin_lbl else "D", color="black")
+        save(d, name)
+
+
+def mos_dc(name):
+    with schemdraw.Drawing(show=False) as d:
+        d.config(fontsize=13, unit=2.3)
+        m = elm.NFet().reverse().at((0, 0))  # gate on the left
+        d += m
+        d += elm.Resistor().at(m.drain).up().label("$R_D=10k$", loc="bottom")
+        top = d.here
+        d += elm.Vdd().label("$V_{DD}=6V$")
+        d += elm.Resistor().at(m.source).down().label("$R_S=10k$", loc="bottom")
+        d += elm.Ground()
+        d += elm.Line().at(m.gate).left(1.4)
+        g = d.here
+        d += elm.Dot()
+        d += elm.Resistor().up(top[1] - g[1]).label("$R_{G1}=20M$")
+        d += elm.Vdd().label("$V_{DD}$")
+        d += elm.Resistor().at(g).down().label("$R_{G2}=20M$")
+        d += elm.Ground()
+        d += elm.Label().at((g[0] - 0.3, g[1] + 0.5)).label("$V_G=3V$", color=RED, loc="left")
+        d += elm.Label().at((m.source[0] + 0.3, m.source[1] - 0.2)).label("$V_S=10k\\cdot I_D$", color=RED, loc="right")
+        d += elm.Label().at((m.drain[0] + 0.3, m.drain[1] + 0.2)).label("$V_D=6-10k\\cdot I_D$", color=GREEN, loc="right")
+        save(d, name)
+
+
+def week6():
+    thevenin_bjt("19f1cd14_dc", "$R_C=43k$", "$+12V$", "$R_E=13k$", "$R_{TH}=75k$", "$V_{TH}=3V$")
+    small_signal("19f1cd14_ac", "$v_s$", "$R_S=100\\Omega$", "$R_1\\|R_2$", "$r_\\pi$", "$v_\\pi$",
+                 "$g_mv_\\pi$", ["$R_C=43k$", "$R_3=100k$"])
+    small_signal("107bdb61_ac", "$v_{sig}$", "$R_{sig}$", "$R_B$", "$r_\\pi$", "$v_\\pi$",
+                 "$g_mv_\\pi$", ["$R_L$"], follower=True)
+    mos_dc("31ee18d8_dc")
+    small_signal("31ee18d8_ac", "$v_{sig}$", "$R_{sig}=100k$", "$R_G=10M$", None, "$v_{gs}$",
+                 "$g_mv_{gs}$", ["$R_D=10k$", "$R_L=10k$"])
+
+
 if __name__ == "__main__":
     for s in (False, True):
         amp2(s)
@@ -309,3 +413,4 @@ if __name__ == "__main__":
         phase(s)
     phasor()
     week5()
+    week6()
