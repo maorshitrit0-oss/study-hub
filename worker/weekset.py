@@ -75,6 +75,23 @@ def short(md, n=500):
     return md[:n] + ("…" if len(md) > n else "")
 
 
+# His rule (10/12/2026): in linear circuits the week's exercises are Prof. Gadi Golan's exam questions ONLY - 3 per week
+# when there are 3; with fewer, the week's own lecture / practice exercises fill it up to 3. A file counts as his exam
+# when its title names him or is one of the exams checked to be his (first page: "פרופ' גדי גולן"). The 2018-2020
+# exams of the course are by other lecturers ("אביב גולן" there is someone else).
+EXAM_ONLY = {
+    r"מעגלים לי?נארי": r"גדי גולן|3\.10\.21|03\.02\.22|08\.02\.22|23\.02\.22|15\.09\.22|11\.09\.22|27\.10\.22|02\.03\.23"
+                       r"|2023 מועד א|03\.04\.24|07\.05\.24|8-2-26",
+}
+EXAM_ONLY_NOTE = """בקורס הזה (בקשת הסטודנט): תרגילי השבוע הם שאלות מבחן בלבד. בחר ב-exam עד 3 שאלות מבחן שעוסקות בנושאי שבוע N
+(עדיף שונות זו מזו בנושא). מותר לבחור שאלה ארוכה, וגם שאלה שאחד הסעיפים שלה עוד לא נלמד - אז כתוב ב-why איזה סעיף לדלג.
+practice: רק אם בחרת פחות מ-3 שאלות מבחן - תרגילי השבוע להשלמה ל-3."""
+
+
+def exam_only(course):
+    return next((rx for c, rx in EXAM_ONLY.items() if re.search(c, course.get("name") or "")), None)
+
+
 def load(sb, course):
     try:
         return json.loads(sb.storage.from_(BUCKET).download(f"{course['user_id']}/materials/{course['id']}/week_sets.json").decode())
@@ -101,6 +118,10 @@ def run(match, only_missing=False):
     ex = sb.table("exercises").select("id, lesson_id, material_id, title, question_md, topic, exam_style, duplicate, done_at") \
         .eq("course_id", course["id"]).execute().data
     files = [x for x in ex if not x.get("lesson_id") and not x.get("duplicate") and not x.get("done_at")]  # solved: not again
+    only = exam_only(course)
+    if only:  # his lecturer's exam questions only (EXAM_ONLY)
+        mats = {m["id"]: m["title"] or "" for m in sb.table("materials").select("id, title").eq("course_id", course["id"]).execute().data}
+        files = [x for x in files if re.search(only, mats.get(x.get("material_id") or "", ""))]
 
     def topics_of(n):
         out = []
@@ -132,7 +153,8 @@ def run(match, only_missing=False):
                   + "\n\n=== תרגילי מבחן ומטלות ===\n"
                   + "\n".join(f"[{x['id']}] {x['title']} | {x.get('topic') or ''} | {short(x['question_md'], 400)}" for x in files))
         try:
-            got = author._generate_json([types.Part.from_text(text=prompt)], SYSTEM, SCHEMA, "LOW")
+            got = author._generate_json([types.Part.from_text(text=prompt + ("\n\n" + EXAM_ONLY_NOTE if only else ""))],
+                                        SYSTEM, SCHEMA, "LOW")
         except Exception as e:  # noqa: BLE001
             print(f"::warning title=Week sets::{course['name']} week {n}: {str(e)[:200]}", flush=True)
             continue
@@ -150,6 +172,9 @@ def run(match, only_missing=False):
         practice = dedupe(practice, by_id)
         seen = {i for k, w in sets.items() if k.isdigit() and int(k) < n for i in w["practice"] + [e["id"] for e in w["exam"]]}
         exam = [e for e in exam if e["id"] not in seen and e["id"] in dedupe(practice + [e["id"]], by_id)]  # once per course
+        if only:  # 3 exam questions; fewer -> the week's own exercises fill up to 3
+            exam = [e for e in got.get("exam", []) if e.get("id") in ids_files and e["id"] not in seen][:3]
+            practice = practice[:max(0, 3 - len(exam))]
         sets[str(n)] = {"practice": practice, "exam": exam}
         print(f"::notice title=Week sets::{course['name']} week {n}: {len(practice)} practice + {len(exam)} exam", flush=True)
     sb.storage.from_(BUCKET).upload(f"{course['user_id']}/materials/{course['id']}/week_sets.json",
@@ -242,6 +267,26 @@ def set_week(match, week, prefixes, batch=None):
     print(f"::notice title=Week sets::{course['name']} week {week}: set by hand, {len(ids)} exercises", flush=True)
 
 
+def set_exam_weeks(match, path):
+    """Hand-built weeks with exam entries (his linear rule, 10/12/2026): JSON {"4": {"practice": [ids], "exam":
+    [{"id", "why"}]}, ...}; marked manual. One read + one write."""
+    sb = hub.db()
+    course = hub.find_course(sb, match)
+    spec = json.loads(open(path, encoding="utf-8").read())
+    have = {x["id"] for x in sb.table("exercises").select("id").eq("course_id", course["id"]).execute().data}
+    for w in spec.values():
+        missing = [i for i in w.get("practice", []) + [e["id"] for e in w.get("exam", [])] if i not in have]
+        if missing:
+            sys.exit(f"::error title=Week sets::not in the course: {missing}")
+    data = load(sb, course)
+    for k, w in spec.items():
+        data.setdefault("weeks", {})[k] = {"practice": w.get("practice", []), "exam": w.get("exam", []), "manual": True}
+    sb.storage.from_(BUCKET).upload(f"{course['user_id']}/materials/{course['id']}/week_sets.json",
+                                    json.dumps(data, ensure_ascii=False).encode("utf-8"),
+                                    {"content-type": "application/json", "upsert": "true", "cache-control": "0"})
+    print(f"::notice title=Week sets::{course['name']}: weeks {sorted(spec, key=int)} set by hand (exam)", flush=True)
+
+
 def clean(match):
     """The stored sets without Gemini: no exercise twice in a week (same()), no exam exercise in two weeks."""
     sb = hub.db()
@@ -292,6 +337,8 @@ if __name__ == "__main__":
             set_weeks(sys.argv[2], sys.argv[4])
         else:
             set_week(sys.argv[2], sys.argv[3], sys.argv[4].split(","))
+    elif sys.argv[1] == "setx":  # weekset.py setx "<course>" <spec.json>
+        set_exam_weeks(sys.argv[2], sys.argv[3])
     elif sys.argv[1] == "clean":  # weekset.py clean "<course>"
         clean(sys.argv[2])
     else:

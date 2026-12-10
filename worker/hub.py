@@ -1762,7 +1762,7 @@ def cmd_set_fields(path):
     n = 0
     for f in json.loads(Path(path).read_text(encoding="utf-8")):
         ok = {"lessons": ("chapter_md", "summary_md"), "questions": ("question", "options", "explanation"),
-              "exercises": ("question_md", "solution_md")}
+              "exercises": ("question_md", "solution_md", "uncertain")}
         if f["field"] in ok.get(f["table"], ()):
             sb.table(f["table"]).update({f["field"]: f["value"]}).eq("id", f["id"]).execute()
             n += 1
