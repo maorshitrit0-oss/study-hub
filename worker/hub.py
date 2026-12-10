@@ -1529,6 +1529,57 @@ def cmd_latex_repair():
         print(f"::notice title=LaTeX::{table}: {fixed} rows fixed", flush=True)
 
 
+def cmd_pack(match, out_dir):
+    """Offline copy of one course (Supabase block 12-22/12/2026): every ready lesson in study order with chapter, quiz,
+    exercises and video link, the week sets with their exercises, the slides the chapters show and the formula sheet
+    -> pack.json + slides/<lesson>/ + sheet files. Read-only."""
+    import weekset
+    sb = db()
+    c = find_course(sb, match)
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    ls = [l for l in sb.table("lessons").select("id, kind, number, title, status, chapter_md, created_at, source_url")
+          .eq("course_id", c["id"]).execute().data
+          if l["status"] == "ready" and (l.get("chapter_md") or "").strip() and not (l.get("title") or "").startswith("📦")]
+    media = sb.table("lesson_media").select("lesson_ids, storage_path, created_at").eq("course_id", c["id"]) \
+        .eq("kind", "video").eq("status", "ready").order("created_at").execute().data
+    store = sb.storage.from_(BUCKET)
+    for l in ls:
+        l["questions"] = sb.table("questions").select("question, options, correct, explanation, created_at") \
+            .eq("lesson_id", l["id"]).order("created_at").execute().data
+        l["exercises"] = sb.table("exercises").select("id, title, question_md, solution_md").eq("lesson_id", l["id"]).execute().data
+        l["videos"] = [m["storage_path"] for m in media if l["id"] in (m.get("lesson_ids") or []) and m.get("storage_path")]
+        for n in sorted({int(x) for x in re.findall(r"\(slide:(\d+)\)", l["chapter_md"])}):
+            f = out / "slides" / l["id"] / f"slide_{n:03d}.webp"
+            f.parent.mkdir(parents=True, exist_ok=True)
+            try:
+                f.write_bytes(store.download(f"{c['user_id']}/lessons/{l['id']}/slide_{n:03d}.webp"))
+            except Exception:  # noqa: BLE001 - a missing frame stays a caption
+                pass
+    weeks = weekset.load(sb, c).get("weeks", {})
+    ids = {i for w in weeks.values() for i in w.get("practice", [])} | {e["id"] for w in weeks.values() for e in w.get("exam", [])}
+    ex = {}
+    for chunk in [list(ids)[i:i + 100] for i in range(0, len(ids), 100)]:
+        for x in sb.table("exercises").select("id, title, question_md, solution_md").in_("id", chunk).execute().data:
+            ex[x["id"]] = x
+    for name in ("formula_sheet.pdf", "formula_sheet.md"):
+        try:
+            (out / name).write_bytes(store.download(f"{c['user_id']}/materials/{c['id']}/{name}"))
+        except Exception:  # noqa: BLE001 - no sheet for this course
+            pass
+    sheets = []
+    for m in sb.table("materials").select("title, kind, storage_path, mime").eq("course_id", c["id"]).execute().data:
+        if "נוסחא" in (m.get("title") or "") and (m.get("mime") or "").endswith("pdf") and not m["storage_path"].startswith("drive:"):
+            try:
+                fn = f"sheet_{len(sheets) + 1}.pdf"
+                (out / fn).write_bytes(store.download(m["storage_path"]))
+                sheets.append({"title": m["title"], "file": fn})
+            except Exception:  # noqa: BLE001
+                pass
+    (out / "pack.json").write_text(json.dumps({"course": {"id": c["id"], "name": c["name"]}, "lessons": ls, "weeks": weeks,
+                                               "week_exercises": ex, "sheets": sheets}, ensure_ascii=False, default=str), encoding="utf-8")
+
+
 def cmd_drills_dump(match, out_dir):
     """Completion lessons of a course with their quiz and exercises -> drills.json (for a render check)."""
     sb = db()
@@ -1870,6 +1921,7 @@ if __name__ == "__main__":
     p = sub.add_parser("course-dump"); p.add_argument("match"); p.add_argument("out_dir")
     p = sub.add_parser("media-clean"); p.add_argument("--shrink", type=int, default=0)
     p = sub.add_parser("drills-dump"); p.add_argument("match"); p.add_argument("out_dir")
+    p = sub.add_parser("pack"); p.add_argument("match"); p.add_argument("out_dir")
     p = sub.add_parser("course-check"); p.add_argument("course")
     p = sub.add_parser("weeksets-dump"); p.add_argument("out_dir")
     p = sub.add_parser("requeue"); p.add_argument("course"); p.add_argument("kind"); p.add_argument("number")
@@ -1993,6 +2045,8 @@ if __name__ == "__main__":
         mediastore.clean(db())
         if a.shrink:
             mediastore.shrink(db(), a.shrink)
+    elif a.cmd == "pack":
+        cmd_pack(a.match, a.out_dir)
     elif a.cmd == "drills-dump":
         cmd_drills_dump(a.match, a.out_dir)
     elif a.cmd == "outline":
