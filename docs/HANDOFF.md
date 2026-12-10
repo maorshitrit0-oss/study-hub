@@ -1655,7 +1655,7 @@ P1 P4-7, micro L3-4 P2-5, comm P7 L8, waves L8 P8).
 - 10/12 PERMANENT FIX for blocks (his request: "deal with it once, never again"): worker/meter.py counts every byte the
   worker downloads from Supabase (httpx hook, imported by hub.py) into system/egress_meter.json per billing cycle
   (media cycle starts on the 12th, main on the 22nd; top paths kept). queue_runner.run() returns "budget" (loop stops)
-  once the worker used meter.BUDGET_GB = 2 GB this cycle; uploads he makes are still processed (process.yml).
+  once the worker used meter.BUDGET_GB = 3 GB this cycle (push to him at 80% and 100% with the top paths – his request: an alert, not silence); uploads he makes are still processed (process.yml).
   Why it is enough: in the logs of 09–10/12 his own reading (browser) was ~10 MB/day; the rest was the worker.
   Decision: after 12/12 the app STAYS on the media project (no move back on 22/12 = no second copy, no new risk);
   main stays as an idle backup. GitHub Releases for videos was checked and rejected: assets are served as

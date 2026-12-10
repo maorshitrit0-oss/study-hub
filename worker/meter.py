@@ -15,7 +15,8 @@ from datetime import date
 
 import httpx
 
-BUDGET_GB = 2.0                      # the worker's share of the 5 GB; his reading + videos stay far below the rest
+BUDGET_GB = 3.0   # the worker's share of the 5 GB (estimate: 16 recordings a week ≈ 1–1.5 GB/month, x2 margin;
+                  # checked against the meter after the first week). His reading + videos ≈ 0.3–1 GB/month
 CYCLE_DAY = {"zpjjrsgosphapghxlbsl": 12, "yreemrahsvdhdmlxxlpq": 22}   # day of month each organization's cycle starts
 PATH = "system/egress_meter.json"
 _seen = Counter()
@@ -87,3 +88,29 @@ def flush():
               f"(budget {BUDGET_GB} GB)", flush=True)
     except Exception as e:  # noqa: BLE001 - never fail a job over the meter
         print(f"::warning title=Downloads meter::{str(e)[:200]}", flush=True)
+
+
+def warn(sb):
+    """One push at 80% and one at 100% of the budget per cycle (his request 10/12: "tell me, so I understand why"),
+    with what used the most. Returns True when the budget is used up."""
+    store = sb.storage.from_("study")
+    data = _load(store)
+    cur = data.get(cycle_key(), {})
+    used = cur.get("total", 0) / 1e9
+    level = 100 if used >= BUDGET_GB else 80 if used >= 0.8 * BUDGET_GB else 0
+    if level and not cur.get(f"pushed{level}"):
+        top = sorted(cur.get("paths", {}).items(), key=lambda x: -x[1])[:3]
+        what = "; ".join(f"{p.rsplit('/', 2)[-2] if p.count('/') > 2 else p} {n / 1e6:.0f}MB" for p, n in top)
+        body = (f"הרובוט הוריד {used:.1f} מתוך {BUDGET_GB:.0f} GB החודש. הכי הרבה: {what}. "
+                + ("בדיקות הרקע עוצרות עד תחילת החודש הבא; הקלטות חדשות ממשיכות להיות מעובדות, והאתר עובד כרגיל."
+                   if level == 100 else "הכול עובד כרגיל – זו רק התראה מוקדמת."))
+        try:
+            import notify
+            uid = sb.table("courses").select("user_id").limit(1).execute().data[0]["user_id"]
+            notify.send(sb, uid, f"📶 תקציב ההורדות {level}%", body)
+        except Exception as e:  # noqa: BLE001
+            print(f"::warning title=Downloads::push failed: {str(e)[:150]}", flush=True)
+        cur[f"pushed{level}"] = True
+        data[cycle_key()] = cur
+        store.upload(PATH, json.dumps(data).encode(), {"content-type": "application/json", "upsert": "true"})
+    return level == 100

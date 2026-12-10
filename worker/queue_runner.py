@@ -320,7 +320,7 @@ def run():
     # next billing cycle, so the organization never reaches Supabase's free quota and the app is never blocked again.
     # A recording he uploads is still processed (process.yml is dispatched by the app, not by this loop).
     import meter
-    if meter.over_budget(sb):
+    if meter.warn(sb):
         print(f"::notice title=Queue::download budget of this cycle used ({meter.used_gb(sb):.2f} GB) - "
               "background work waits for the next cycle", flush=True)
         return "budget"
