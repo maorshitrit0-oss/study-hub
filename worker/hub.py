@@ -1363,6 +1363,38 @@ def cmd_drivefiles(ids, out_dir):
             print(f"{fid}: failed {str(e)[:120]}", flush=True)
 
 
+def cmd_exam_heads(match, out_dir):
+    """Who wrote each past exam of a course (his request 10/12/2026: linear exercises = Prof. Gadi Golan's exam
+    questions only): the first page's text + a small picture of it (scanned exams), into out_dir/heads.json."""
+    import fitz
+    import gdown
+    sb = db()
+    course = find_course(sb, match)
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    rows = sb.table("materials").select("id, title, kind, storage_path").eq("course_id", course["id"]).execute().data
+    heads = []
+    for m in rows:
+        if not re.search(r"מבחן|מועד|exam", m["title"] or "", re.I) or m["kind"] not in ("past_exam", "solution", "other"):
+            continue
+        f = out / f"{m['id']}.pdf"
+        try:
+            sp = m["storage_path"]
+            if sp.startswith("drive:"):
+                gdown.download(id=sp[6:], output=str(f), quiet=True)
+            else:
+                f.write_bytes(sb.storage.from_(BUCKET).download(sp))
+            doc = fitz.open(f)
+            text = doc[0].get_text()[:1500]
+            doc[0].get_pixmap(dpi=60).save(out / f"{m['id']}.png")
+            heads.append({"id": m["id"], "title": m["title"], "pages": len(doc), "text": text})
+            f.unlink()
+        except Exception as e:  # noqa: BLE001
+            heads.append({"id": m["id"], "title": m["title"], "error": str(e)[:200]})
+    (out / "heads.json").write_text(json.dumps(heads, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"{len(heads)} exams", flush=True)
+
+
 def cmd_materials(match, title_rx, out_dir):
     """Downloads a course's files whose title matches (e.g. a practice booklet) into out_dir, with a list."""
     sb = db()
@@ -1994,6 +2026,7 @@ if __name__ == "__main__":
     p = sub.add_parser("studio-redo"); p.add_argument("course")
     sub.add_parser("studio-count")
     p = sub.add_parser("studio-list"); p.add_argument("drop", nargs="?", default="")
+    p = sub.add_parser("exam-heads"); p.add_argument("course"); p.add_argument("out_dir")
     p = sub.add_parser("materials"); p.add_argument("course"); p.add_argument("title"); p.add_argument("out_dir")
     p = sub.add_parser("archive"); p.add_argument("match")
     p = sub.add_parser("summaries"); p.add_argument("out_dir")
@@ -2048,6 +2081,8 @@ if __name__ == "__main__":
         cmd_forecast(a.course, a.json_path)
     elif a.cmd == "course-set":
         cmd_course_set(a.course, a.json_path)
+    elif a.cmd == "exam-heads":
+        cmd_exam_heads(a.course, a.out_dir)
     elif a.cmd == "drivefiles":
         cmd_drivefiles(a.ids, a.out_dir)
     elif a.cmd == "where":  # the exact page of each exercise (locate.py); --again looks up all of them again
