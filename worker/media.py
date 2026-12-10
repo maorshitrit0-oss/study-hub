@@ -226,7 +226,8 @@ def detect_slides(video, sensitivity=0.5, interval=2.0, min_gap=8.0, log=print):
 
     # Handwritten boards (pan/zoom/scroll) trigger constantly. Cap at ~1 snapshot per minute by
     # folding the shortest scene into the next one; the later frame usually has more writing on it.
-    max_slides = max(20, min(90, int(t / 60)))
+    # 10/12/2026: up to one snapshot per 30 s (was 60 s, max 90 - a 3 h board lecture hit the cap and folded slides).
+    max_slides = max(30, min(200, int(t / 30)))
     while len(scenes) > max_slides:
         i = min(range(len(scenes) - 1), key=lambda k: scenes[k][1] - scenes[k][0])
         scenes[i + 1] = (scenes[i][0], scenes[i + 1][1])

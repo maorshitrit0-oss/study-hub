@@ -39,6 +39,22 @@ as unclear, never skipped. The pipeline enforces it: full chapters for all cours
 chapter is rewritten part by part, and every chapter is compared with each part of its recording (coverage.audit)
 before it is marked ready.
 
+## His default for EVERY lecture and practice of EVERY course (10/12/2026) – "watch the lecture for me"
+
+He does not watch the recordings (except the ones he named); the chapter replaces his own notebook summary. So:
+- Claude writes every lecture / practice chapter (hub.CLAUDE_WRITES: the pipeline stops at `transcribed`; Gemini no
+  longer writes or edits these chapters – coverage CLAUDE_ONLY_STEPS, queue_runner.GEMINI_EDITS_CHAPTERS = False).
+- Read the WHOLE transcript and look at EVERY captured frame (up to 200, one per ≥30 s). Match each frame to its moment
+  in the transcript; every slide / board state and everything said about it goes into the chapter, in lecture order:
+  definitions, numbers, units, emphases ("this is for the exam"), stories that explain, announcements, exercises
+  (also homework) with full data and every solution step. Unclear audio → written as unclear, never skipped.
+- Images: every relevant distinct frame (no limit); skip duplicates, the room, a camera with no content. An exercise
+  spread over several frames is written out in text (with the key frame).
+- The verbal explanation is the main thing: he must understand the material from the text alone.
+- Before publishing: `hub.gate()` must pass (slide refs ascending, no duplicate heading, no cut paragraph), KaTeX 0
+  errors, and a self-check list "frame N → section" with no frame left unexplained. Publish through publish.yml
+  `inspect=claude-publish` (title = lesson id, chapter = chapters/<file>.json) when the session has no DB keys.
+
 ## Checks
 
 - Web: `cd web && npx eslint src && npx next build` (needs `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` set to any value to build).

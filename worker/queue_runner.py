@@ -62,6 +62,7 @@ def block_quota(sb):
 # The Claude fallback is OFF while his CLAUDE_CODE_OAUTH_TOKEN fails (401 since 06/11/2026: every claude-chapter run
 # failed and left its lesson "processing" for days). Turn back on after he renews the token (claude setup-token).
 CLAUDE_ON = False
+GEMINI_EDITS_CHAPTERS = False  # his rule 10/12/2026: lecture / practice chapters are written and fixed by Claude only
 CLAUDE_PER_DAY = 4   # chapters a day Claude may write instead of Gemini (his Pro usage is shared with his chats)
 
 
@@ -361,7 +362,8 @@ def run():
             coverage.make_missing_videos(sb)
         except Exception as e:  # noqa: BLE001
             print(f"::warning title=Missing videos::{str(e)[:200]}", flush=True)
-    if not waiting_lesson and maint:
+    # 10/12/2026: OFF - Gemini no longer edits lecture chapters; Claude merges the course material while writing them.
+    if GEMINI_EDITS_CHAPTERS and not waiting_lesson and maint:
         try:  # his rule 27/11/2026: extra material of week N goes into this year's lecture N once it exists
             import coverage
             coverage.merge_extra_all(sb)

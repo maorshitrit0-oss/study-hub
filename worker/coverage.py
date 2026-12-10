@@ -1885,6 +1885,9 @@ def quota_out():
         return False  # need images / long recordings: only Gemini can do them
 
 
+CLAUDE_ONLY_STEPS = ("place", "rewrite", "boards")
+
+
 def run_job(sb, st, j):
     """One step of a pending repair job; returns (finished, what was done). A step that needs Gemini when its quota is
     out is skipped for now (kept in the job) and the text steps go on with the free backup (24/11/2026)."""
@@ -1897,6 +1900,11 @@ def run_job(sb, st, j):
              ("verify", lambda: verify_exercises(sb, j["course"]), "הפתרונות של התרגילים נבדקו בפתרון מחדש"),
              ("mathfix", lambda: math_fix(sb, j["course"]), "נוסחאות שבורות תוקנו בכל הפרקים, השאלונים והתרגילים"),
              ("convert", lambda: convert_exercises(sb, j["course"]), "התרגילים בפורמט המבחן (לחיצים אם המבחן אמריקאי), עם הנוסחה")]
+    # 10/12/2026 (his rule): Gemini no longer changes the text of a lecture / practice chapter - its "place" and
+    # "rewrite" steps scattered additions into the wrong topics (linear L4 slide order 17, 18, 30, 15). Chapters are
+    # written and fixed by Claude only (CLAUDE.md); those steps are dropped from every job.
+    for key in CLAUDE_ONLY_STEPS:
+        j.pop(key, None)
     skipped = set(j.get("_skip") or [])
     for key, fn, what in steps:
         if not j.get(key) or key in skipped:

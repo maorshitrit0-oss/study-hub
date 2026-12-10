@@ -101,6 +101,30 @@ def fetch_web(url):
     return text
 
 
+CLAUDE_WRITES = True  # lectures / practices: chapter by Claude only (CLAUDE.md, his rule 10/12/2026)
+
+
+def gate(md):
+    """Problems that mean a chapter lost or scrambled content (10/12/2026: linear L4 jumped 17 -> 18 -> 30 -> 15):
+    slide references out of lecture order, a heading twice, a paragraph cut mid-sentence. [] = passes."""
+    bad = []
+    refs = [int(n) for n in re.findall(r"\(slide:(\d+)\)", md)]
+    back = [(a, b) for a, b in zip(refs, refs[1:]) if b < a]
+    if back:
+        bad.append(f"שקפים לא בסדר ההרצאה: {back[:5]}")
+    heads = [h.strip() for h in re.findall(r"^#{2,3}\s+(.+)$", md, re.M)]
+    dup = sorted({h for h in heads if heads.count(h) > 1 and not re.match(r"^(דוגמה|תרגיל|פתרון|סיכום)\b", h)})
+    if dup:
+        bad.append(f"כותרת כפולה: {dup[:5]}")
+    body = md.split("\n---\n### ✅")[0]
+    for para in re.split(r"\n\s*\n", body):
+        t = para.strip()
+        if (t and not t.startswith(("#", "|", "$$", "```", "!", ">", "-", "*", "<")) and len(t) > 80
+                and not re.search(r"[.:?!)\]$*`\"׳'״…]$", t)):
+            bad.append(f"פסקה נקטעת: …{t[-60:]}")
+    return bad
+
+
 def cmd_process(lesson_id, do_author=True):
     job = Job(lesson_id)
     work = Path(tempfile.mkdtemp(prefix="hub_"))
@@ -205,6 +229,12 @@ def cmd_process(lesson_id, do_author=True):
         if not reuse:
             job.update(transcript=transcript, status="transcribed", progress="התמלול מוכן")
 
+        if (do_author and CLAUDE_WRITES and job.lesson.get("kind") in ("lecture", "practice")
+                and not transcript.startswith((course_site.SITE_NOTE, author.VLSI_NOTE))):
+            # His rule (10/12/2026): every lecture and practice is written by Claude from the whole transcript and every
+            # snapshot, checked slide by slide - nothing missed. Gemini no longer writes them; the lesson waits here.
+            job.update(status="transcribed", progress="התמלול והשקפים מוכנים - Claude כותב את הפרק (כל שקף מול התמלול)")
+            return
         if do_author and os.environ.get("GEMINI_API_KEY"):
             transcript = with_previous_year(job, transcript)
             ch = author.author_with_gemini(job.course, job.lesson, transcript,
@@ -746,7 +776,11 @@ def cmd_fetch(lesson_id, out_dir):
 
 
 def cmd_publish(lesson_id, path):
-    save_chapter(Job(lesson_id), json.loads(Path(path).read_text(encoding="utf-8")), "claude")
+    ch = json.loads(Path(path).read_text(encoding="utf-8"))
+    bad = gate(ch.get("chapter_md") or "")
+    if bad and os.environ.get("GATE_OK") != "1":
+        raise SystemExit("הפרק לא עבר את הבדיקה:\n" + "\n".join(bad))
+    save_chapter(Job(lesson_id), ch, "claude")
 
 
 def find_course(sb, match):

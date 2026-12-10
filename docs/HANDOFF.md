@@ -1635,3 +1635,17 @@ His rule from now on: no chapter is "ready" without Claude checking it against t
 (slide refs ascending, no duplicate headings, no cut sentences). A scan of 92 ready lessons found many with low
 chapter/transcript ratio or order jumps; check them one by one, unread ones first (linear L5-6 P4-6, digital L4-8
 P1 P4-7, micro L3-4 P2-5, comm P7 L8, waves L8 P8).
+- 10/12 (later) HIS DEFAULT, every course, every lecture and practice: "Claude watches the lecture for me" – full
+  chapter from the whole transcript + every frame, frame-by-frame check, nothing missed, images wherever relevant
+  (CLAUDE.md section of 10/12). Built: hub.CLAUDE_WRITES (lecture/practice stop at `transcribed` – Gemini no longer
+  writes them), coverage.CLAUDE_ONLY_STEPS (Gemini place/rewrite/boards dropped from repair jobs),
+  queue_runner.GEMINI_EDITS_CHAPTERS = False (merge_extra off), hub.gate() checked by `hub.py publish`, frames per
+  lecture up to 200 (one per ≥30 s; was 90 – linear L4 hit the cap), publish.yml inspect=claude-publish (title =
+  lesson id), fetch.yml lesson_id=queued (waiting list) and pack:<course> (offline copy).
+  Waiting lessons are written when he asks ("תכתוב את הפרקים שמחכים") – a nightly scheduled session for it was
+  refused by the permission check; asked him to approve it.
+- 10/12 offline copy (trig_01AAYXtkFFNvfwvcTUnK8r7q): scripts/offline/ (render.tsx = the app's Chapter renderer → HTML →
+  Chromium PDF; build.mjs needs esbuild). Per-course PDFs (chapter + quiz with answers + exercises with solutions +
+  week sets + formula sheet + video links of the media project) in his Drive folder "Study Hub – עותק למבחנים"
+  (1EmxnwRRTK7B2qmAUAxEw3M61vhNBw0Gs). Random signals: sessions first, recorded lectures as appendix; the mock exam
+  shows questions only.

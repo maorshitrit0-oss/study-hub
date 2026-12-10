@@ -123,6 +123,8 @@ jobs:
           if [ "$INSPECT" = "coverage-unverified" ]; then python coverage.py --unverified $TITLE; exit $?; fi
           if [ "$INSPECT" = "coverage-status" ]; then python coverage.py --status; exit $?; fi
           if [ "$INSPECT" = "coverage-list" ]; then python coverage.py --list; exit $?; fi
+          # A chapter Claude wrote in a session (CLAUDE.md flow, 10/12/2026): title = lesson id; hub.gate() must pass.
+          if [ "$INSPECT" = "claude-publish" ]; then [[ "$TITLE" =~ ^[0-9a-f-]{36}$ ]] || { echo "::error::bad lesson id"; exit 1; }; python hub.py publish "$TITLE" "../$CHAPTER"; exit $?; fi
           if [ "$INSPECT" = "set-fields" ]; then python hub.py set-fields "../$CHAPTER"; exit $?; fi
           if [ "$INSPECT" = "latex-repair" ]; then python hub.py latex-repair; exit $?; fi
           if [ "$INSPECT" = "coverage-dedupe" ]; then python coverage.py --dedupe; exit $?; fi
