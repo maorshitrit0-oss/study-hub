@@ -82,6 +82,8 @@ He does NOT want Claude/GPT tokens spent on this (10/12/2026): Gemini (free keys
   Quiz stays multiple choice everywhere. He is entitled to the alternative assessment (reservist): waves 4 of 5 parts
   in Q1–Q2 and all of Q3; digital best 8 of 11; micro 4 of Q1–6 + both Q7–8; linear 5 of 6, assignments optional (he still submits); comm may skip
   1.5 parts, assignments optional (he submits them).
+- Linear circuits (his rule 10/12/2026): a week's exercises are Prof. Gadi Golan's exam questions ONLY (3; fewer →
+  the week's own exercises fill up to 3) – weekset.EXAM_ONLY.
 - Exercises of a week = the lecture's and practice's own exercises at exam level + matching exam / assignment
   exercises. Drop trivial ones (the "1+1" of the exam's material). Never 1 exercise, never one already solved.
 - Everything checked for correctness before ready; nothing made up. No podcasts unless he asks. No course chat.

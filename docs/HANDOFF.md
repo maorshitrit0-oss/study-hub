@@ -1668,3 +1668,13 @@ P1 P4-7, micro L3-4 P2-5, comm P7 L8, waves L8 P8).
   existing lesson (old chapter backed up, exercises + answered quiz kept, lecture video redone). Calibration on linear
   L4: the hand-written chapter misses 3/97 spoken numbers, the old Gemini one 17/97. Order of rewrites: linear L5, L6,
   P4–P6, then unread lessons of the other courses, then read ones.
+- 10/12/2026 – LINEAR EXERCISES = PROF. GADI GOLAN'S EXAM QUESTIONS ONLY (his rule, from week 4). His exams in the
+  course files (first page checked): 3.10.21, 03.02.22, 08.02.22, 23.02.22, 15.09.22 (+11.09.22 solution), 27.10.22,
+  02.03.23 (+2023 solutions), 03.04.24, 07.05.24, תשפ"ו 9.2.26. The 2018–2020 exams are other lecturers ("אביב גולן" ≠
+  him). Web search found nothing more. Weeks 4–6 hand-built (weekset setx, chapters/linear_golan_weeks_1012.json),
+  3 exam questions each, every one re-read from the exam page drawings and solved in full
+  (chapters/fixes/linear_golan_weeks_1012.py). Fixed on the way: 15.09.22 Q2 is SATURATED (answer 1, not 2);
+  07.05.24 Q1 circuit was described wrongly (Av = −(R1/R2)(1+R3/R4)); 03.04.24 Q1 the 20k is from Vin to Vout;
+  27.10.22 Q5 f_LE inconsistency flagged. Later weeks: weekset.EXAM_ONLY (3 Golan questions; fewer → the week's own
+  exercises fill up to 3) – picked by Gemini, solutions NOT hand-checked unless he asks. Linear L5 + P4 rewritten
+  by segwrite and tidied (L5: 652 frames, 6 segments flagged ⚠️ in place, mostly 1–3 numbers).
