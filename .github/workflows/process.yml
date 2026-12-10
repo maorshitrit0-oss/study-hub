@@ -15,7 +15,7 @@ on:
         description: Lesson id
         required: true
       author:
-        description: "gemini = write the chapter automatically, none = transcribe only (Claude writes it)"
+        description: "gemini = write the chapter automatically, none = transcribe only, rewrite = write an existing lesson again (segwrite, every frame)"
         default: gemini
       keep_exercises:
         description: "1 = re-author the chapter but keep the lesson's exercises"
@@ -66,4 +66,6 @@ jobs:
         run: |
           [[ "$LESSON_ID" =~ ^[0-9a-f-]{36}$ ]] || { echo "::error::bad lesson id"; exit 1; }
           [[ "$AUTHOR_MODE" =~ ^(auto|full)$ ]] || { echo "::error::bad mode"; exit 1; }
-          if [ "$AUTHOR" = "none" ]; then python hub.py process "$LESSON_ID" --no-author; else python hub.py process "$LESSON_ID"; fi
+          if [ "$AUTHOR" = "none" ]; then python hub.py process "$LESSON_ID" --no-author
+          elif [ "$AUTHOR" = "rewrite" ]; then python hub.py rewrite "$LESSON_ID"
+          else python hub.py process "$LESSON_ID"; fi

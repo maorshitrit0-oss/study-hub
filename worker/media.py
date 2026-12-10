@@ -203,7 +203,7 @@ def detect_slides(video, sensitivity=0.5, interval=2.0, min_gap=8.0, log=print):
          "-vf", f"fps=1/{interval},scale={w}:{h}", "-f", "rawvideo", "-pix_fmt", "gray", "-"],
         stdout=subprocess.PIPE, creationflags=NO_WINDOW)
 
-    scenes, ref, ref_t, t = [], None, 0.0, 0.0
+    scenes, ends, ref, ref_t, t, prev = [], [], None, 0.0, 0.0, None
     i = 0
     while True:
         buf = proc.stdout.read(frame_size)
@@ -213,25 +213,35 @@ def detect_slides(video, sensitivity=0.5, interval=2.0, min_gap=8.0, log=print):
         i += 1
         frame = np.frombuffer(buf, np.uint8).astype(np.int16)
         if ref is None:
-            ref, ref_t = frame, t
+            ref, ref_t, prev = frame, t, frame
             continue
         changed = (np.abs(frame - ref) > 30).mean()
         if changed > thr and t - ref_t >= min_gap:
             scenes.append((ref_t, t - interval))
+            ends.append(prev.astype(np.uint8))
             ref, ref_t = frame, t
+        prev = frame
         if i % 300 == 0:
             log(f"מזהה שקפים... {fmt_time(t)}")
     proc.wait()
     scenes.append((ref_t, t))
+    if prev is not None:
+        ends.append(prev.astype(np.uint8))
 
-    # Handwritten boards (pan/zoom/scroll) trigger constantly. Cap at ~1 snapshot per minute by
-    # folding the shortest scene into the next one; the later frame usually has more writing on it.
-    # 10/12/2026: up to one snapshot per 30 s (was 60 s, max 90 - a 3 h board lecture hit the cap and folded slides).
-    max_slides = max(30, min(200, int(t / 30)))
-    while len(scenes) > max_slides:
-        i = min(range(len(scenes) - 1), key=lambda k: scenes[k][1] - scenes[k][0])
-        scenes[i + 1] = (scenes[i][0], scenes[i + 1][1])
-        del scenes[i]
+    # 10/12/2026 (his rule): NO cap on the number of snapshots. Only a board that was merely written on further is
+    # folded into its later state (the later frame holds everything the earlier one did): almost every changed pixel
+    # moved the same way (ink added) and nothing was erased. A new slide, an erased board or a pan stays its own frame.
+    k = 0
+    while k < len(scenes) - 1:
+        a, b = ends[k].astype(np.int16), ends[k + 1].astype(np.int16)
+        d = b - a
+        darker, lighter = (d < -30).mean(), (d > 30).mean()
+        moved = darker + lighter
+        if moved < 0.15 and min(darker, lighter) <= 0.003 + 0.03 * moved:
+            scenes[k + 1] = (scenes[k][0], scenes[k + 1][1])
+            del scenes[k], ends[k]
+        else:
+            k += 1
     return scenes
 
 

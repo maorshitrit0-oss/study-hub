@@ -41,19 +41,21 @@ before it is marked ready.
 
 ## His default for EVERY lecture and practice of EVERY course (10/12/2026) – "watch the lecture for me"
 
-He does not watch the recordings (except the ones he named); the chapter replaces his own notebook summary. So:
-- Claude writes every lecture / practice chapter (hub.CLAUDE_WRITES: the pipeline stops at `transcribed`; Gemini no
-  longer writes or edits these chapters – coverage CLAUDE_ONLY_STEPS, queue_runner.GEMINI_EDITS_CHAPTERS = False).
-- Read the WHOLE transcript and look at EVERY captured frame (up to 200, one per ≥30 s). Match each frame to its moment
-  in the transcript; every slide / board state and everything said about it goes into the chapter, in lecture order:
-  definitions, numbers, units, emphases ("this is for the exam"), stories that explain, announcements, exercises
-  (also homework) with full data and every solution step. Unclear audio → written as unclear, never skipped.
-- Images: every relevant distinct frame (no limit); skip duplicates, the room, a camera with no content. An exercise
-  spread over several frames is written out in text (with the key frame).
-- The verbal explanation is the main thing: he must understand the material from the text alone.
-- Before publishing: `hub.gate()` must pass (slide refs ascending, no duplicate heading, no cut paragraph), KaTeX 0
-  errors, and a self-check list "frame N → section" with no frame left unexplained. Publish through publish.yml
-  `inspect=claude-publish` (title = lesson id, chapter = chapters/<file>.json) when the session has no DB keys.
+He does not watch the recordings (except the ones he named); the chapter replaces his own notebook summary.
+He does NOT want Claude/GPT tokens spent on this (10/12/2026): Gemini (free keys) writes, code checks. So:
+- Every lecture / practice goes through `worker/segwrite.py` (hub.cmd_process; hub.CLAUDE_WRITES = False): the
+  transcript is split into fixed segments (≤12 frames / ≤14k chars), Gemini writes each with its frames, and code
+  checks each one (every frame referenced or explained in `skipped`, refs ascending, length ≥ 45% of what was said,
+  ≥ 70% of the numbers said, not cut) – up to 3 tries with the failures fed back; a segment that still fails gets a
+  ⚠️ note in place and at the top. Then one call for title / topics / glossary / quiz (lecture 10–12, practice none).
+- Gemini never edits these chapters afterwards (coverage CLAUDE_ONLY_STEPS, queue_runner.GEMINI_EDITS_CHAPTERS =
+  False, and segwrite lessons are marked audited/v2 so the coverage queue skips them).
+- Frames: NO count cap (media.detect_slides). A board that was only written on further is folded into its later state;
+  a new slide, an erased board or a pan stays its own frame.
+- Existing lessons: `process.yml author=rewrite` (hub.cmd_rewrite) – downloads the recording again for every frame
+  (falls back to the stored transcript), backs up the old chapter (chapter_before_segwrite.md), keeps exercises and an
+  answered quiz, queues a new video for a lecture.
+- Claude writes a chapter by hand only when he asks for it (then the steps above this section apply + `hub.gate()`).
 
 ## Checks
 

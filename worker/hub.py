@@ -104,7 +104,8 @@ def fetch_web(url):
     return text
 
 
-CLAUDE_WRITES = True  # lectures / practices: chapter by Claude only (CLAUDE.md, his rule 10/12/2026)
+CLAUDE_WRITES = False  # 10/12/2026: lectures / practices are written by Gemini in fixed frame segments (segwrite.py),
+# each segment checked by code (every frame, numbers, length) - full chapters with zero Claude tokens (his decision).
 
 
 def gate(md):
@@ -141,7 +142,7 @@ def cmd_process(lesson_id, do_author=True):
             except Exception as e:  # noqa: BLE001
                 print(f"previous year lookup failed: {e}", flush=True)
         source = None
-        reuse = bool(job.lesson.get("transcript")) and do_author
+        reuse = bool(job.lesson.get("transcript")) and do_author and not os.environ.get("FRESH_FRAMES")
         if reuse:
             # A retry after the chapter step failed: reuse the transcript and snapshots instead of
             # downloading and transcribing the recording again (that takes ~0.4x its length).
@@ -237,6 +238,26 @@ def cmd_process(lesson_id, do_author=True):
             # His rule (10/12/2026): every lecture and practice is written by Claude from the whole transcript and every
             # snapshot, checked slide by slide - nothing missed. Gemini no longer writes them; the lesson waits here.
             job.update(status="transcribed", progress="התמלול והשקפים מוכנים - Claude כותב את הפרק (כל שקף מול התמלול)")
+            return
+        if (do_author and os.environ.get("GEMINI_API_KEY") and job.lesson.get("kind") in ("lecture", "practice")
+                and not docs and not transcript.startswith((course_site.SITE_NOTE, author.VLSI_NOTE))):
+            # His rule (10/12/2026): the chapter replaces watching - every frame and everything said, in order.
+            # Written segment by segment (segwrite), never with last year's lecture mixed in.
+            import segwrite
+            ch = segwrite.write(job.course, job.lesson, transcript, [(n, p) for n, _, p in slides],
+                                job.previous_topics(), log=job.log)
+            problems = gate(ch["chapter_md"])
+            if problems:
+                job.log("בדיקת מבנה: " + "; ".join(problems)[:300])
+            save_chapter(job, ch, "segwrite")
+            try:  # already complete by construction: the coverage queue never "audits" / pastes into it (that scrambled L4)
+                import coverage
+                st = coverage.load(job.sb)
+                st.setdefault("audited", {})[job.lesson["id"]] = 0
+                st.setdefault("v2", {})[job.lesson["id"]] = True
+                coverage.save(job.sb, st, keys=["audited", "v2"])
+            except Exception as e:  # noqa: BLE001
+                print(f"::warning title=Coverage mark::{str(e)[:150]}", flush=True)
             return
         if do_author and os.environ.get("GEMINI_API_KEY"):
             transcript = with_previous_year(job, transcript)
@@ -540,7 +561,7 @@ def full_from_start(job, chapter_md, short, by):
     If Gemini fails here the first chapter stays and the coverage queue rewrites it later (he has not read it yet)."""
     import coverage
     les = dict(job.lesson, chapter_md=chapter_md, status="ready")
-    if by == "claude" or not coverage.eligible(les) or not coverage.thin(les):
+    if by in ("claude", "segwrite") or not coverage.eligible(les) or not coverage.thin(les):
         return chapter_md
     try:
         job.sb.table("lessons").update({"progress": "הפרק יצא קצר - נכתב מחדש במלואו"}).eq("id", les["id"]).execute()
@@ -561,7 +582,7 @@ def complete_chapter(job, chapter_md, short, by):
     import coverage
     chapter_md = full_from_start(job, chapter_md, short, by)
     les = dict(job.lesson, chapter_md=chapter_md, status="ready")
-    if by == "claude" or not coverage.eligible(les) or len(les.get("transcript") or "") <= 10000:
+    if by in ("claude", "segwrite") or not coverage.eligible(les) or len(les.get("transcript") or "") <= 10000:
         return chapter_md
     try:
         job.sb.table("lessons").update({"progress": "בודק את הפרק מול ההקלטה - שלא יחסר אף פרט"}).eq("id", les["id"]).execute()
@@ -609,7 +630,7 @@ def complete_chapter(job, chapter_md, short, by):
 
 def save_chapter(job, ch, by):
     ch = author.validate(ch)
-    short = bool(ch.get("exercises")) or (by != "claude" and author.summary_mode(job.lesson, job.mode, job.course))
+    short = bool(ch.get("exercises")) or (by not in ("claude", "segwrite") and author.summary_mode(job.lesson, job.mode, job.course))
     if short:
         if os.environ.get("KEEP_EXERCISES") != "1":  # re-authoring a chapter keeps the exercises Claude already fixed (19/11/2026)
             save_exercises(job, ch["exercises"])
@@ -681,7 +702,7 @@ def save_chapter(job, ch, by):
         print(f"structure mark not saved: {e}")
     print(f"published: {count}", flush=True)
     num = fields.get("number") or job.lesson.get("number")
-    if job.lesson["kind"] == "practice" and num:  # a second practice N (e.g. his upload matched to lecture N): ONE
+    if job.lesson["kind"] == "practice" and num and not os.environ.get("REWRITE"):  # a second practice N (e.g. his upload matched to lecture N): ONE
         other = [l for l in job.sb.table("lessons").select("id, created_at").eq("course_id", job.course["id"])
                  .eq("kind", "practice").eq("number", num).execute().data if l["id"] != job.lesson["id"]]
         if other:  # his rule 21/11/2026: "practice 5 once, not three times" - merged into the older one
@@ -1204,6 +1225,29 @@ def cmd_studio_redo(match):
         sb.table("lesson_media").insert({"user_id": l["user_id"], "course_id": course["id"], "kind": "video",
                                          "lesson_ids": [l["id"]], "status": "error", "error": REDO_MSG}).execute()
     print(f"::notice title=Studio redo::{course['name']}: {len(les)} videos queued", flush=True)
+
+
+def cmd_rewrite(lesson_id):
+    """10/12/2026: an existing lecture / practice written again by the segmented pipeline (segwrite) - every frame,
+    nothing missing. The recording is taken again so every frame is captured (old lessons were capped at 90); if it
+    cannot be downloaded any more, the stored transcript and snapshots are used. The old chapter is kept in storage,
+    the exercises stay, an answered quiz stays (his answers are never deleted), a lecture gets a new video."""
+    sb = db()
+    l = sb.table("lessons").select("id, user_id, course_id, kind, chapter_md, read_at").eq("id", lesson_id).single().execute().data
+    if l.get("chapter_md"):
+        sb.storage.from_(BUCKET).upload(f"{l['user_id']}/lessons/{l['id']}/chapter_before_segwrite.md", l["chapter_md"].encode(),
+                                        {"content-type": "text/markdown; charset=utf-8", "upsert": "true"})
+    os.environ.update(KEEP_EXERCISES="1", REWRITE="1", QUIET="1")  # no merge, no "failed" push on the first try
+    try:
+        os.environ["FRESH_FRAMES"] = "1"
+        cmd_process(lesson_id)
+    except Exception as e:  # noqa: BLE001 - expired link etc.: the stored transcript + snapshots
+        print(f"::warning title=Rewrite::recording not available again ({str(e)[:150]}) - using the stored transcript", flush=True)
+        os.environ.pop("FRESH_FRAMES", None)
+        cmd_process(lesson_id)
+    if l["kind"] == "lecture":
+        sb.table("lesson_media").insert({"user_id": l["user_id"], "course_id": l["course_id"], "kind": "video",
+                                         "lesson_ids": [l["id"]], "status": "error", "error": REDO_MSG}).execute()
 
 
 def cmd_studio_count():
@@ -1909,6 +1953,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("process"); p.add_argument("lesson_id"); p.add_argument("--no-author", action="store_true")
+    p = sub.add_parser("rewrite"); p.add_argument("lesson_id")
     sub.add_parser("queued")
     sub.add_parser("merge-repair")
     sub.add_parser("latex-repair")
@@ -1969,6 +2014,8 @@ if __name__ == "__main__":
     a = ap.parse_args()
     if a.cmd == "process":
         cmd_process(a.lesson_id, not a.no_author)
+    elif a.cmd == "rewrite":
+        cmd_rewrite(a.lesson_id)
     elif a.cmd == "drop-lesson":
         cmd_drop_lesson(a.lesson_id)
     elif a.cmd == "set-fields":

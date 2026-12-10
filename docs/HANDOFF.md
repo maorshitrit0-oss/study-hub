@@ -1661,3 +1661,10 @@ P1 P4-7, micro L3-4 P2-5, comm P7 L8, waves L8 P8).
   main stays as an idle backup. GitHub Releases for videos was checked and rejected: assets are served as
   application/octet-stream + attachment (iPhone Safari may not play them). Next: read egress_meter.json after a few
   days and cut the biggest paths; backup.py (urllib) is not metered yet.
+
+- 10/12/2026 – no Claude tokens on chapters (his decision): Gemini writes every lecture/practice in fixed segments
+  (worker/segwrite.py) with code checks per segment (frames, order, length, numbers, cut); no frame cap any more
+  (detect_slides folds only boards that were just written on further); `process.yml author=rewrite` rewrites an
+  existing lesson (old chapter backed up, exercises + answered quiz kept, lecture video redone). Calibration on linear
+  L4: the hand-written chapter misses 3/97 spoken numbers, the old Gemini one 17/97. Order of rewrites: linear L5, L6,
+  P4–P6, then unread lessons of the other courses, then read ones.
