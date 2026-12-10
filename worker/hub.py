@@ -1363,7 +1363,7 @@ def cmd_drivefiles(ids, out_dir):
             print(f"{fid}: failed {str(e)[:120]}", flush=True)
 
 
-def cmd_exam_heads(match, out_dir):
+def cmd_exam_heads(match, out_dir, title_rx="", every_page=False):
     """Who wrote each past exam of a course (his request 10/12/2026: linear exercises = Prof. Gadi Golan's exam
     questions only): the first page's text + a small picture of it (scanned exams), into out_dir/heads.json."""
     import fitz
@@ -1377,6 +1377,8 @@ def cmd_exam_heads(match, out_dir):
     for m in rows:
         if not re.search(r"מבחן|מועד|exam", m["title"] or "", re.I) or m["kind"] not in ("past_exam", "solution", "other"):
             continue
+        if title_rx and not re.search(title_rx, m["title"] or ""):
+            continue
         f = out / f"{m['id']}.pdf"
         try:
             sp = m["storage_path"]
@@ -1386,7 +1388,8 @@ def cmd_exam_heads(match, out_dir):
                 f.write_bytes(sb.storage.from_(BUCKET).download(sp))
             doc = fitz.open(f)
             text = doc[0].get_text()[:1500]
-            doc[0].get_pixmap(dpi=60).save(out / f"{m['id']}.png")
+            for k in range(len(doc) if every_page else 1):  # every page: the circuit drawings of the questions
+                doc[k].get_pixmap(dpi=110 if every_page else 60).save(out / (f"{m['id']}_p{k + 1}.png" if every_page else f"{m['id']}.png"))
             heads.append({"id": m["id"], "title": m["title"], "pages": len(doc), "text": text})
             f.unlink()
         except Exception as e:  # noqa: BLE001
@@ -2026,7 +2029,7 @@ if __name__ == "__main__":
     p = sub.add_parser("studio-redo"); p.add_argument("course")
     sub.add_parser("studio-count")
     p = sub.add_parser("studio-list"); p.add_argument("drop", nargs="?", default="")
-    p = sub.add_parser("exam-heads"); p.add_argument("course"); p.add_argument("out_dir")
+    p = sub.add_parser("exam-heads"); p.add_argument("course"); p.add_argument("out_dir"); p.add_argument("--title", default=""); p.add_argument("--pages", action="store_true")
     p = sub.add_parser("materials"); p.add_argument("course"); p.add_argument("title"); p.add_argument("out_dir")
     p = sub.add_parser("archive"); p.add_argument("match")
     p = sub.add_parser("summaries"); p.add_argument("out_dir")
@@ -2082,7 +2085,7 @@ if __name__ == "__main__":
     elif a.cmd == "course-set":
         cmd_course_set(a.course, a.json_path)
     elif a.cmd == "exam-heads":
-        cmd_exam_heads(a.course, a.out_dir)
+        cmd_exam_heads(a.course, a.out_dir, a.title, a.pages)
     elif a.cmd == "drivefiles":
         cmd_drivefiles(a.ids, a.out_dir)
     elif a.cmd == "where":  # the exact page of each exercise (locate.py); --again looks up all of them again
