@@ -13,6 +13,8 @@ src = Path(__file__).with_name("linear_golan_weeks_1012.py").read_text(encoding=
 ns = {}
 exec(src.split('\nif __name__ == "__main__":')[0], ns)
 EX = ns["EX"]
+sys.path.insert(0, str(Path(__file__).parent))
+from linear_detail_1012 import DATA, SOL  # noqa: E402  (the very detailed versions, 10/12/2026)
 
 
 def header(q):
@@ -102,12 +104,16 @@ def build(pref):
     opts, ans, note, why = OPTS[pref]
     img = f"![השאלה מהמבחן המקורי – לחיצה מגדילה](study:materials/{CID}/exq/{{ID}}.png)"
     stem = header(q) + "\n\n" + img + ("\n\n" + note if note else "")
+    if pref in DATA:
+        stem += "\n\n" + DATA[pref]
     stem += "\n\n**סמן את התשובה הנכונה** (לפתור קודם על דף; הלחיצה פותחת את הפתרון המלא):\n\n" + opts
     body = strip_answer(s).replace("(תשובה 2)", "(תשובה ב)")
     body = re.sub(r"\(הפתרון שהיה כאן קודם[^)]*\)", "", body).strip()
     sol = f"התשובה: **{ans}**\n\n## הפתרון המלא\n\n{body}"
     if why:
         sol += "\n\n" + why
+    if pref in SOL:
+        sol = f"התשובה: **{ans}**\n\n{SOL[pref]}"
     return stem, sol
 
 

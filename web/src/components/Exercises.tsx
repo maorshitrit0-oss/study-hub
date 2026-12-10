@@ -186,9 +186,18 @@ export default function Exercises({ items, slideUrls = {} }: { items: Exercise[]
               const m = mcqOf(x.question_md, x.solution_md);
               if (!m) return <div className="mt-2"><Chapter md={x.question_md} slideUrls={slideUrls} /></div>;
               const choice = picked[x.id];
+              // hints open one by one BEFORE choosing (his request 10/12/2026: "I clicked by luck - I want to develop it")
+              const { hints, rest } = hintsOf(x.solution_md);
               return (
                 <div className="mt-2 space-y-2">
                   <Chapter md={m.stem} slideUrls={slideUrls} />
+                  {!choice && hints.map((h, k) => (
+                    <details key={k} className="rounded-xl bg-accent-soft px-2 py-1">
+                      <summary className="cursor-pointer text-sm text-accent">💡 רמז {k + 1}{k === 0 ? " (הכי עדין)" : k === hints.length - 1 ? " (כמעט הפתרון)" : ""}</summary>
+                      <div className="mt-1"><Chapter md={h} slideUrls={slideUrls} /></div>
+                    </details>
+                  ))}
+                  {!choice && <p className="text-xs text-muted">✍️ קודם לפתח על דף עד התוצאה, ורק אז ללחוץ על התשובה שיצאה לך.</p>}
                   {m.options.map((o) => {
                     const tone = !choice ? "border-line" : o.letter === m.answer ? "border-good bg-good/10" : o.letter === choice ? "border-bad bg-bad/10" : "border-line opacity-60";
                     return (
@@ -211,7 +220,7 @@ export default function Exercises({ items, slideUrls = {} }: { items: Exercise[]
                         {choice === m.answer ? "✅ נכון!" : `❌ לא נכון – התשובה הנכונה: ${m.answer}`}
                       </p>
                       <p className="text-xs text-muted">✍️ עכשיו לכתוב במחברת את הנימוק, ולהשוות לפתרון:</p>
-                      <div className="rounded-xl bg-bg p-2"><Chapter md={x.solution_md!} slideUrls={slideUrls} /></div>
+                      <div className="rounded-xl bg-bg p-2"><Chapter md={rest ?? x.solution_md!} slideUrls={slideUrls} /></div>
                       <button type="button" className="text-xs text-accent" onClick={() => { const n = { ...picked }; delete n[x.id]; setPicked(n); }}>↺ לנסות שוב</button>
                     </>
                   )}

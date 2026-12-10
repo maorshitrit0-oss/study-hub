@@ -1691,3 +1691,10 @@ P1 P4-7, micro L3-4 P2-5, comm P7 L8, waves L8 P8).
   made of the results of all their parts (Golan's own MCQ style), with "why not the others"
   (chapters/fixes/linear_golan_mcq_1012.py). Do the same for every later linear week.
   Fix 10/12: the image path must use the COURSE id (linear = 4bd5c9dc-…); check with publish.yml inspect=exam-crops-check (all 9 → 200).
+- 10/12/2026 – his request (could not solve week 4 alone, clicked by luck): every linear exam exercise gets (1) the
+  circuit REDRAWN with named nodes under the exam picture (schemdraw → web/public/fig/linear/*.png,
+  chapters/fixes/linear_figs_1012.py), (2) 3 hints that open one by one BEFORE choosing (Exercises.tsx MCQ branch now
+  shows hintsOf), (3) "📐 the formulas the question needs" = section of the course formula sheet (shown before
+  choosing via formulaOf), (4) a very detailed solution with its own drawing + "how to write it in the notebook" +
+  why the other options are wrong (chapters/fixes/linear_detail_1012.py). NOTE: Golan's exams say "חומר עזר אסור" –
+  no formula sheet in the exam; each solution says so. Week 4 done; weeks 5–6 next, same format.
