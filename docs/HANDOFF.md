@@ -1648,3 +1648,7 @@ P1 P4-7, micro L3-4 P2-5, comm P7 L8, waves L8 P8).
   app's Chapter renderer → HTML → Chromium PDF). STOPPED at his request ("why Drive?") – nothing uploaded; the Drive
   connector takes ≤7 MB per file anyway. The app moves to the second project on 12/12 (trig_01M1stVsoZsVFjo3bq2edVsT),
   so he keeps studying in the app. An empty Drive folder "Study Hub – עותק למבחנים" was created (his to delete).
+- 10/12: he asked how not to be blocked on 12/12. Facts: main org dashboard "grace period ends 12 Dec", egress 11.54 /
+  5 GB – only Pro lifts it. study-media REST + auth are still unhealthy (402) today, so the app cannot move before its
+  cycle resets on 12/12. The switch task trig_01M1stVsoZsVFjo3bq2edVsT moved to 12/12 00:05 UTC (02:05 Israel), retries
+  hourly, so the gap is as short as possible.
