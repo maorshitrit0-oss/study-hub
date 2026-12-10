@@ -320,7 +320,8 @@ def run():
     # next billing cycle, so the organization never reaches Supabase's free quota and the app is never blocked again.
     # A recording he uploads is still processed (process.yml is dispatched by the app, not by this loop).
     import meter
-    if meter.warn(sb):
+    level = meter.warn(sb)
+    if level >= 100:
         print(f"::notice title=Queue::download budget of this cycle used ({meter.used_gb(sb):.2f} GB) - "
               "background work waits for the next cycle", flush=True)
         return "budget"
@@ -329,6 +330,17 @@ def run():
         adopt_uploads(sb)
     except Exception as e:  # noqa: BLE001
         print(f"::warning title=Uploads::{str(e)[:200]}", flush=True)
+    if level >= 80:
+        # Saving mode (his request 10/12: "past 80% handle it yourself, don't limit me"): only his new recordings are
+        # processed (transcript + frames; Claude writes the chapter); repairs, checks, videos and fills wait.
+        for r, mode in candidates(sb):
+            if r["status"] != "ready" and mode != "summary" and time_left() > STOP_SEC:
+                try:
+                    hub.cmd_process(r["id"])
+                except Exception as e:  # noqa: BLE001
+                    print(f"::warning title=Queue::{r['id']}: {str(e)[:200]}", flush=True)
+        print("::notice title=Queue::saving mode (80% of the download budget) - only new recordings", flush=True)
+        return "budget"
     if quota_blocked(sb) and not author.has_backups():
         # Gemini is out for today: lessons he is waiting for go to Claude (a few a day); fill-ins wait for the reset.
         for r, mode in candidates(sb):

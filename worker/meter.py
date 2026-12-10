@@ -92,7 +92,7 @@ def flush():
 
 def warn(sb):
     """One push at 80% and one at 100% of the budget per cycle (his request 10/12: "tell me, so I understand why"),
-    with what used the most. Returns True when the budget is used up."""
+    with what used the most. Returns the level reached: 0, 80 (saving mode) or 100 (background work stops)."""
     store = sb.storage.from_("study")
     data = _load(store)
     cur = data.get(cycle_key(), {})
@@ -103,7 +103,8 @@ def warn(sb):
         what = "; ".join(f"{p.rsplit('/', 2)[-2] if p.count('/') > 2 else p} {n / 1e6:.0f}MB" for p, n in top)
         body = (f"הרובוט הוריד {used:.1f} מתוך {BUDGET_GB:.0f} GB החודש. הכי הרבה: {what}. "
                 + ("בדיקות הרקע עוצרות עד תחילת החודש הבא; הקלטות חדשות ממשיכות להיות מעובדות, והאתר עובד כרגיל."
-                   if level == 100 else "הכול עובד כרגיל – זו רק התראה מוקדמת."))
+                   if level == 100 else "עברתי למצב חיסכון: רק הקלטות חדשות מעובדות, בדיקות הרקע ממתינות. "
+                   "אתה לא צריך לעשות כלום, והאתר עובד כרגיל."))
         try:
             import notify
             uid = sb.table("courses").select("user_id").limit(1).execute().data[0]["user_id"]
@@ -113,4 +114,4 @@ def warn(sb):
         cur[f"pushed{level}"] = True
         data[cycle_key()] = cur
         store.upload(PATH, json.dumps(data).encode(), {"content-type": "application/json", "upsert": "true"})
-    return level == 100
+    return level
