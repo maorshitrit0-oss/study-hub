@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
+import { DB_TARGET } from "@/lib/supabase/target";
 
 export type AuthState = { error?: string; message?: string };
 
@@ -23,7 +24,10 @@ export async function authenticate(_: AuthState, form: FormData): Promise<AuthSt
     if (error) return { error: translate(error.message) };
     if (!data.session) return { message: "נשלח אליך מייל אימות. לחץ על הקישור שבו ואז התחבר." };
   } else {
-    const { error } = await sb.auth.signInWithPassword({ email, password });
+    // On the second project (12–22/12/2026) his account is "<name>+study@..." (the plain address is his finance app's
+    // user there), so the plain address he is used to typing is signed in as the +study one.
+    const login = DB_TARGET === "media" && !email.split("@")[0].includes("+") ? email.replace("@", "+study@") : email;
+    const { error } = await sb.auth.signInWithPassword({ email: login, password });
     if (error) return { error: translate(error.message) };
   }
   redirect("/");

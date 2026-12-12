@@ -1481,7 +1481,8 @@ To do (scheduled into this session):
   (re-checked 0 just before the switch); dbmove import (run 48924623187, cache of the 11/12 export): 9487/9487 files
   in place, 733 MB; 6 course archives (materials/*.zip/*.7z/*.pptx, 48 MB) left out for the 1 GB storage - still in
   main. db_target.py media pushed: the app, the worker and every workflow now use the media project. Login: his email
-  with "+study" before the @, same password. Nothing deleted in either project.
+  with "+study" before the @, same password (12/12 evening: he got "wrong email or password" - the login now adds
+  +study itself on media, so the plain address works). Nothing deleted in either project.
 - 22/12 (main's quota resets): decide with him - scripts/db_target.py main after copying the media changes back
   (db_copy logic reversed), or stay on media until its cycle ends 12/1.
 Backup in any case: the 10/12 PDF copy to his Drive (trig_01AAYXtkFFNvfwvcTUnK8r7q).
