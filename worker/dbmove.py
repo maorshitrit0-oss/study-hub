@@ -19,6 +19,13 @@ import requests
 MEDIA_URL = "https://zpjjrsgosphapghxlbsl.supabase.co"
 BUCKET = "study"
 SKIP = ("sources",)  # second path part (<user_id>/sources/...): the original recordings, 88 MB, not needed to study
+# import only: course archives under materials/ (not read in the app) - the media project's storage is 1 GB in all
+ARCHIVES = (".zip", ".7z", ".pptx")
+
+
+def _archive(path):
+    parts = path.split("/")
+    return len(parts) > 2 and parts[1] == "materials" and path.lower().endswith(ARCHIVES)
 
 
 def _walk(url, key, prefix=""):
@@ -72,6 +79,10 @@ def import_(d):
     key = os.environ["MEDIA_SUPABASE_KEY"]
     d = Path(d)
     files = json.loads((d / "manifest.json").read_text())
+    left = [f for f in files if _archive(f["path"])]
+    files = [f for f in files if not _archive(f["path"])]
+    print(f"::notice title=Archives left out::{len(left)} files, {sum(f['size'] for f in left) / 1e6:.0f} MB; "
+          f"importing {len(files)} files, {sum(f['size'] for f in files) / 1e6:.0f} MB", flush=True)
     have = {f["path"]: f["size"] for f in _walk(MEDIA_URL, key)}
     todo = [f for f in files if have.get(f["path"]) != f["size"]]
     h = {"apikey": key, "Authorization": f"Bearer {key}", "x-upsert": "true"}
