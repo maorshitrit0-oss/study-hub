@@ -30,8 +30,8 @@ jobs:
       - run: pip install supabase pywebpush
       - working-directory: worker
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          SUPABASE_URL: https://zpjjrsgosphapghxlbsl.supabase.co
+          SUPABASE_SERVICE_KEY: ${{ secrets.MEDIA_SUPABASE_KEY }}
           MEDIA_SUPABASE_KEY: ${{ secrets.MEDIA_SUPABASE_KEY }}
           MODE: ${{ inputs.mode || 'daily' }}
           TARGET_USER: ${{ inputs.user_id }}
@@ -44,8 +44,8 @@ jobs:
         if: inputs.mode == 'daily' || inputs.mode == 'usage'
         working-directory: worker
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          SUPABASE_URL: https://zpjjrsgosphapghxlbsl.supabase.co
+          SUPABASE_SERVICE_KEY: ${{ secrets.MEDIA_SUPABASE_KEY }}
           MEDIA_SUPABASE_KEY: ${{ secrets.MEDIA_SUPABASE_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python usage.py

@@ -1477,6 +1477,11 @@ To do (scheduled into this session):
   study tables in media, copies, md5 check) -> dbmove import -> python scripts/db_target.py media, commit, push (Vercel
   + Actions follow) -> check the site loads data -> tell him: sign in with his email + "+study", same password.
   Main must not be written after the fresh copy (the queue writes to main until the push).
+- DONE 12/12 ~04:00Z: media answered 200 at 03:20Z (main still answered too). db_copy --fresh: 21 tables, 0 different
+  (re-checked 0 just before the switch); dbmove import (run 48924623187, cache of the 11/12 export): 9487/9487 files
+  in place, 733 MB; 6 course archives (materials/*.zip/*.7z/*.pptx, 48 MB) left out for the 1 GB storage - still in
+  main. db_target.py media pushed: the app, the worker and every workflow now use the media project. Login: his email
+  with "+study" before the @, same password. Nothing deleted in either project.
 - 22/12 (main's quota resets): decide with him - scripts/db_target.py main after copying the media changes back
   (db_copy logic reversed), or stay on media until its cycle ends 12/1.
 Backup in any case: the 10/12 PDF copy to his Drive (trig_01AAYXtkFFNvfwvcTUnK8r7q).

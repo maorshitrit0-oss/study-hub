@@ -40,8 +40,8 @@ jobs:
           key: whisper-ivrit-turbo-v1
       - working-directory: worker
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          SUPABASE_URL: https://zpjjrsgosphapghxlbsl.supabase.co
+          SUPABASE_SERVICE_KEY: ${{ secrets.MEDIA_SUPABASE_KEY }}
           MEDIA_SUPABASE_KEY: ${{ secrets.MEDIA_SUPABASE_KEY }}
           GITHUB_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}

@@ -31,8 +31,8 @@ jobs:
       - name: download everything
         working-directory: worker
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          SUPABASE_URL: https://zpjjrsgosphapghxlbsl.supabase.co
+          SUPABASE_SERVICE_KEY: ${{ secrets.MEDIA_SUPABASE_KEY }}
           GH_TOKEN: ${{ github.token }}
           FULL: ${{ inputs.full }}
         # Incremental by default (12/11/2026): only files new / changed since the latest backup release; restore = the

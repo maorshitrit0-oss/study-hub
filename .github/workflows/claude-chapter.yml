@@ -30,8 +30,8 @@ jobs:
       - name: Lesson material
         working-directory: worker
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          SUPABASE_URL: https://zpjjrsgosphapghxlbsl.supabase.co
+          SUPABASE_SERVICE_KEY: ${{ secrets.MEDIA_SUPABASE_KEY }}
           LESSON_ID: ${{ inputs.lesson_id }}
         run: |
           [[ "$LESSON_ID" =~ ^[0-9a-f-]{36}$ ]] || { echo "::error::bad lesson id"; exit 1; }
@@ -40,8 +40,8 @@ jobs:
       - uses: anthropics/claude-code-action@v1
         id: claude
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          SUPABASE_URL: https://zpjjrsgosphapghxlbsl.supabase.co
+          SUPABASE_SERVICE_KEY: ${{ secrets.MEDIA_SUPABASE_KEY }}
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ github.token }}   # no Claude GitHub App needed - it only writes the database
@@ -77,8 +77,8 @@ jobs:
         if: failure()
         working-directory: worker
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          SUPABASE_URL: https://zpjjrsgosphapghxlbsl.supabase.co
+          SUPABASE_SERVICE_KEY: ${{ secrets.MEDIA_SUPABASE_KEY }}
           LESSON_ID: ${{ inputs.lesson_id }}
         run: |
           python -c "import hub; hub.db().table('lessons').update({'status': 'error', 'error': 'Claude לא סיים לכתוב (אולי נגמרה מכסת השימוש של Claude Pro ל-5 השעות). אפשר ללחוץ לנסות שוב.'}).eq('id', '$LESSON_ID').execute()"

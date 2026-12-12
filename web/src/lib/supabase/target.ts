@@ -4,7 +4,7 @@
  * his email with "+study" before the @, same password) lives in his second project. See docs/HANDOFF.md.
  * The media project's anon key is public by design (it only works with the row-level security of the tables).
  */
-export const DB_TARGET = "main" as "main" | "media";
+export const DB_TARGET = "media" as "main" | "media";
 
 const MEDIA_URL = "https://zpjjrsgosphapghxlbsl.supabase.co";
 const MEDIA_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inpwampyc2dvc3BoYXBnaHhsYnNsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ0NjA1MDcsImV4cCI6MjExMDAzNjUwN30.jOFrfsAY43HJqS8QC6fkMi_yyL1iMzJYpxR3RR1wLBc";

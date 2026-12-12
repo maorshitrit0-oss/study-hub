@@ -32,8 +32,8 @@ jobs:
           key: whisper-ivrit-turbo-v1
       - working-directory: worker
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          SUPABASE_URL: https://zpjjrsgosphapghxlbsl.supabase.co
+          SUPABASE_SERVICE_KEY: ${{ secrets.MEDIA_SUPABASE_KEY }}
           MEDIA_SUPABASE_KEY: ${{ secrets.MEDIA_SUPABASE_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
