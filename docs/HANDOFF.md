@@ -1483,6 +1483,11 @@ To do (scheduled into this session):
   main. db_target.py media pushed: the app, the worker and every workflow now use the media project. Login: his email
   with "+study" before the @, same password (12/12 evening: he got "wrong email or password" - the login now adds
   +study itself on media, so the plain address works). Nothing deleted in either project.
+- 12/12 evening, storage alert: on media both buckets now share ONE 1 GB - study 733 MB + media 339 MB = 1072 MB
+  (~100%). shrink-small (new publish inspect: study-bucket videos with mediastore.SMALL) saved only 2 MB - the videos
+  were already small. Only ~30 MB more is free without his approval (4+1 orphan videos, 7 duplicate material files,
+  83 material files without a row). Main was at 128% storage on 11/11 without being blocked for it; moving back to
+  main on 22/12 splits the buckets again. Asked him whether to delete those ~30 MB.
 - 22/12 (main's quota resets): decide with him - scripts/db_target.py main after copying the media changes back
   (db_copy logic reversed), or stay on media until its cycle ends 12/1.
 Backup in any case: the 10/12 PDF copy to his Drive (trig_01AAYXtkFFNvfwvcTUnK8r7q).
