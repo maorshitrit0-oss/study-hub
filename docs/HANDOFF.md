@@ -1492,7 +1492,12 @@ To do (scheduled into this session):
   (main still has them - the 22/12 copy-back must not bring them back). The "83 files without a row" are the worker's
   state JSONs (week_sets, facts_merged...) - NOT orphans, kept. Media now 1063 MB.
 - Linear: three lessons "practice 6" (6c533aec BJT small signal, e6729fac MOSFET DC+AC, a9119e73 MOSFET CS with
-  feedback resistor) = three different recordings, all on lecture 6's material (BJT + MOSFET). Asked him how to name them.
+  feedback resistor) = three different recordings, all on lecture 6's material (BJT + MOSFET). He asked (12/12) to JOIN
+  them into one practice 6 with all three links - his explicit exception to "one lesson = one recording". Done with
+  worker/merge_lessons.py (publish inspect=merge-lessons, title="<keep> <a>,<b>,<c>"): kept e6729fac, parts א BJT / ב / ג
+  MOSFET each with its link, snapshots carried (16 refs, all present), 12 exercises + glossary + facts moved, the two
+  other rows removed; backup of all three rows in lessons/e6729fac.../merge_backup.json. Do not rewrite it from
+  source_url (that is only part ב's recording).
 - 22/12 (main's quota resets): decide with him - scripts/db_target.py main after copying the media changes back
   (db_copy logic reversed), or stay on media until its cycle ends 12/1.
 Backup in any case: the 10/12 PDF copy to his Drive (trig_01AAYXtkFFNvfwvcTUnK8r7q).
