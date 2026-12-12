@@ -86,6 +86,7 @@ jobs:
           if [ "$INSPECT" = "task" ]; then python hub.py task "$COURSE" "$TITLE" "$NUMBER"; exit $?; fi
           if [ "$INSPECT" = "shrink-dry" ]; then python shrink.py --dry --limit "$NUMBER"; exit $?; fi
           if [ "$INSPECT" = "shrink" ]; then python shrink.py; exit $?; fi
+          if [ "$INSPECT" = "shrink-small" ]; then python shrink.py --small; exit $?; fi
           if [ "$INSPECT" = "prepend" ]; then python hub.py prepend "$COURSE" "$KIND" "$NUMBER" "../$SHEET"; exit $?; fi
           if [ "$INSPECT" = "reorder" ]; then python hub.py reorder "$COURSE" "../$CHAPTER"; exit $?; fi
           if [ "$INSPECT" = "lab-lessons" ]; then python hub.py lab-lessons "$COURSE"; exit $?; fi

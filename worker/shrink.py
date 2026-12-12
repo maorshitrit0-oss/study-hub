@@ -15,12 +15,20 @@ from supabase import create_client
 import media
 
 BUCKET = "study"
-MIN_MB = 3          # smaller videos are already fine
+MIN_MB = 2          # smaller videos are already fine
 KEEP_IF = 0.75      # replace only when the new file is at most 75% of the old one
 # Slides change only every few seconds: a long keyframe interval and a higher CRF keep the text sharp at a fraction of
 # the size; speech needs no more than 48 kbps mono.
 ARGS = ["-c:v", "libx264", "-preset", "slow", "-tune", "stillimage", "-crf", "27", "-g", "100", "-pix_fmt", "yuv420p",
         "-c:a", "aac", "-b:a", "48k", "-ac", "1", "-movflags", "+faststart"]
+
+
+# 12/12/2026: both buckets now share the second project's 1 GB -> the videos of the study bucket get the same small
+# settings as the media bucket's (mediastore.SMALL: 960x540, 5 fps - slides with a voice). Originals stay in main.
+SMALL = ["-vf", "fps=5,scale=960:540,setsar=1,format=yuv420p", "-c:v", "libx264", "-preset", "slow", "-tune", "stillimage",
+         "-crf", "29", "-g", "50", "-c:a", "aac", "-b:a", "40k", "-ar", "24000", "-ac", "1", "-movflags", "+faststart"]
+if "--small" in sys.argv:
+    ARGS = SMALL
 
 
 def walk(store, prefix):
