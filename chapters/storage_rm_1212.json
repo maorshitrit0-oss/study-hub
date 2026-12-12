@@ -1,0 +1,50 @@
+{
+ "videos": [
+  {
+   "bucket": "media",
+   "path": "b05ed388-de85-49c3-9eb5-63b4d25a835e/media/5dcf17e6-95a3-4ad7-96ae-d173e7344573.mp4"
+  },
+  {
+   "bucket": "study",
+   "path": "b05ed388-de85-49c3-9eb5-63b4d25a835e/media/2ccaf652-192f-45a7-b01a-b8defbfccbd4.mp4"
+  },
+  {
+   "bucket": "study",
+   "path": "b05ed388-de85-49c3-9eb5-63b4d25a835e/media/3d15333f-b4a8-426b-bd1a-5eca860d06ea.mp4"
+  },
+  {
+   "bucket": "study",
+   "path": "b05ed388-de85-49c3-9eb5-63b4d25a835e/media/37025e7c-5245-4e78-9144-68f1b7a7a48b.mp4"
+  },
+  {
+   "bucket": "study",
+   "path": "b05ed388-de85-49c3-9eb5-63b4d25a835e/media/fd588ce5-6e4d-413d-b1d3-cd7aaf5f51eb.mp4"
+  }
+ ],
+ "dup_materials": [
+  {
+   "drop": "471e61f5-2429-4b7f-9e68-1556f459f1bf",
+   "keep": "b6935a88-6dc8-4ce2-8539-cffac4ddc38d"
+  },
+  {
+   "drop": "081e2aa8-4a14-46c3-8565-d65df0aa03f9",
+   "keep": "f79754a3-c06a-4e83-b9ac-1c79284234de"
+  },
+  {
+   "drop": "61540d12-23f9-4b62-8375-48a745fd69a0",
+   "keep": "e27c6ea0-f390-4ab1-ab64-ceb86ac8b97d"
+  },
+  {
+   "drop": "225539e8-990f-4eb3-8815-93fc02de5994",
+   "keep": "ee5dd2f7-12ba-4b1e-b865-00d361344cc5"
+  },
+  {
+   "drop": "a10d24f7-f89d-42df-bd65-6484f7770557",
+   "keep": "914a2250-0810-4384-879e-7bf8d5f6a2de"
+  },
+  {
+   "drop": "cd2f10cb-7fa4-4c69-8d9a-1344ea8ed753",
+   "keep": "dd998c3a-ffb5-4eb7-b442-c9d0e1f44c00"
+  }
+ ]
+}
