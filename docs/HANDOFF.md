@@ -1498,6 +1498,9 @@ To do (scheduled into this session):
   MOSFET each with its link, snapshots carried (16 refs, all present), 12 exercises + glossary + facts moved, the two
   other rows removed; backup of all three rows in lessons/e6729fac.../merge_backup.json. Do not rewrite it from
   source_url (that is only part ב's recording).
+- 13/12: app slow (~3 s per click): Vercel functions in dub1 but the media DB is ap-south-1 (Mumbai). web/vercel.json
+  regions -> bom1; scripts/db_target.py now sets bom1 for media / dub1 for main. Warm-up score fixed (counted questions
+  he was never shown: understandingOnly filter applied only to the quiz, not to the score).
 - 22/12 (main's quota resets): decide with him - scripts/db_target.py main after copying the media changes back
   (db_copy logic reversed), or stay on media until its cycle ends 12/1.
 Backup in any case: the 10/12 PDF copy to his Drive (trig_01AAYXtkFFNvfwvcTUnK8r7q).

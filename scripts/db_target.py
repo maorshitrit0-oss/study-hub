@@ -22,4 +22,8 @@ for w in (ROOT / ".github/workflows").glob("*.yml"):
         n += s2 != s
         s = s2
     w.write_text(s)
-print(f"target = {to}; {n} workflow line groups changed")
+# 13/12/2026 (his "every button takes ~3 s"): the Vercel functions run next to the database - main is eu-west-1
+# (Dublin, dub1), media is ap-south-1 (Mumbai, bom1); Dublin <-> Mumbai on every query made each page slow.
+v = ROOT / "web/vercel.json"
+v.write_text(re.sub(r'"regions": \["\w+"\]', f'"regions": ["{"bom1" if to == "media" else "dub1"}"]', v.read_text()))
+print(f"target = {to}; {n} workflow line groups changed; vercel region {'bom1' if to == 'media' else 'dub1'}")
