@@ -1790,10 +1790,15 @@ P1 P4-7, micro L3-4 P2-5, comm P7 L8, waves L8 P8).
 - Still to build: micro mock 2 (moed B twins) + practical Wokwi tasks per lecture (🛠️, lesson_id set), linear twins of
   Golan's 8-2-26 moed A, digital mock 2 in the real exam style, waves mock 2 after L9.
 
-## 13/12/2026 – micro lectures 5–6: YouTube links Gemini cannot open
-- Micro lectures 5, 6 (+ last year's 5, 6) are YouTube links -> Gemini 403 PERMISSION_DENIED. Gemini's YouTube
-  input opens PUBLIC videos only (unlisted fails too), so the old 🔒 advice "make it unlisted" was wrong.
-  queue_runner.LOCKED_YT now says: record the screen while watching (he watches micro lectures anyway; x2 allowed,
-  "x2" in the file name -> slowed back), upload to Google Drive (anyone with the link), paste the Drive link in the
-  lesson's edit form - or ask the lecturer for "public". The 4 lessons got the new text. Not done (rules): no
-  download past YouTube's bot check; YT_COOKIES (spare account) would not open a private video anyway.
+## 13/12/2026 – micro lectures 5–6: Google stopped YouTube links in Gemini (not the lecturer)
+- Micro lectures 5, 6 (+ last year's 5, 6) fail with Gemini 403 PERMISSION_DENIED. He said nothing changed on the
+  lecturer's side - right: scripts/ytcheck.py (workflow ytcheck.yml, manual) shows oEmbed 200 for all 6 videos
+  (public), and Gemini 403 for EVERY key (6) and EVERY model, even lecture 4 which worked 26/11 (some answered 429 =
+  quota first). yt-dlp on the runner: "Sign in to confirm you're not a bot". So the YouTube path is closed by Google
+  since ~04/12.
+- Fixes: queue_runner.LOCKED_YT says so (4 lessons updated) and gives the ways: (1) record the screen while watching
+  (he watches micro lectures himself; x2 allowed, "x2" in the file name), upload to Google Drive (anyone with the
+  link), paste the Drive link in the lesson's edit form; (2) once: repo secret YT_COOKIES (cookies.txt of a SPARE
+  Google account, the fix planned 26/10) - hub now downloads YouTube with yt-dlp when YT_COOKIES exists (frames from
+  the board, like Zoom), and queue_runner retries every 🔒 lesson once a day when the secret exists. Not done (rules):
+  any other way around YouTube's bot check.

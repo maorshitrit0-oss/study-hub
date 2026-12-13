@@ -180,8 +180,11 @@ def cmd_process(lesson_id, do_author=True):
         elif job.lesson["kind"] == "web":
             job.log("קורא את הדף...")
             transcript = fetch_web(url)
-        elif media.is_youtube(url):
+        elif media.is_youtube(url) and not os.environ.get("YT_COOKIES"):
             # YouTube refuses GitHub's servers, but Gemini reads YouTube videos itself (official video input).
+            # 13/12/2026: Google now answers 403 to YouTube links for every key and model (even lecture 4, which
+            # worked 26/11; the videos are public). With the YT_COOKIES secret (a signed-in spare account) the
+            # recording is downloaded like any other (the else branch below) - with board frames.
             transcript = media.transcribe_youtube(url, log=job.log)
         else:
             video = None

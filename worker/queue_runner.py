@@ -28,9 +28,10 @@ LOOP_END = None
 STOP_SEC = 50 * 60
 
 
-LOCKED_YT = ("🔒 Gemini פותח רק סרטוני יוטיוב ציבוריים (גם 'לא רשום' לא נפתח). הפתרון: כשאתה צופה בהרצאה – "
-             "להקליט את המסך (במחשב Win+Alt+R, בטלפון 'הקלטת מסך'; מותר במהירות x2 – לשים x2 בשם הקובץ), להעלות "
-             "לגוגל דרייב (שיתוף: כל מי שיש לו קישור), ולהדביק את קישור הדרייב בעריכת השיעור. או לבקש מהמרצה להגדיר 'ציבורי'.")
+LOCKED_YT = ("🔒 גוגל הפסיקה לתת ל-Gemini לצפות בסרטוני יוטיוב (מתחילת דצמבר, בכל המפתחות; הסרטון עצמו פתוח). "
+             "הפתרון המהיר: כשאתה צופה בהרצאה – להקליט את המסך (במחשב Win+Alt+R; מותר x2 – לשים x2 בשם הקובץ), "
+             "להעלות לגוגל דרייב (שיתוף: כל מי שיש לו קישור) ולהדביק את קישור הדרייב בעריכת השיעור. "
+             "או פעם אחת: סוד YT_COOKIES בגיטהאב (חשבון גוגל צדדי) – ואז כל הקלטות היוטיוב יורדות לבד.")
 
 
 def time_left():
@@ -143,12 +144,15 @@ def candidates(sb):
     # itself an hour later - twice (23/11, 24/11) new lectures stayed failed on a bug that was already fixed.
     # 05/12/2026: a YouTube video Gemini is not allowed to open (private) fails the same way every time - it waits for
     # him (a public / unlisted link or the file) instead of holding the queue (no videos were made while it "waited")
-    # 13/12/2026: Gemini opens PUBLIC YouTube videos only - "unlisted" fails too, so the old advice ("make it
-    # unlisted") was wrong. He watches micro lectures himself anyway: he records the screen while watching.
+    # 13/12/2026: Google answers 403 to every YouTube link (scripts/ytcheck.py: all keys and models, even lecture 4
+    # that worked 26/11; oEmbed says the videos are public) - the old advice ("make it public/unlisted") was wrong.
     for r in rows:
         if r["status"] == "error" and "PERMISSION_DENIED" in (r.get("error") or "") and "youtu" in (r.get("source_url") or ""):
             sb.table("lessons").update({"error": LOCKED_YT}).eq("id", r["id"]).execute()
             r["error"] = "🔒"
+    if os.environ.get("YT_COOKIES"):  # the secret exists now: a locked YouTube lesson is tried once a day by itself
+        zoom += [(r, "auto") for r in rows if r["status"] == "error" and (r.get("error") or "").startswith("🔒")
+                 and r["updated_at"] < (now - timedelta(hours=24)).isoformat()]
     rows = [r for r in rows if not (r["status"] == "error" and (r.get("error") or "").startswith("🔒"))]
     known = {x[0]["id"] for x in quota + zoom + busy}
     busy += [(r, "full") for r in rows if r["status"] == "error" and r["id"] not in known
