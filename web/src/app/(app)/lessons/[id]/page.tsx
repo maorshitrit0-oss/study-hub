@@ -250,7 +250,7 @@ export default async function LessonPage({ params }: PageProps<"/lessons/[id]">)
       {/* 🔥 First thing in the lesson (09/11/2026): a warm-up on every lesson before this one, then what to re-read. */}
       {lesson.status === "ready" && warm.questions.length > 0 && (
         <Fold id={`warmup-${id}`} title="🔥 חימום לפני השיעור" defaultOpen={!lesson.read_at}
-          hint={`${warm.questions.length} שאלות · ${warm.lessons.length} שיעורים קודמים`}>
+          hint={`${understandingOnly(warm.questions).length} שאלות · ${warm.lessons.length} שיעורים קודמים`}>
           <p className="text-sm text-muted mb-3">על כל מה שלפני השיעור הזה: {warm.lessons.map((l) => l.label).join(" · ")}</p>
           <Warmup key={warm.questions.map((q) => q.id).join()} questions={warm.questions} lessons={warm.lessons} courseId={lesson.course_id} />
         </Fold>

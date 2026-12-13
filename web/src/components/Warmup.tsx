@@ -11,22 +11,24 @@ import type { WarmLesson } from "@/lib/warmup";
  * The warm-up before a class (his request 09/11/2026): a few short questions on the last lessons, then what to do by
  * the result - per lesson: all good, read the condensed summary, or read the full chapter.
  */
-export default function Warmup({ questions, lessons, courseId }: { questions: Question[]; lessons: WarmLesson[]; courseId: string }) {
+export default function Warmup({ questions: all, lessons, courseId }: { questions: Question[]; lessons: WarmLesson[]; courseId: string }) {
+  // 13/12/2026 (his screenshot "5 of 11" after 5 questions): the score counts only the questions he was shown
+  const questions = understandingOnly(all);
   return (
-    <Quiz questions={understandingOnly(questions)} title="🔥 חימום" end={(results, again) => {
+    <Quiz questions={questions} title="🔥 חימום" end={(results, again) => {
       const rows = lessons.map((l) => {
         const qs = questions.filter((q) => q.lesson_id === l.id);
         const ok = qs.filter((q) => results[q.id]).length;
         return { l, ok, n: qs.length, p: qs.length ? ok / qs.length : 1 };
       }).filter((r) => r.n > 0);
       const total = rows.reduce((a, r) => a + r.ok, 0);
-      const all = rows.reduce((a, r) => a + r.n, 0);
+      const asked = rows.reduce((a, r) => a + r.n, 0);
       const weak = rows.filter((r) => r.p < 0.75);
       return (
         <div className="space-y-4 py-2">
           <div className="text-center">
-            <div className="text-4xl font-bold">{all ? Math.round((100 * total) / all) : 0}%</div>
-            <p className="mt-1">{total} מתוך {all} נכונות</p>
+            <div className="text-4xl font-bold">{asked ? Math.round((100 * total) / asked) : 0}%</div>
+            <p className="mt-1">{total} מתוך {asked} נכונות</p>
           </div>
           {weak.length === 0 ? (
             <p className="rounded-xl bg-good-soft p-3 text-center font-medium">🎉 אתה על החומר – אפשר להתחיל את השיעור הבא.</p>
