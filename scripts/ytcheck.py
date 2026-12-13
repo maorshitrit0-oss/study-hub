@@ -22,17 +22,28 @@ for name, v in VIDS.items():
     except Exception as e:  # noqa: BLE001
         print(f"oembed {name}: {type(e).__name__}", flush=True)
 
-for i, key in enumerate(author._keys(), 1):
-    client = genai.Client(api_key=key)
-    for model in author.WORK_MODELS[:2]:
-        for name in ("L4 (worked 26/11)", "L5"):
-            try:
-                r = client.models.generate_content(model=model, contents=types.Content(parts=[
-                    types.Part(file_data=types.FileData(file_uri=f"https://www.youtube.com/watch?v={VIDS[name]}"),
-                               video_metadata=types.VideoMetadata(start_offset="0s", end_offset="20s")),
-                    types.Part(text="Reply with the single word OK.")]),
-                    config=types.GenerateContentConfig(media_resolution="MEDIA_RESOLUTION_LOW", max_output_tokens=20))
-                res = "OK " + (r.text or "").strip()[:20]
-            except Exception as e:  # noqa: BLE001
-                res = str(e)[:90].replace("\n", " ")
-            print(f"key{i} {model} {name}: {res}", flush=True)
+key = author._keys()[0]
+client = genai.Client(api_key=key)
+v = VIDS["L4 (worked 26/11)"]
+for model in author.WORK_MODELS:
+    for mime in (None, "video/*"):
+        try:
+            r = client.models.generate_content(model=model, contents=types.Content(parts=[
+                types.Part(file_data=types.FileData(file_uri=f"https://www.youtube.com/watch?v={v}", mime_type=mime),
+                           video_metadata=types.VideoMetadata(start_offset="0s", end_offset="20s")),
+                types.Part(text="Reply with the single word OK.")]),
+                config=types.GenerateContentConfig(max_output_tokens=20))
+            res = "OK " + (r.text or "").strip()[:20]
+        except Exception as e:  # noqa: BLE001
+            res = str(e)[:90].replace("\n", " ")
+        print(f"{model} mime={mime}: {res}", flush=True)
+
+# can the runner read the YouTube page at all (no cookies, no tricks)?
+import yt_dlp  # noqa: E402
+for name in ("L4 (worked 26/11)", "L5"):
+    try:
+        with yt_dlp.YoutubeDL({"quiet": True, "skip_download": True}) as y:
+            info = y.extract_info(f"https://www.youtube.com/watch?v={VIDS[name]}", download=False)
+        print(f"yt-dlp {name}: OK {info.get('availability')} {info.get('duration')}s", flush=True)
+    except Exception as e:  # noqa: BLE001
+        print(f"yt-dlp {name}: {str(e)[:150]}", flush=True)
