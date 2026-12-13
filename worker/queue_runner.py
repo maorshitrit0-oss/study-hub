@@ -28,6 +28,11 @@ LOOP_END = None
 STOP_SEC = 50 * 60
 
 
+LOCKED_YT = ("🔒 Gemini פותח רק סרטוני יוטיוב ציבוריים (גם 'לא רשום' לא נפתח). הפתרון: כשאתה צופה בהרצאה – "
+             "להקליט את המסך (במחשב Win+Alt+R, בטלפון 'הקלטת מסך'; מותר במהירות x2 – לשים x2 בשם הקובץ), להעלות "
+             "לגוגל דרייב (שיתוף: כל מי שיש לו קישור), ולהדביק את קישור הדרייב בעריכת השיעור. או לבקש מהמרצה להגדיר 'ציבורי'.")
+
+
 def time_left():
     return float("inf") if LOOP_END is None else LOOP_END - time.time()
 WAITING = "⏳ בתור"
@@ -138,10 +143,11 @@ def candidates(sb):
     # itself an hour later - twice (23/11, 24/11) new lectures stayed failed on a bug that was already fixed.
     # 05/12/2026: a YouTube video Gemini is not allowed to open (private) fails the same way every time - it waits for
     # him (a public / unlisted link or the file) instead of holding the queue (no videos were made while it "waited")
+    # 13/12/2026: Gemini opens PUBLIC YouTube videos only - "unlisted" fails too, so the old advice ("make it
+    # unlisted") was wrong. He watches micro lectures himself anyway: he records the screen while watching.
     for r in rows:
         if r["status"] == "error" and "PERMISSION_DENIED" in (r.get("error") or "") and "youtu" in (r.get("source_url") or ""):
-            sb.table("lessons").update({"error": "🔒 הסרטון ביוטיוב פרטי - Gemini לא יכול לפתוח אותו. צריך להגדיר אותו "
-                                                 "'ציבורי' או 'לא רשום' (Unlisted) ולנסות שוב, או להעלות את ההקלטה כקובץ."}).eq("id", r["id"]).execute()
+            sb.table("lessons").update({"error": LOCKED_YT}).eq("id", r["id"]).execute()
             r["error"] = "🔒"
     rows = [r for r in rows if not (r["status"] == "error" and (r.get("error") or "").startswith("🔒"))]
     known = {x[0]["id"] for x in quota + zoom + busy}

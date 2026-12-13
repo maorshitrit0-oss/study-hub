@@ -1789,3 +1789,11 @@ P1 P4-7, micro L3-4 P2-5, comm P7 L8, waves L8 P8).
   when a course has past exams, practice-exam rows or study docs.
 - Still to build: micro mock 2 (moed B twins) + practical Wokwi tasks per lecture (🛠️, lesson_id set), linear twins of
   Golan's 8-2-26 moed A, digital mock 2 in the real exam style, waves mock 2 after L9.
+
+## 13/12/2026 – micro lectures 5–6: YouTube links Gemini cannot open
+- Micro lectures 5, 6 (+ last year's 5, 6) are YouTube links -> Gemini 403 PERMISSION_DENIED. Gemini's YouTube
+  input opens PUBLIC videos only (unlisted fails too), so the old 🔒 advice "make it unlisted" was wrong.
+  queue_runner.LOCKED_YT now says: record the screen while watching (he watches micro lectures anyway; x2 allowed,
+  "x2" in the file name -> slowed back), upload to Google Drive (anyone with the link), paste the Drive link in the
+  lesson's edit form - or ask the lecturer for "public". The 4 lessons got the new text. Not done (rules): no
+  download past YouTube's bot check; YT_COOKIES (spare account) would not open a private video anyway.
