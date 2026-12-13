@@ -1725,3 +1725,15 @@ P1 P4-7, micro L3-4 P2-5, comm P7 L8, waves L8 P8).
 - 11/12 evening export (dbmove run 48839491083): 9493 files, 781 MB (172 MB new since 04/12). With the media
   project's ~323 MB of videos that is ~1.1 GB > its 1 GB storage: tomorrow's import must leave out materials/*.zip /
   *.7z / *.pptx (see above) or it will hit the limit. db_copy --check: 14 tables differ (expected; the switch does --fresh).
+
+## 13/12/2026 – waves: practice exams in the course format (his request: a month before the exam, 12/01/2027)
+- The lecturer said exam questions will be very similar to the lecture examples. Practice exams = twins of those
+  examples, in the exam format (2 h, Q1/Q2 30 pts with 5 parts – reservist answers 4 of 5 – and Q3 40 pts all parts).
+- Exercises titled "🎯 מבחן תרגול N · שאלה k (pts) · topic", source exam, no lesson / fits_lesson (not in week lists);
+  shown at the top of /courses/<id>/study (one fold per exam). Content: chapters/fixes/waves_mock1_1312.py ->
+  chapters/waves_mock1_1312.json (numbers checked in Python, KaTeX 0 errors), inserted by Management API SQL.
+- Mock 1: Q1 lossy medium (twin of L2 example / P2), Q2 RHCP normal incidence air->εr=4 (L3/L4), Q3 TL Z0=50,
+  ZL=100+j50: Γ, Zin, dmax/dmin, λ/4, shunt short stub (L8/P7/P8).
+- His time: one practice day a week until 07/01, then 7–11/01 daily; plan given in chat. Next: mock 2 (oblique
+  incidence / Brewster, lattice diagram, Smith + open stub), mock 3 after the last lectures, then past exams
+  20.03.24 / 25.07.24 (other lecturer, 3 h – pick questions in this year's material).

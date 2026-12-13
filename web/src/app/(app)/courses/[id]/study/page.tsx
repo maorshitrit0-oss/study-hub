@@ -33,6 +33,9 @@ export default async function StudyTrack({ params }: PageProps<"/courses/[id]/st
   if (!course) notFound();
   const weekOf = new Map((lessons ?? []).map((l) => [l.id as string, l.number as number]));
   const { data: ex } = await sb.from("exercises").select("*").eq("course_id", id).like("title", "%רמה _ ·%").order("ord");
+  // 13/12/2026 (his request, a month before the exam): full practice exams in the course format, titled "🎯 מבחן תרגול N · שאלה k"
+  const { data: mock } = await sb.from("exercises").select("*").eq("course_id", id).like("title", "🎯%").order("ord");
+  const exams = [...new Set((mock ?? []).map((x) => (x.title as string).split(" · ")[0]))];
   const bank = (ex ?? []).filter((x) => x.lesson_id && weekOf.has(x.lesson_id)) as (Exercise & { lesson_id: string })[];
   const D = (docs ?? []) as Doc[], T = (types ?? []) as Type[];
   const lectures = [...new Set([...D.map((d) => d.lecture), ...T.map((t) => t.lecture), ...bank.map((x) => weekOf.get(x.lesson_id))])]
@@ -49,8 +52,16 @@ export default async function StudyTrack({ params }: PageProps<"/courses/[id]/st
           <span className="block text-xs text-muted mt-1">לוחצים על הסטטוס של סוג כדי לעדכן אותו.</span>
         </p>
       )}
+      {exams.map((t, k) => {
+        const qs = (mock ?? []).filter((x) => (x.title as string).startsWith(t + " ·")) as Exercise[];
+        return (
+          <Fold key={t} id={`study-mock-${k}`} title={t} hint={`${qs.filter((x) => x.done_at).length}/${qs.length} נפתרו`} defaultOpen={k === exams.length - 1}>
+            <Exercises items={qs} />
+          </Fold>
+        );
+      })}
       {D.filter((d) => d.lecture === null).map((d, k) => (
-        <Fold key={d.id} id={`study-${d.key}`} title={d.title} defaultOpen={k === 0}>
+        <Fold key={d.id} id={`study-${d.key}`} title={d.title} defaultOpen={k === 0 && !exams.length}>
           <Chapter md={d.md} slideUrls={{}} />
         </Fold>
       ))}

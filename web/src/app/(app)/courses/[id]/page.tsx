@@ -212,7 +212,7 @@ export default async function CoursePage({ params }: PageProps<"/courses/[id]">)
       <BackLink href={"/courses"}>→ כל הקורסים</BackLink>
       {header}
 
-      {!!studyDocs && <Link href={`/courses/${id}/study`} className="card block text-center font-semibold bg-accent-soft">🧭 מסלול למידה: הסשן, סוגי שאלות ובנק תרגילים</Link>}
+      {!!studyDocs && <Link href={`/courses/${id}/study`} className="card block text-center font-semibold bg-accent-soft">🧭 מסלול למידה: מבחני תרגול, סוגי שאלות ובנק תרגילים</Link>}
       <Link href={`/courses/${id}/warmup`} className="card block text-center font-semibold bg-accent-soft">🔥 חימום לפני השיעור הבא</Link>
 
       <div className="grid grid-cols-2 gap-3">
