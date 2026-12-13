@@ -37,7 +37,8 @@ export default function Words({ terms, courseNames, showCourse }: { terms: Term[
   // 09/11/2026: the full list (1000 words) put him off - by default only the 10 newest words, from the material he is
   // studying now, with a quiz on them; the full list stays one tap away.
   const [mode, setMode] = useState<"week" | "list" | "quiz">("week");
-  const week = useMemo(() => terms.slice(-10).reverse(), [terms]);
+  // the 10 newest of the first course in the list (on the English-exams view: digital circuits)
+  const week = useMemo(() => terms.filter((t) => t.course_id === terms[0]?.course_id).slice(-10).reverse(), [terms]);
   const [filter, setFilter] = useState("");
   const shown = useMemo(() => {
     const f = filter.trim().toLowerCase();

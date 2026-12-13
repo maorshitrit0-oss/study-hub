@@ -1737,3 +1737,9 @@ P1 P4-7, micro L3-4 P2-5, comm P7 L8, waves L8 P8).
 - His time: one practice day a week until 07/01, then 7–11/01 daily; plan given in chat. Next: mock 2 (oblique
   incidence / Brewster, lattice diagram, Smith + open stub), mock 3 after the last lectures, then past exams
   20.03.24 / 25.07.24 (other lecturer, 3 h – pick questions in this year's material).
+
+## 13/12/2026 – English words focused on the English exams (his request)
+- Digital circuits (exam fully in English) and linear circuits (may be in English). /words without a course = only
+  these two, digital first, duplicates removed; other courses by chip. chapters/fixes/exam_english_1312.py added 25
+  exam-wording words (determine, neglect, respectively, which of the following...) to both + 104 digital (whole
+  syllabus incl. TTL/ECL, latches/flip-flops, memories) + 63 linear; inserted 118 + 75 (skipped existing).

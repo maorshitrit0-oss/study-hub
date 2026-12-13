@@ -1,0 +1,1304 @@
+[
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Determine",
+"he": "קבע / מצא",
+"explanation": "מילת הפתיחה הנפוצה בשאלה: לחשב או למצוא ערך."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Calculate",
+"he": "חשב",
+"explanation": "לבצע חישוב מספרי ולתת תוצאה עם יחידות."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Derive",
+"he": "גזור / פתח",
+"explanation": "לפתח ביטוי מתמטי שלב אחרי שלב, לא רק לתת תוצאה."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Assume",
+"he": "הנח",
+"explanation": "נתון שמותר להשתמש בו בפתרון (למשל assume ideal op-amp)."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Neglect",
+"he": "הזנח",
+"explanation": "לא להתחשב בגודל מסוים (למשל neglect channel-length modulation)."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Which of the following",
+"he": "איזו מהאפשרויות הבאות",
+"explanation": "פתיחה של שאלה אמריקאית – לבחור תשובה אחת."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Is NOT",
+"he": "אינו / אינה",
+"explanation": "שימו לב: מחפשים את הטענה השגויה."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Respectively",
+"he": "בהתאמה",
+"explanation": "הערכים מתאימים לפי הסדר לפריטים שנמנו קודם."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Approximately",
+"he": "בקירוב",
+"explanation": "התשובה הקרובה ביותר מבין האפשרויות."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "At least",
+"he": "לפחות",
+"explanation": "ערך מינימלי שנדרש."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "At most",
+"he": "לכל היותר",
+"explanation": "ערך מקסימלי שמותר."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Sketch",
+"he": "שרטט סקיצה",
+"explanation": "ציור איכותי של גרף/מעגל עם הנקודות החשובות."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Given that",
+"he": "בהינתן ש",
+"explanation": "פותח נתון של השאלה."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Increases / Decreases",
+"he": "גדל / קטן",
+"explanation": "בשאלות 'מה קורה ל-X כאשר Y גדל'."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Doubled / Halved",
+"he": "מוכפל / חצוי",
+"explanation": "פי 2 / חצי מהערך."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Proportional to",
+"he": "פרופורציוני ל",
+"explanation": "גדל באותו יחס."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Inversely proportional",
+"he": "פרופורציוני הפוך",
+"explanation": "כשאחד גדל השני קטן באותו יחס."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Worst case",
+"he": "המקרה הגרוע ביותר",
+"explanation": "התרחיש עם ההשהיה/הזרם הגרוע ביותר – לפיו מתכננים."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Rising edge / Falling edge",
+"he": "עלייה / ירידה של השעון",
+"explanation": "המעבר 0→1 / 1→0 של אות."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Steady state",
+"he": "מצב מתמיד",
+"explanation": "אחרי שכל המעברים נגמרו."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Threshold",
+"he": "סף",
+"explanation": "הערך שמעליו/מתחתיו משהו מתחיל (V_T, V_M)."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Ratio",
+"he": "יחס",
+"explanation": "למשל W/L או יחס β בין טרנזיסטורים."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Expression",
+"he": "ביטוי",
+"explanation": "נוסחה – 'find an expression for'."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Corresponding",
+"he": "מתאים / המקביל",
+"explanation": "הערך שמתאים לנתון אחר."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Unless otherwise stated",
+"he": "אלא אם נאמר אחרת",
+"explanation": "ברירת המחדל של השאלה."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Logic levels (VOH, VOL)",
+"he": "רמות לוגיות",
+"explanation": "מתח מוצא גבוה ונמוך של השער."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Input thresholds (VIH, VIL)",
+"he": "ספי כניסה",
+"explanation": "הנקודות בעקומת ה-VTC שבהן השיפוע הוא 1-."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Switching threshold (VM)",
+"he": "מתח המיתוג",
+"explanation": "הנקודה שבה Vin=Vout בעקומת ה-VTC."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Noise margin (NMH, NML)",
+"he": "שולי רעש",
+"explanation": "NMH=VOH−VIH, NML=VIL−VOL."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Gain (slope) of the VTC",
+"he": "הגבר / שיפוע ה-VTC",
+"explanation": "באזור המעבר; גבוה = מעבר חד."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Rail-to-rail",
+"he": "מקצה לקצה של הספק",
+"explanation": "מוצא שמגיע ל-0 ול-VDD (כמו ב-CMOS)."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Rise time / Fall time (tr, tf)",
+"he": "זמן עלייה / ירידה",
+"explanation": "בין 10% ל-90% של המעבר."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "tPHL / tPLH",
+"he": "השהיית ירידה / עלייה",
+"explanation": "מ-50% בכניסה ל-50% במוצא; tp=(tPHL+tPLH)/2."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Load capacitance (CL)",
+"he": "קיבול העומס",
+"explanation": "הקיבול שהמוצא טוען ופורק."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Charging / Discharging",
+"he": "טעינה / פריקה",
+"explanation": "של CL דרך ה-PMOS / ה-NMOS."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Average current",
+"he": "זרם ממוצע",
+"explanation": "משמש לחישוב tp=CL·ΔV/I_avg."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Supply voltage (VDD)",
+"he": "מתח הספק",
+"explanation": "מתח האספקה של המעגל."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Static power",
+"he": "הספק סטטי",
+"explanation": "הספק כשאין מעברים: VDD·I_static."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Dynamic power",
+"he": "הספק דינמי",
+"explanation": "P=α·CL·VDD²·f – מטעינה ופריקה."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Activity factor",
+"he": "מקדם פעילות",
+"explanation": "הסיכוי למעבר בכל מחזור."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Short-circuit current",
+"he": "זרם קצר",
+"explanation": "זורם רגע מ-VDD לאדמה כששני הטרנזיסטורים דולקים."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Energy-delay product",
+"he": "מכפלת אנרגיה-השהיה",
+"explanation": "מדד איכות של שער."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Power-delay product (PDP)",
+"he": "מכפלת הספק-השהיה",
+"explanation": "האנרגיה למעבר."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Clock frequency",
+"he": "תדר השעון",
+"explanation": "f=1/T."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Ring oscillator",
+"he": "מתנד טבעת",
+"explanation": "מספר אי-זוגי של מהפכים בלולאה; T=2·N·tp."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Fan-in / Fan-out",
+"he": "מספר כניסות / מספר עומסים",
+"explanation": "כמה כניסות לשער / כמה שערים המוצא מזין."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Threshold voltage (VT)",
+"he": "מתח סף",
+"explanation": "המתח שמעליו נוצר ערוץ ב-MOSFET."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Overdrive voltage (VGS−VT)",
+"he": "מתח יתר",
+"explanation": "קובע את הזרם."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Cutoff / Linear (triode) / Saturation",
+"he": "קטעון / טריודה / רוויה",
+"explanation": "אזורי העבודה של ה-MOSFET."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Process transconductance (k')",
+"he": "מקדם תהליך",
+"explanation": "k'=μCox; k=k'·W/L."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Aspect ratio (W/L)",
+"he": "יחס ממדים",
+"explanation": "רוחב לאורך הערוץ – קובע את חוזק הטרנזיסטור."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Electron / hole mobility",
+"he": "ניידות אלקטרונים / חורים",
+"explanation": "μn≈2–3·μp, לכן PMOS רחב יותר."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Gate oxide capacitance (Cox)",
+"he": "קיבול תחמוצת השער",
+"explanation": "ליחידת שטח."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Body effect",
+"he": "אפקט המצע",
+"explanation": "VSB>0 מעלה את VT."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Channel-length modulation (λ)",
+"he": "אפנון אורך הערוץ",
+"explanation": "הזרם עולה מעט עם VDS ברוויה."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Velocity saturation",
+"he": "רוויית מהירות",
+"explanation": "בטרנזיסטור קצר הזרם ליניארי יותר ב-VGS."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Short-channel effects",
+"he": "אפקטי ערוץ קצר",
+"explanation": "סטיות מהמודל הריבועי בטרנזיסטורים קטנים."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Subthreshold (leakage) current",
+"he": "זרם זליגה מתחת לסף",
+"explanation": "זרם קטן גם בקטעון – הספק סטטי."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Enhancement / Depletion mode",
+"he": "העשרה / דלדול",
+"explanation": "VT חיובי / שלילי ב-NMOS."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Forward / Reverse bias",
+"he": "ממתח קדמי / אחורי",
+"explanation": "של צומת PN."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Cut-in voltage",
+"he": "מתח הולכה",
+"explanation": "המתח שבו הדיודה מתחילה להוליך (~0.7 V)."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Saturation (BJT)",
+"he": "רוויה (BJT)",
+"explanation": "שני הצמתים בממתח קדמי; VCE≈0.2 V."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Forward-active region",
+"he": "אזור פעיל קדמי",
+"explanation": "BJT כמגבר: IC=β·IB."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Storage time",
+"he": "זמן אגירה",
+"explanation": "השהיית יציאת BJT מרוויה."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Schottky diode / clamp",
+"he": "דיודת שוטקי",
+"explanation": "מונעת רוויה עמוקה ומקצרת השהיה."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Resistive load",
+"he": "עומס נגדי",
+"explanation": "מהפך NMOS עם נגד למעלה."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Enhancement load / Depletion load",
+"he": "עומס העשרה / עומס דלדול",
+"explanation": "NMOS כעומס אקטיבי."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Ratioed / Ratioless logic",
+"he": "לוגיקה יחסית / לא יחסית",
+"explanation": "האם VOL תלוי ביחס הממדים."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Complementary (CMOS)",
+"he": "משלים",
+"explanation": "רשת PMOS למעלה ו-NMOS למטה, דואלית."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Pull-up / Pull-down network",
+"he": "רשת משיכה למעלה / למטה",
+"explanation": "PUN מ-PMOS, PDN מ-NMOS."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Series / Parallel connection",
+"he": "חיבור טורי / מקבילי",
+"explanation": "טורי ב-PDN = AND; מקבילי = OR."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Dual network",
+"he": "רשת דואלית",
+"explanation": "טורי↔מקבילי בין PUN ל-PDN."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Complex gate",
+"he": "שער מורכב",
+"explanation": "פונקציה שלמה בשלב CMOS אחד (AOI/OAI)."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "AOI / OAI",
+"he": "AND-OR-INVERT / OR-AND-INVERT",
+"explanation": "שערים מורכבים נפוצים."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "NAND / NOR / XOR / XNOR",
+"he": "שערי NAND / NOR / XOR / XNOR",
+"explanation": "השערים הבסיסיים."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Inverter / Buffer",
+"he": "מהפך / חוצץ",
+"explanation": "חוצץ = שני מהפכים, מחזק את האות."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Sizing",
+"he": "קביעת ממדים",
+"explanation": "בחירת W/L לכל טרנזיסטור."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Equivalent inverter",
+"he": "מהפך שקול",
+"explanation": "הפיכת שער מורכב לטרנזיסטור יחיד שקול."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Logical effort (g)",
+"he": "מאמץ לוגי",
+"explanation": "כמה השער חלש ממהפך באותו זרם."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Electrical effort (h)",
+"he": "מאמץ חשמלי",
+"explanation": "Cout/Cin."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Stage effort / Path effort",
+"he": "מאמץ דרגה / מאמץ מסלול",
+"explanation": "f=g·h; F=G·B·H."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Branching effort (b)",
+"he": "מאמץ הסתעפות",
+"explanation": "כשהמוצא מתפצל לכמה ענפים."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Tapered buffer",
+"he": "שרשרת חוצצים מדורגת",
+"explanation": "דרגות שגדלות פי ~4 לדחיפת עומס גדול."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Parasitic delay",
+"he": "השהיה טפילית",
+"explanation": "השהיה מהקיבולים העצמיים של השער."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Miller effect",
+"he": "אפקט מילר",
+"explanation": "קיבול בין כניסה למוצא נראה כפול."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Gate / Drain / Junction capacitance",
+"he": "קיבול שער / שפך / צומת",
+"explanation": "רכיבי הקיבול הטפילי."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Pass transistor",
+"he": "טרנזיסטור מעבר",
+"explanation": "NMOS מעביר '0' טוב ו-'1' חלש (VDD−VT)."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Transmission gate",
+"he": "שער העברה",
+"explanation": "NMOS ו-PMOS במקביל – מעביר 0 ו-1 מלאים."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Pseudo-NMOS",
+"he": "פסאודו-NMOS",
+"explanation": "PMOS תמיד דולק כעומס – זרם סטטי."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Dynamic logic",
+"he": "לוגיקה דינמית",
+"explanation": "Precharge ואז Evaluate לפי השעון."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Precharge / Evaluate",
+"he": "טעינה מוקדמת / הערכה",
+"explanation": "שני שלבי השעון בלוגיקה דינמית."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Charge sharing",
+"he": "חלוקת מטען",
+"explanation": "בעיה בלוגיקה דינמית."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Tri-state buffer",
+"he": "חוצץ שלושה מצבים",
+"explanation": "0, 1 או High-Z (מנותק)."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "High impedance (Hi-Z)",
+"he": "עכבה גבוהה",
+"explanation": "מוצא מנותק."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "RTL (Resistor-Transistor Logic)",
+"he": "לוגיקת נגד-טרנזיסטור",
+"explanation": "משפחה לוגית ישנה עם BJT ונגדים."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "DTL (Diode-Transistor Logic)",
+"he": "לוגיקת דיודה-טרנזיסטור",
+"explanation": "דיודות בכניסה."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "TTL (Transistor-Transistor Logic)",
+"he": "לוגיקת טרנזיסטור-טרנזיסטור",
+"explanation": "כניסת multi-emitter ומוצא totem-pole."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Totem-pole output",
+"he": "מוצא טוטם",
+"explanation": "שני טרנזיסטורים זה מעל זה במוצא TTL."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Open collector",
+"he": "קולט פתוח",
+"explanation": "מוצא שצריך נגד משיכה חיצוני; מאפשר wired-AND."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Multi-emitter transistor",
+"he": "טרנזיסטור רב-פולטים",
+"explanation": "הכניסה של TTL."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "ECL (Emitter-Coupled Logic)",
+"he": "לוגיקה מצומדת-פולט",
+"explanation": "זוג דיפרנציאלי, לא נכנס לרוויה – מהיר מאוד."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Differential pair",
+"he": "זוג דיפרנציאלי",
+"explanation": "שני טרנזיסטורים עם פולט משותף."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Current source / Current mirror",
+"he": "מקור זרם / מראת זרם",
+"explanation": "מספק זרם קבוע."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Logic swing",
+"he": "תנופה לוגית",
+"explanation": "VOH−VOL."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Regenerative circuit",
+"he": "מעגל רגנרטיבי",
+"explanation": "משוב חיובי שמחזק את המצב."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Bistable",
+"he": "דו-יציב",
+"explanation": "שני מצבים יציבים – בסיס לזיכרון."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Metastability",
+"he": "מטא-יציבות",
+"explanation": "מצב לא יציב בין 0 ל-1 כשהזמנים מופרים."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Latch",
+"he": "תפס (לאץ')",
+"explanation": "רגיש לרמה של השעון."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Flip-flop",
+"he": "פליפ-פלופ",
+"explanation": "רגיש לקצה של השעון."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "SR latch / D latch",
+"he": "תפס SR / תפס D",
+"explanation": "סוגי תפסים."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Master-slave",
+"he": "אדון-עבד",
+"explanation": "שני תפסים בטור = פליפ-פלופ."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Edge-triggered",
+"he": "מופעל בקצה",
+"explanation": "דוגם רק בעליית/ירידת השעון."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Level-sensitive",
+"he": "רגיש לרמה",
+"explanation": "שקוף כל זמן שהשעון ברמה פעילה."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Transparent",
+"he": "שקוף",
+"explanation": "המוצא עוקב אחרי הכניסה."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Setup time / Hold time",
+"he": "זמן הכנה / זמן החזקה",
+"explanation": "הנתון יציב לפני / אחרי קצה השעון."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Clock-to-Q delay",
+"he": "השהיית שעון-מוצא",
+"explanation": "מקצה השעון עד שהמוצא משתנה."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Schmitt trigger",
+"he": "מעגל שמיט",
+"explanation": "VTC עם היסטרזיס – שני ספים."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Hysteresis",
+"he": "היסטרזיס",
+"explanation": "סף עלייה שונה מסף ירידה."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Monostable / Astable",
+"he": "חד-יציב / אל-יציב",
+"explanation": "מעגל פולס בודד / מתנד."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "SRAM / DRAM",
+"he": "זיכרון סטטי / דינמי",
+"explanation": "6T עם משוב / 1T1C עם קבל שצריך רענון."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "ROM / EEPROM / Flash",
+"he": "זיכרון קריאה בלבד / ניתן למחיקה חשמלית / פלאש",
+"explanation": "זיכרונות לא נדיפים."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Volatile / Non-volatile",
+"he": "נדיף / לא נדיף",
+"explanation": "מאבד / שומר מידע בלי מתח."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Memory cell",
+"he": "תא זיכרון",
+"explanation": "יחידת ביט."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Word line / Bit line",
+"he": "קו מילה / קו ביט",
+"explanation": "בוחר שורה / נושא את הנתון."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Sense amplifier",
+"he": "מגבר חישה",
+"explanation": "מזהה הפרש מתח קטן על קווי הביט."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Row / Column decoder",
+"he": "מפענח שורות / עמודות",
+"explanation": "בוחר את התא לפי הכתובת."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Refresh",
+"he": "רענון",
+"explanation": "כתיבה מחדש של DRAM לפני שהקבל מתרוקן."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Read / Write access time",
+"he": "זמן גישה לקריאה / כתיבה",
+"explanation": "כמה זמן לוקחת פעולה."
+},
+{
+"course_id": "8acfaf1b-2e07-447f-ae90-7b000bfb35e4",
+"en": "Array",
+"he": "מערך",
+"explanation": "תאים מסודרים בשורות ועמודות."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Determine",
+"he": "קבע / מצא",
+"explanation": "מילת הפתיחה הנפוצה בשאלה: לחשב או למצוא ערך."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Calculate",
+"he": "חשב",
+"explanation": "לבצע חישוב מספרי ולתת תוצאה עם יחידות."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Derive",
+"he": "גזור / פתח",
+"explanation": "לפתח ביטוי מתמטי שלב אחרי שלב, לא רק לתת תוצאה."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Assume",
+"he": "הנח",
+"explanation": "נתון שמותר להשתמש בו בפתרון (למשל assume ideal op-amp)."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Neglect",
+"he": "הזנח",
+"explanation": "לא להתחשב בגודל מסוים (למשל neglect channel-length modulation)."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Which of the following",
+"he": "איזו מהאפשרויות הבאות",
+"explanation": "פתיחה של שאלה אמריקאית – לבחור תשובה אחת."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Is NOT",
+"he": "אינו / אינה",
+"explanation": "שימו לב: מחפשים את הטענה השגויה."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Respectively",
+"he": "בהתאמה",
+"explanation": "הערכים מתאימים לפי הסדר לפריטים שנמנו קודם."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Approximately",
+"he": "בקירוב",
+"explanation": "התשובה הקרובה ביותר מבין האפשרויות."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "At least",
+"he": "לפחות",
+"explanation": "ערך מינימלי שנדרש."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "At most",
+"he": "לכל היותר",
+"explanation": "ערך מקסימלי שמותר."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Sketch",
+"he": "שרטט סקיצה",
+"explanation": "ציור איכותי של גרף/מעגל עם הנקודות החשובות."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Given that",
+"he": "בהינתן ש",
+"explanation": "פותח נתון של השאלה."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Increases / Decreases",
+"he": "גדל / קטן",
+"explanation": "בשאלות 'מה קורה ל-X כאשר Y גדל'."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Doubled / Halved",
+"he": "מוכפל / חצוי",
+"explanation": "פי 2 / חצי מהערך."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Proportional to",
+"he": "פרופורציוני ל",
+"explanation": "גדל באותו יחס."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Inversely proportional",
+"he": "פרופורציוני הפוך",
+"explanation": "כשאחד גדל השני קטן באותו יחס."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Worst case",
+"he": "המקרה הגרוע ביותר",
+"explanation": "התרחיש עם ההשהיה/הזרם הגרוע ביותר – לפיו מתכננים."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Rising edge / Falling edge",
+"he": "עלייה / ירידה של השעון",
+"explanation": "המעבר 0→1 / 1→0 של אות."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Steady state",
+"he": "מצב מתמיד",
+"explanation": "אחרי שכל המעברים נגמרו."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Threshold",
+"he": "סף",
+"explanation": "הערך שמעליו/מתחתיו משהו מתחיל (V_T, V_M)."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Ratio",
+"he": "יחס",
+"explanation": "למשל W/L או יחס β בין טרנזיסטורים."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Expression",
+"he": "ביטוי",
+"explanation": "נוסחה – 'find an expression for'."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Corresponding",
+"he": "מתאים / המקביל",
+"explanation": "הערך שמתאים לנתון אחר."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Unless otherwise stated",
+"he": "אלא אם נאמר אחרת",
+"explanation": "ברירת המחדל של השאלה."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Operational amplifier (op-amp)",
+"he": "מגבר שרת",
+"explanation": "מגבר הפרשי עם הגבר גבוה מאוד."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Virtual short / Virtual ground",
+"he": "קצר וירטואלי / אדמה וירטואלית",
+"explanation": "V+=V− במשוב שלילי."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Inverting / Non-inverting amplifier",
+"he": "מגבר מהפך / לא מהפך",
+"explanation": "Av=−Rf/R1 / 1+Rf/R1."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Voltage follower (buffer)",
+"he": "עוקב מתח",
+"explanation": "הגבר 1, עכבת כניסה גבוהה."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Summing amplifier",
+"he": "מגבר מסכם",
+"explanation": "סכום משוקלל של כניסות."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Difference amplifier",
+"he": "מגבר הפרשי",
+"explanation": "מגביר את ההפרש בין שתי כניסות."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Instrumentation amplifier",
+"he": "מגבר מכשור",
+"explanation": "שלושה מגברי שרת, CMRR גבוה."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Integrator / Differentiator",
+"he": "אינטגרטור / גוזר",
+"explanation": "קבל במשוב / בכניסה."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Open-loop / Closed-loop gain",
+"he": "הגבר חוג פתוח / סגור",
+"explanation": "בלי / עם משוב."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Negative / Positive feedback",
+"he": "משוב שלילי / חיובי",
+"explanation": "מייצב / גורם לתנודה או לרוויה."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Feedback factor (β)",
+"he": "מקדם משוב",
+"explanation": "החלק מהמוצא שחוזר לכניסה."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Loop gain (Aβ)",
+"he": "הגבר חוג",
+"explanation": "תנאי ברקהאוזן: Aβ=1."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Common-mode rejection ratio (CMRR)",
+"he": "יחס דחיית אות משותף",
+"explanation": "Ad/Acm."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Differential / Common-mode gain",
+"he": "הגבר הפרשי / משותף",
+"explanation": "Ad ו-Acm."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Input offset voltage",
+"he": "מתח היסט בכניסה",
+"explanation": "מתח שצריך כדי לאפס את המוצא."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Input bias current",
+"he": "זרם ממתח בכניסה",
+"explanation": "זרם קטן שנכנס להדקי המגבר."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Slew rate",
+"he": "קצב שינוי מרבי",
+"explanation": "dVout/dt המקסימלי [V/µs]."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Gain-bandwidth product (GBW)",
+"he": "מכפלת הגבר-רוחב סרט",
+"explanation": "קבועה במגבר שרת."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Bandwidth",
+"he": "רוחב סרט",
+"explanation": "תחום התדרים שבו ההגבר נשמר."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Cutoff (corner) frequency",
+"he": "תדר קטעון / פינה",
+"explanation": "ירידה של 3 dB."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Low-pass / High-pass / Band-pass filter",
+"he": "מסנן מעביר נמוכים / גבוהים / פס",
+"explanation": "מסננים פעילים."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Decibel (dB)",
+"he": "דציבל",
+"explanation": "20log של יחס מתחים."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Bode plot",
+"he": "דיאגרמת בודה",
+"explanation": "הגבר ופאזה מול תדר בסקלה לוגריתמית."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Pole / Zero",
+"he": "קוטב / אפס",
+"explanation": "נקודות בפונקציית התמסורת."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Transfer function",
+"he": "פונקציית תמסורת",
+"explanation": "Vout/Vin בתחום התדר."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Input / Output impedance (Rin, Rout)",
+"he": "עכבת כניסה / מוצא",
+"explanation": "כמה המגבר מעמיס / כמה הוא חזק."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Voltage / Current / Transconductance / Transresistance amplifier",
+"he": "מגבר מתח / זרם / מוליכות / התנגדות",
+"explanation": "ארבעת מודלי המגברים."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Two-port network",
+"he": "רשת שני פתחים",
+"explanation": "מתוארת בפרמטרי Z, Y, H, G."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "h-parameters",
+"he": "פרמטרי h",
+"explanation": "הייבריד – משמשים במודל BJT."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Thevenin / Norton equivalent",
+"he": "שקול תבנין / נורטון",
+"explanation": "מקור + נגד טורי / זרם + נגד מקבילי."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Source / Load",
+"he": "מקור / עומס",
+"explanation": "Rsig ו-RL."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Cascade (cascaded stages)",
+"he": "שרשור דרגות",
+"explanation": "ההגבר הכולל = מכפלת ההגברים עם ההעמסות."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Oscillator",
+"he": "מתנד",
+"explanation": "מעגל שמייצר אות בלי כניסה."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Barkhausen criterion",
+"he": "תנאי ברקהאוזן",
+"explanation": "Aβ=1: הגבר 1 ופאזה 0° (360°)."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Wien-bridge oscillator",
+"he": "מתנד גשר וין",
+"explanation": "f0=1/(2πRC), הגבר 3."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Phase-shift oscillator",
+"he": "מתנד הזזת פאזה",
+"explanation": "שלוש רשתות RC (או RL) של 60°."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Rectifier (half-wave / full-wave / bridge)",
+"he": "מיישר חצי גל / גל מלא / גשר",
+"explanation": "ממיר AC ל-DC."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Ripple voltage",
+"he": "מתח אדווה",
+"explanation": "הגל שנשאר אחרי קבל הסינון."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Large-signal / Small-signal",
+"he": "אות גדול / אות קטן",
+"explanation": "נקודת עבודה DC / ניתוח AC ליניארי."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Operating point (Q-point, bias point)",
+"he": "נקודת עבודה",
+"explanation": "ערכי DC של הזרמים והמתחים."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Biasing",
+"he": "ממתח (קביעת נקודת עבודה)",
+"explanation": "קביעת ה-DC של הטרנזיסטור."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Voltage-divider bias",
+"he": "ממתח במחלק מתח",
+"explanation": "R1, R2 בבסיס."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Coupling / Bypass capacitor",
+"he": "קבל צימוד / קבל עקיפה",
+"explanation": "חוסם DC / מקצר נגד ב-AC."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Active / Saturation / Cutoff (BJT)",
+"he": "פעיל / רוויה / קטעון",
+"explanation": "אזורי ה-BJT."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Current gain (β)",
+"he": "הגבר זרם",
+"explanation": "IC/IB."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Transconductance (gm)",
+"he": "מוליכות מעבר",
+"explanation": "BJT: IC/VT; MOSFET: 2ID/VOV."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Small-signal resistance (rπ, re, ro)",
+"he": "התנגדויות אות קטן",
+"explanation": "rπ=β/gm, re≈1/gm, ro=VA/IC."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Early voltage (VA)",
+"he": "מתח ארלי",
+"explanation": "קובע את ro."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Hybrid-π model / T model",
+"he": "מודל היברידי-π / מודל T",
+"explanation": "מודלי אות קטן."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Thermal voltage (VT ≈ 25 mV)",
+"he": "מתח תרמי",
+"explanation": "kT/q בטמפרטורת החדר."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Common-emitter / Common-base / Common-collector",
+"he": "פולט משותף / בסיס משותף / קולט משותף",
+"explanation": "שלוש התצורות של BJT."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Emitter follower",
+"he": "עוקב פולט",
+"explanation": "קולט משותף: הגבר ≈1, Rout נמוך."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Emitter degeneration",
+"he": "ניוון פולט",
+"explanation": "נגד RE שמייצב את נקודת העבודה ומקטין את ההגבר."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Common-source / Common-gate / Common-drain (source follower)",
+"he": "מקור משותף / שער משותף / שפך משותף",
+"explanation": "שלוש התצורות של MOSFET."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Pinch-off",
+"he": "צביטה",
+"explanation": "גבול הרוויה ב-MOSFET: VDS=VGS−VT."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Diode-connected transistor",
+"he": "טרנזיסטור מחובר כדיודה",
+"explanation": "שער מחובר לשפך."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Frequency response",
+"he": "תגובת תדר",
+"explanation": "איך ההגבר משתנה עם התדר."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Midband gain",
+"he": "הגבר בתחום הביניים",
+"explanation": "ההגבר כשהקבלים שקופים."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Lower / Upper 3-dB frequency (fL, fH)",
+"he": "תדר 3dB תחתון / עליון",
+"explanation": "גבולות רוחב הסרט."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Short-circuit / Open-circuit time constants",
+"he": "קבועי זמן בקצר / בנתק",
+"explanation": "שיטה למציאת fL ו-fH."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Diode small-signal resistance (rd)",
+"he": "התנגדות דיודה לאות קטן",
+"explanation": "rd=VT/ID."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Constant-voltage-drop model",
+"he": "מודל מפל מתח קבוע",
+"explanation": "דיודה = 0.7 V כשמוליכה."
+},
+{
+"course_id": "4bd5c9dc-7a4e-4563-9dc8-4e3cc061a658",
+"en": "Zener diode",
+"he": "דיודת זנר",
+"explanation": "מייצבת מתח בפריצה אחורית."
+}
+]
