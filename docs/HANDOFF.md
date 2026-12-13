@@ -1738,6 +1738,19 @@ P1 P4-7, micro L3-4 P2-5, comm P7 L8, waves L8 P8).
   incidence / Brewster, lattice diagram, Smith + open stub), mock 3 after the last lectures, then past exams
   20.03.24 / 25.07.24 (other lecturer, 3 h – pick questions in this year's material).
 
+## 13/12/2026 – comm + digital: practice exam 1 each (same idea as waves, his request)
+- Digital (exam 25/01/2027, computer MCQ, 11 questions, 90 min, best 10 count – his best 8): chapters/fixes/
+  digital_mock1_1312.py -> 11 MCQ in English (stems/options), full method in Hebrew with hints, "why not the others"
+  and a notebook block; twins of L2/P2 (noise margins, ring osc., dynamic power), L4/P4 (BJT VIH, NMOS+R noise margins,
+  depletion VOL), L4–L5 (enhancement load VOH with body effect), L5/P6 (CMOS VM), L6 (tPHL), L7 (chain F=125 -> N=4),
+  L8/P5 (complex gate PUN sizing). Answers spread over א–ד; mcqOf parses all 11.
+- Comm (exam 02/02/2027, open, 2 questions x 5 parts, 1.5 h, reservist may skip 1.5 parts): chapters/fixes/
+  comm_mock1_1312.py -> Q1 twin of P4's comprehensive exam exercise (NF from MDS, range, preamp/Friis, new MDS,
+  transponder 1/SNR sum), Q2 AM spectrum/powers/η, envelope detector RC, superhet image (L7), FM β/Carson/Bessel (L8).
+- Both: numbers computed in Python, KaTeX 630 formulas 0 errors, no Hebrew in math; inserted 11 + 2 rows (ord 900+).
+- Study page query is now "🎯 מבחן תרגול%" (the old "🎯%" also caught every "🎯 שאלה צפויה" as its own fold), and
+  the course page shows the 🧭 link when the course has practice-exam rows even without study_docs.
+
 ## 13/12/2026 – English words focused on the English exams (his request)
 - Digital circuits (exam fully in English) and linear circuits (may be in English). /words without a course = only
   these two, digital first, duplicates removed; other courses by chip. chapters/fixes/exam_english_1312.py added 25

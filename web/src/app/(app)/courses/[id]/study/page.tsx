@@ -34,7 +34,7 @@ export default async function StudyTrack({ params }: PageProps<"/courses/[id]/st
   const weekOf = new Map((lessons ?? []).map((l) => [l.id as string, l.number as number]));
   const { data: ex } = await sb.from("exercises").select("*").eq("course_id", id).like("title", "%רמה _ ·%").order("ord");
   // 13/12/2026 (his request, a month before the exam): full practice exams in the course format, titled "🎯 מבחן תרגול N · שאלה k"
-  const { data: mock } = await sb.from("exercises").select("*").eq("course_id", id).like("title", "🎯%").order("ord");
+  const { data: mock } = await sb.from("exercises").select("*").eq("course_id", id).like("title", "🎯 מבחן תרגול%").order("ord");  // not "🎯 שאלה צפויה" (predicted questions)
   const exams = [...new Set((mock ?? []).map((x) => (x.title as string).split(" · ")[0]))];
   const bank = (ex ?? []).filter((x) => x.lesson_id && weekOf.has(x.lesson_id)) as (Exercise & { lesson_id: string })[];
   const D = (docs ?? []) as Doc[], T = (types ?? []) as Type[];
