@@ -1738,6 +1738,23 @@ P1 P4-7, micro L3-4 P2-5, comm P7 L8, waves L8 P8).
   incidence / Brewster, lattice diagram, Smith + open stub), mock 3 after the last lectures, then past exams
   20.03.24 / 25.07.24 (other lecturer, 3 h – pick questions in this year's material).
 
+## 13/12/2026 – every course page leads him through his week (his request: "order, strictly; stay clean of debts")
+- web/src/lib/studyTrack.ts METHODS (by course name): his study day (Sun waves, Mon comm, Tue digital, Wed Java +
+  micro, Thu linear; Friday = debts), "how to study this course" lines, the steps per lecture / practice / week, and
+  the road to the exam (exam table: 22/12 random signals, 7/1 lab practical, 12/1 waves, 17/1 Java, 18/1 micro,
+  19/1 linear, 25/1 digital, 2/2 comm). Java lecture: full chapter -> short summary -> explainer video -> quiz; Java
+  practice: watch -> chapter. Micro: watch -> short summary -> quiz; exercises + 🛠️ practical (only when exercises
+  titled "🛠️" exist in the week). Digital adds 🔤 words.
+- components/StudyTrack.tsx at the top of the course page: ▶ next step (oldest debt first; open + "✓ סיימתי"),
+  🔴 debts = earlier weeks not done, 📋 this week (= the latest lesson number he uploaded; he is a week behind the
+  class), "✓ את כל שבוע N כבר עשיתי". Computed: read = lessons.read_at (tick = markRead), quiz = ≥70% of
+  min(10, understanding questions) answered, exercises = the week's list as the exercises page shows it
+  (week_sets.json, else the lesson exercises). Other steps = ticks in the new table study_checks (study_track.sql;
+  created in BOTH projects; db_copy copies all public tables).
+- The "📖 ללמוד את ... לפני ..." prep tasks (duplicates, one per part) are no longer made for these courses and the 38
+  open ones were closed (not deleted). notify.py daily: "🧭 היום לומדים: <course>" on its day (push opens the course),
+  Friday "🔴 שישי = השלמת חובות" (unread chapters of earlier weeks per course).
+
 ## 13/12/2026 – comm + digital: practice exam 1 each (same idea as waves, his request)
 - Digital (exam 25/01/2027, computer MCQ, 11 questions, 90 min, best 10 count – his best 8): chapters/fixes/
   digital_mock1_1312.py -> 11 MCQ in English (stems/options), full method in Hebrew with hints, "why not the others"

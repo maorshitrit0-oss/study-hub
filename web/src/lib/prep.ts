@@ -32,9 +32,13 @@ export async function syncPrepTasks(sb: SupabaseClient) {
       .in("kind", ["lecture", "practice"]).gte("created_at", `${SEMESTER_START}T00:00:00+03:00`),
     sb.from("schedule_slots").select("*"),
     sb.from("deadlines").select("id, external_uid, done, title").like("external_uid", `${PREFIX}%`),
-    sb.from("courses").select("id, kind"),
+    sb.from("courses").select("id, kind, name"),
   ]);
   const kinds = new Map((courses ?? []).map((c) => [c.id, c.kind]));
+  // A course with a study checklist on its page (lib/studyTrack, 13/12/2026) gets no "📖 ללמוד את..." tasks: the
+  // checklist replaces them (they came in duplicates, one per part). Open ones are closed, never deleted.
+  const { methodOf } = await import("./studyTrack");
+  const tracked = new Set((courses ?? []).filter((c) => methodOf(c.name ?? "")).map((c) => c.id));
   const have = new Map((tasks ?? []).map((t) => [t.external_uid as string, t]));
   const add = [];
   // A course with no lecture / practice in the timetable (random signals: a retake studied in Thursday sessions from
@@ -42,7 +46,7 @@ export async function syncPrepTasks(sb: SupabaseClient) {
   const inClass = new Set(((slots ?? []) as Slot[]).filter((s) => s.kind === "lecture" || s.kind === "practice").map((s) => s.course_id));
   for (const l of lessons ?? []) {
     if (!["course", "project"].includes(kinds.get(l.course_id) ?? "")) continue;
-    if (!inClass.has(l.course_id)) {
+    if (!inClass.has(l.course_id) || tracked.has(l.course_id)) {
       const t = have.get(PREFIX + l.id);
       if (t && !t.done) await sb.from("deadlines").update({ done: true }).eq("id", t.id);
       continue;

@@ -708,3 +708,12 @@ export async function deleteFacts(ids: string[], courseId: string) {
   if (ids.length) await sb.from("course_facts").delete().in("id", ids);
   revalidatePath(`/courses/${courseId}`);
 }
+
+/** A step of his week on the course page (lib/studyTrack): "read" marks the lesson read, the rest are ticks. */
+export async function studyTick(courseId: string, key: string, done: boolean, readLesson?: string) {
+  const { sb } = await requireUser();
+  if (readLesson) await markRead(readLesson, done);
+  else if (done) await sb.from("study_checks").upsert({ course_id: courseId, key }, { onConflict: "user_id,course_id,key" });
+  else await sb.from("study_checks").delete().eq("course_id", courseId).eq("key", key);
+  revalidatePath(`/courses/${courseId}`);
+}

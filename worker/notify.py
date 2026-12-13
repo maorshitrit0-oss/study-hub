@@ -95,7 +95,8 @@ def daily():
         unread = (sb.table("lessons").select("id", count="exact").eq("user_id", uid)
                   .eq("status", "ready").is_("read_at", "null").or_("source_url.is.null,source_url.not.like.*notion*").execute().count or 0)
 
-        lines = entry_quiz_lines(sb, uid, (now.weekday() + 1) % 7, "היום")
+        study, study_url = study_day_lines(sb, uid, courses, now)
+        lines = study + entry_quiz_lines(sb, uid, (now.weekday() + 1) % 7, "היום")
         if now.weekday() == 4:  # Friday morning
             lines += self_study_line(sb, uid, "היום")
         # homework heard in old recordings of a course he does not attend (random signals retake) is not his - 16/11/2026
@@ -134,7 +135,7 @@ def daily():
         if not lines:
             continue
         title = "בוקר טוב! מה על הפרק היום" if any("היום" in l or "מחר" in l for l in lines) else "בוקר טוב"
-        n = send(sb, uid, title, "\n".join(lines[:6]), "/")
+        n = send(sb, uid, title, "\n".join(lines[:6]), study_url)
         print(f"{uid}: {len(lines)} items -> {n} devices")
 
 
@@ -188,6 +189,43 @@ STUDY_LAG = 1  # he studies one week behind the semester on purpose (recordings 
 
 def semester_week(d):
     return (d - SEMESTER_START).days // 7 + 1
+
+
+# His study day per course (13/12/2026, same as web/src/lib/studyTrack.ts METHODS): one day a week for each course,
+# Friday = catching up on debts. Matched by course name.
+STUDY_DAYS = [(r"גלים", 6), (r"תקשורת", 0), (r"ספרתיים", 1), (r"Java|ג'אווה", 2), (r"מיקרו", 2), (r"ליניאר|לינאר", 3)]  # python weekday
+
+
+def study_day_lines(sb, uid, courses, now):
+    """Today's course(s) to study, and on Friday the courses with debts (chapters of earlier weeks not read)."""
+    import re
+    out, url = [], "/"
+    try:
+        tracked = {cid: name for cid, name in courses.items() if any(re.search(rx, name) for rx, _ in STUDY_DAYS)}
+        today = [cid for cid, name in tracked.items() if any(re.search(rx, name) and d == now.weekday() for rx, d in STUDY_DAYS)]
+        for cid in today:
+            out.append(f"🧭 היום לומדים: {tracked[cid]} – לפתוח את הקורס ← ▶ הצעד הבא")
+        if len(today) == 1:
+            url = f"/courses/{today[0]}"
+        if now.weekday() == 4:  # Friday: debts
+            ls = (sb.table("lessons").select("course_id, number, read_at, title, status").eq("user_id", uid)
+                  .in_("kind", ["lecture", "practice"]).not_.is_("number", "null").execute().data)
+            cleared = {(c["course_id"], c["key"]) for c in sb.table("study_checks").select("course_id, key").eq("user_id", uid).execute().data}
+            debts = []
+            for cid, name in tracked.items():
+                mine = [l for l in ls if l["course_id"] == cid and not (l.get("title") or "").startswith("📦")]
+                if not mine:
+                    continue
+                last = max(l["number"] for l in mine)
+                left = [l for l in mine if l["number"] < last and l["status"] == "ready" and not l["read_at"]
+                        and (cid, f"w{l['number']}:all") not in cleared]
+                if left:
+                    debts.append(f"{name} ({len(left)})")
+            if debts:
+                out.append("🔴 שישי = השלמת חובות: " + ", ".join(debts))
+    except Exception as e:  # noqa: BLE001
+        print(f"study day lines failed: {e}")
+    return out, url
 
 
 def week_lines(sb, uid, courses, now):

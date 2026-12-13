@@ -8,6 +8,8 @@ import Materials from "@/components/Materials";
 import SiteImport from "@/components/SiteImport";
 import LabUploads from "@/components/LabUploads";
 import Fold from "@/components/Fold";
+import StudyTrack from "@/components/StudyTrack";
+import { studyWeeks } from "@/lib/studyTrack";
 import { isSiteLesson } from "@/lib/week";
 import Studio from "@/components/Studio";
 import { loadMedia } from "@/lib/studio";
@@ -93,6 +95,8 @@ export default async function CoursePage({ params }: PageProps<"/courses/[id]">)
   const { count: studyDocs } = await sb.from("study_docs").select("id", { count: "exact", head: true }).eq("course_id", id);
   // practice exams (13/12/2026: waves, then comm + digital) – the study page shows them even without study_docs
   const { count: mockQs } = await sb.from("exercises").select("id", { count: "exact", head: true }).eq("course_id", id).like("title", "🎯 מבחן תרגול%");
+  // his week as a checklist with the next step and debts (13/12/2026)
+  const track = await studyWeeks(sb, id, c.name, userId);
   const [plan, { data: grades }] = await Promise.all([
     weeklyPlan(sb).then((all) => all.find((p) => p.course.id === id)),
     sb.from("grades").select("*"),
@@ -213,6 +217,8 @@ export default async function CoursePage({ params }: PageProps<"/courses/[id]">)
     <div className="space-y-5">
       <BackLink href={"/courses"}>→ כל הקורסים</BackLink>
       {header}
+
+      {track && <StudyTrack courseId={id} data={track} />}
 
       {!!(studyDocs || mockQs) && <Link href={`/courses/${id}/study`} className="card block text-center font-semibold bg-accent-soft">🧭 מסלול למידה: מבחני תרגול, סוגי שאלות ובנק תרגילים</Link>}
       <Link href={`/courses/${id}/warmup`} className="card block text-center font-semibold bg-accent-soft">🔥 חימום לפני השיעור הבא</Link>
