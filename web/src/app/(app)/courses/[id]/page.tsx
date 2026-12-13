@@ -95,6 +95,7 @@ export default async function CoursePage({ params }: PageProps<"/courses/[id]">)
   const { count: studyDocs } = await sb.from("study_docs").select("id", { count: "exact", head: true }).eq("course_id", id);
   // practice exams (13/12/2026: waves, then comm + digital) – the study page shows them even without study_docs
   const { count: mockQs } = await sb.from("exercises").select("id", { count: "exact", head: true }).eq("course_id", id).like("title", "🎯 מבחן תרגול%");
+  const pastExams = (materials ?? []).some((m) => m.kind === "past_exam");
   // his week as a checklist with the next step and debts (13/12/2026)
   const track = await studyWeeks(sb, id, c.name, userId);
   const [plan, { data: grades }] = await Promise.all([
@@ -220,7 +221,7 @@ export default async function CoursePage({ params }: PageProps<"/courses/[id]">)
 
       {track && <StudyTrack courseId={id} data={track} />}
 
-      {!!(studyDocs || mockQs) && <Link href={`/courses/${id}/study`} className="card block text-center font-semibold bg-accent-soft">🧭 מסלול למידה: מבחני תרגול, סוגי שאלות ובנק תרגילים</Link>}
+      {!!(studyDocs || mockQs || pastExams) && <Link href={`/courses/${id}/study`} className="card block text-center font-semibold bg-accent-soft">🎯 מבחנים: מבחני עבר ומבחני תרגול</Link>}
       <Link href={`/courses/${id}/warmup`} className="card block text-center font-semibold bg-accent-soft">🔥 חימום לפני השיעור הבא</Link>
 
       <div className="grid grid-cols-2 gap-3">

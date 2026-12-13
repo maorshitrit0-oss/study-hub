@@ -36,6 +36,13 @@ export default async function StudyTrack({ params }: PageProps<"/courses/[id]/st
   // 13/12/2026 (his request, a month before the exam): full practice exams in the course format, titled "🎯 מבחן תרגול N · שאלה k"
   const { data: mock } = await sb.from("exercises").select("*").eq("course_id", id).like("title", "🎯 מבחן תרגול%").order("ord");  // not "🎯 שאלה צפויה" (predicted questions)
   const exams = [...new Set((mock ?? []).map((x) => (x.title as string).split(" · ")[0]))];
+  // The course's real past exams, each as a whole exam (his rule 13/12/2026: first the lecturer's own exams, then twins)
+  const { data: pastMats } = await sb.from("materials").select("id, title, created_at").eq("course_id", id).eq("kind", "past_exam")
+    .order("created_at", { ascending: false });
+  const { data: pastEx } = (pastMats ?? []).length ? await sb.from("exercises").select("*").eq("course_id", id)
+    .in("material_id", (pastMats ?? []).map((m) => m.id)).order("ord") : { data: [] };
+  const past = (pastMats ?? []).map((m) => ({ ...m, qs: ((pastEx ?? []) as (Exercise & { material_id: string })[]).filter((x) => x.material_id === m.id) }))
+    .filter((m) => m.qs.length);
   const bank = (ex ?? []).filter((x) => x.lesson_id && weekOf.has(x.lesson_id)) as (Exercise & { lesson_id: string })[];
   const D = (docs ?? []) as Doc[], T = (types ?? []) as Type[];
   const lectures = [...new Set([...D.map((d) => d.lecture), ...T.map((t) => t.lecture), ...bank.map((x) => weekOf.get(x.lesson_id))])]
@@ -60,6 +67,19 @@ export default async function StudyTrack({ params }: PageProps<"/courses/[id]/st
           </Fold>
         );
       })}
+      {past.length > 0 && (
+        <Fold id="study-past" title="📄 מבחני עבר של הקורס – קודם אותם" hint={`${past.length} מבחנים`}>
+          <p className="text-xs text-muted mb-2">כל מבחן כמו במבחן אמיתי: עם שעון, על דף, ורק אחר כך הפתרון.</p>
+          <div className="space-y-2">
+            {past.map((m) => (
+              <Fold key={m.id} id={`study-past-${m.id}`} title={`📄 ${m.title.replace(/\.(pdf|docx?)$/i, "")}`}
+                hint={`${m.qs.filter((x) => x.done_at).length}/${m.qs.length} נפתרו`}>
+                <Exercises items={m.qs} />
+              </Fold>
+            ))}
+          </div>
+        </Fold>
+      )}
       {D.filter((d) => d.lecture === null).map((d, k) => (
         <Fold key={d.id} id={`study-${d.key}`} title={d.title} defaultOpen={k === 0 && !exams.length}>
           <Chapter md={d.md} slideUrls={{}} />

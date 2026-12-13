@@ -1773,3 +1773,19 @@ P1 P4-7, micro L3-4 P2-5, comm P7 L8, waves L8 P8).
   these two, digital first, duplicates removed; other courses by chip. chapters/fixes/exam_english_1312.py added 25
   exam-wording words (determine, neglect, respectively, which of the following...) to both + 104 digital (whole
   syllabus incl. TTL/ECL, latches/flip-flops, memories) + 63 linear; inserted 118 + 75 (skipped existing).
+
+## 13/12/2026 – Java + micro: practice exam 1 (MCQ, his request) + past exams on the study page
+- Java (exam 17/01/2027, MCQ): chapters/fixes/mcq_mocks_1312.py -> 12 MCQ in Hebrew, twins of the lecturer's sample
+  exam style (concepts, "what is printed", code completion): String ==/equals, + concatenation, pass-by-value, static
+  counter, String vs StringBuffer, this() chaining, protected across packages, overloading widening, instanceof +
+  ClassCastException, && vs & short circuit, try/catch/finally, override + super. Every code compiled and run.
+- Micro (exam 18/01/2027): same file -> 9 rows, MCQ twin of every moed A question (Q1–6 10 pts, Q7 WDT code 20,
+  Q8 hw timer split 8א/8ב 10+10). Open questions turned into MCQ at his request (he will check the real format with
+  the lecturer). Masks/XOR checked with gcc; 8E1 = 11 bits -> 10473 chars/s; ADC 1.1/1024 vs 5/4096; WDT 2000 ms
+  with 1500 ms resets then no reset -> panic + reboot; timerBegin(2 MHz) alarm 100000 -> 50 ms, 10 Hz; 1 kHz -> 1000.
+- Checks: mcqOf parses all 21 with the intended answers, KaTeX 0 errors, no Hebrew in math. Inserted 12 + 9 (ord 900+).
+- Study page (/courses/<id>/study) now opens with "📄 מבחני עבר של הקורס – קודם אותם": every past_exam material
+  (newest first) with its exercises (x/y solved). The course page link is "🎯 מבחנים: מבחני עבר ומבחני תרגול" and shows
+  when a course has past exams, practice-exam rows or study docs.
+- Still to build: micro mock 2 (moed B twins) + practical Wokwi tasks per lecture (🛠️, lesson_id set), linear twins of
+  Golan's 8-2-26 moed A, digital mock 2 in the real exam style, waves mock 2 after L9.
