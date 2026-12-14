@@ -1802,3 +1802,8 @@ P1 P4-7, micro L3-4 P2-5, comm P7 L8, waves L8 P8).
   Google account, the fix planned 26/10) - hub now downloads YouTube with yt-dlp when YT_COOKIES exists (frames from
   the board, like Zoom), and queue_runner retries every 🔒 lesson once a day when the secret exists. Not done (rules):
   any other way around YouTube's bot check.
+- 14/12: he added the YT_COOKIES secret (an old Gmail of his, not the main one). First run passed YouTube's sign-in
+  check but got "only images" (yt-dlp's n-challenge needs a JS runtime): process.yml now installs Deno
+  (denoland/setup-deno) + "yt-dlp[default]" (official yt-dlp-ejs solver). Then micro lecture 5 downloaded (slides
+  detected); lecture 6 dispatched. Cookies expire after some weeks -> redo the export (Get cookies.txt LOCALLY in an
+  incognito window, Copy -> repo secret YT_COOKIES).
