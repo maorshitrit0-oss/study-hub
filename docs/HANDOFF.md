@@ -1809,6 +1809,7 @@ P1 P4-7, micro L3-4 P2-5, comm P7 L8, waves L8 P8).
   incognito window, Copy -> repo secret YT_COOKIES).
 
 ## 21/12/2026 – submissions he reported
-- He submitted communication systems assignments 1, 2, 3 (no deadline rows exist for them). He also submitted
-  assignments 1–3 of ANOTHER course (not linear - the linear deadlines were closed by mistake and reopened); which
-  course is still to be asked.
+- He submitted communication systems assignments 1, 2, 3 ("בכללי" = "in general"; no deadline rows exist for them).
+- Linear circuits: he is EXEMPT from all assignments (reservist) and does not submit them. All 5 linear assignment
+  deadlines closed (done=true, notes "פטור – מילואים (21/12)", not deleted); CLAUDE.md rule updated (was "optional,
+  he still submits"). Do not create linear assignment tasks or solutions for him.
