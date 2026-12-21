@@ -1807,3 +1807,8 @@ P1 P4-7, micro L3-4 P2-5, comm P7 L8, waves L8 P8).
   (denoland/setup-deno) + "yt-dlp[default]" (official yt-dlp-ejs solver). Then micro lecture 5 downloaded (slides
   detected); lecture 6 dispatched. Cookies expire after some weeks -> redo the export (Get cookies.txt LOCALLY in an
   incognito window, Copy -> repo secret YT_COOKIES).
+
+## 21/12/2026 – submissions he reported
+- He submitted: communication systems assignments 1, 2, 3, and (most likely; his message said "בכללי") linear circuits
+  assignments 1, 2, 3 -> the three linear Moodle deadlines (moodle-shot-linear-1..3) were closed (done=true, not
+  deleted). Linear 4, 5 (due 08/01/2027) are still open. Comm assignments have no deadline rows.
