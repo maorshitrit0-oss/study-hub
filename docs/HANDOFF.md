@@ -1809,6 +1809,6 @@ P1 P4-7, micro L3-4 P2-5, comm P7 L8, waves L8 P8).
   incognito window, Copy -> repo secret YT_COOKIES).
 
 ## 21/12/2026 – submissions he reported
-- He submitted: communication systems assignments 1, 2, 3, and (most likely; his message said "בכללי") linear circuits
-  assignments 1, 2, 3 -> the three linear Moodle deadlines (moodle-shot-linear-1..3) were closed (done=true, not
-  deleted). Linear 4, 5 (due 08/01/2027) are still open. Comm assignments have no deadline rows.
+- He submitted communication systems assignments 1, 2, 3 (no deadline rows exist for them). He also submitted
+  assignments 1–3 of ANOTHER course (not linear - the linear deadlines were closed by mistake and reopened); which
+  course is still to be asked.
