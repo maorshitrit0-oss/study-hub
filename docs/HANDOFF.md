@@ -1813,3 +1813,10 @@ P1 P4-7, micro L3-4 P2-5, comm P7 L8, waves L8 P8).
 - Linear circuits: he is EXEMPT from all assignments (reservist) and does not submit them. All 5 linear assignment
   deadlines closed (done=true, notes "פטור – מילואים (21/12)", not deleted); CLAUDE.md rule updated (was "optional,
   he still submits"). Do not create linear assignment tasks or solutions for him.
+
+## 22/12/2026 – grade average checked against the university sheet (81.35)
+- His sheet: average 81.35, year 1 90.92, year 2 74.68. Rule confirmed by the numbers: weighted by credits; a failed
+  course counts until it is passed, then only the new grade counts (Physics 2: 43 and 54 dropped, 67 counts);
+  "עבר" and 0-credit English don't count (Technical English, 3 credits, does). = lib/gradeGoal.ts (no code change).
+- Added the missing row: random signals 52 failed (תשפ"ו sem ב - the semester is my guess, the sheet shows only the
+  year); the existing ק row without a grade = the retake (moed C 22/12). DB average now 81.35 = his sheet.
