@@ -1820,3 +1820,13 @@ P1 P4-7, micro L3-4 P2-5, comm P7 L8, waves L8 P8).
   "עבר" and 0-credit English don't count (Technical English, 3 credits, does). = lib/gradeGoal.ts (no code change).
 - Added the missing row: random signals 52 failed (תשפ"ו sem ב - the semester is my guess, the sheet shows only the
   year); the existing ק row without a grade = the retake (moed C 22/12). DB average now 81.35 = his sheet.
+
+## 22/12/2026 – his degree goals (two plans) on /grades
+- From his own per-course estimates: needed for a final 85 = average 84.4 on the 80 credits left (≈ 5 above the top of
+  his ranges). Saved per course in grades.goal_min (plan -> 85.2) and grades.goal_max (ambitious plan -> 89.5); new
+  columns applied to both projects (supabase/grades.sql). /grades shows "🎯 היעדים שלי עד סוף התואר" (final average
+  of each plan, via forProjection + totals) and "🎯 יעד מינימלי X · 🚀 מקסימלי Y" under each open course.
+- His estimates (22/12): control 70-80, random 60-70, waves 60-70, linear 80-90, comm 60-70, digital 100, Java 80-90,
+  micro 80-90, lab 2 70-80, EM retake 70-80, Python 70-80, semiconductor physics 60-70, lab 3 70-80, VLSI devices /
+  VHDL / sources&detectors / VLSI design 70-80, analog VLSI lab / reliability / VHDL lab 60-70; projects, pre-project,
+  optoelectronics unknown. Mid of his ranges -> ~79.8 final.

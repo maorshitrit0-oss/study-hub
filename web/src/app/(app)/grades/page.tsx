@@ -2,7 +2,7 @@ import BackLink from "@/components/BackLink";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { requireUser } from "@/lib/supabase/server";
 import GradeGoal from "@/components/GradeGoal";
-import { sameCode, type GradeRow } from "@/lib/gradeGoal";
+import { forProjection, sameCode, totals, type GradeRow } from "@/lib/gradeGoal";
 import { ensureDegreePlan, REST as REST_YEAR, similar, THIS_YEAR as CURRENT_YEAR } from "@/lib/degreePlan";
 import { deleteGradeRow } from "@/app/(app)/actions";
 import { predict, type Signals } from "@/lib/predict";
@@ -44,7 +44,17 @@ async function addCurrentCourses(sb: SupabaseClient, rows: GradeRow[]) {
 type Grade = {
   id: string; academic_year: string; semester: string; code: string | null; name: string; kind: string | null;
   lecturer: string | null; credits: number; grade: string | null; failed: boolean;
+  goal_min?: number | string | null; goal_max?: number | string | null;
 };
+
+/** Final degree average if every course still open gets its goal (his two plans, 22/12/2026). */
+function planAverage(rows: Grade[], key: "goal_min" | "goal_max") {
+  const future = forProjection(rows as GradeRow[]) as Grade[];
+  const open = future.filter((r) => !r.grade && Number(r.credits) > 0);
+  if (!open.length || open.some((r) => r[key] == null)) return null;
+  const t = totals(future as GradeRow[], Object.fromEntries(open.map((r) => [r.id, Number(r[key])])));
+  return t.credits ? (t.sum / t.credits).toFixed(1) : null;
+}
 
 const SEM_ORDER: Record<string, number> = { "א": 1, "ב": 2, "ק": 3, "השנה": 4, "ד-א": 5, "ד-ב": 6, "נותר": 7 };
 const SEM_LABEL: Record<string, string> = { "א": "סמסטר א", "ב": "סמסטר ב", "ק": "קיץ", "השנה": "רשום השנה", "נותר": "עוד לא משובץ", "ד-א": "שנה ד' · סמסטר א'", "ד-ב": "שנה ד' · סמסטר ב'" };
@@ -102,6 +112,15 @@ export default async function GradesPage() {
         </div>
       )}
 
+      {planAverage(rows, "goal_min") && (
+        <section className="card text-sm space-y-1">
+          <h2 className="font-semibold">🎯 היעדים שלי עד סוף התואר</h2>
+          <p>🎯 <b>יעד מינימלי</b> בכל קורס ← ממוצע סופי <b>{planAverage(rows, "goal_min")}</b></p>
+          <p>🚀 <b>יעד מקסימלי</b> בכל קורס ← ממוצע סופי <b>{planAverage(rows, "goal_max")}</b></p>
+          <p className="text-xs text-muted">היעד של כל קורס רשום מתחת לשם שלו בגיליון. מעל היעד המינימלי בקורס אחד מפצה על פחות בקורס אחר.</p>
+        </section>
+      )}
+
       {rows.length > 0 && <GradeGoal rows={rows} predictions={Object.fromEntries(predict(rows as GradeRow[], await learningSignals(sb, rows as GradeRow[]).catch(() => new Map())))} />}
 
       {(failed.length > 0 || pending.length > 0) && (
@@ -128,6 +147,9 @@ export default async function GradesPage() {
                         <span className="block text-xs text-muted">
                           {r.lecturer ?? ""}{r.credits ? ` · ${r.credits} נק"ז` : " · ללא נק\"ז"}
                         </span>
+                        {!r.grade && r.goal_min != null && (
+                          <span className="block text-xs text-accent">🎯 יעד מינימלי {Number(r.goal_min)} · 🚀 מקסימלי {Number(r.goal_max)}</span>
+                        )}
                       </span>
                       <span className="flex items-center gap-2 shrink-0">
                         <span className={`font-bold ${r.failed ? "text-bad" : !r.grade ? "text-muted" : ""}`}>

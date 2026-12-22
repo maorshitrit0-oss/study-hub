@@ -12,6 +12,8 @@ create table if not exists grades (
   credits numeric not null default 0,
   grade text,                    -- number, 'עבר', or null while not given
   failed boolean not null default false,
+  goal_min numeric,              -- his minimum target (plan for a final 85, 22/12/2026)
+  goal_max numeric,              -- his maximum target
   created_at timestamptz not null default now(),
   unique (user_id, code, academic_year, semester)
 );
@@ -31,3 +33,5 @@ end $$;
 
 -- No submission date published yet: the app and the push notifications remind to check.
 alter table deadlines add column if not exists check_due boolean not null default false;
+
+alter table grades add column if not exists goal_min numeric, add column if not exists goal_max numeric;
