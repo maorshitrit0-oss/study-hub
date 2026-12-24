@@ -125,10 +125,10 @@ def back(d):
     def one(f):
         for k in range(8):
             r = requests.get(f"{MEDIA_URL}/storage/v1/object/{BUCKET}/{f['path']}", headers=mh, timeout=600)
-            if r.ok:
+            if r.ok or (400 <= r.status_code < 500 and r.status_code != 429):  # a refusal: no point waiting
                 break
             time.sleep(2 ** k)
-        else:
+        if not r.ok:
             return f"GET {f['path']}: {r.status_code} {r.text[:120]}"
         ctype = f["type"] or mimetypes.guess_type(f["path"])[0] or "application/octet-stream"
         for k in range(8):
