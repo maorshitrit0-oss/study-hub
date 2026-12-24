@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       op:
-        description: "export | import"
+        description: "export | import | back (media -> main, 24/12)"
         required: true
 
 jobs:
@@ -20,6 +20,7 @@ jobs:
           python-version: "3.12"
       - run: pip install -q requests
       - name: last export (import, or an export that only adds what changed)
+        if: inputs.op != 'back'
         uses: actions/cache/restore@v4
         with:
           path: /tmp/move

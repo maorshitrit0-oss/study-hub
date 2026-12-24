@@ -6,7 +6,10 @@ api.supabase.com - run from a Claude session there). 04/12/2026, docs/HANDOFF.md
   python scripts/db_copy.py --fresh    empty ONLY these tables in the media project first, then copy + compare
                                        (the switch on 12/12: main is the source until then)
   python scripts/db_copy.py --check    compare only
-Never touches the other tables of the media project (his finance app, inv_*) and never writes to main.
+  --to-main                            the other way, media -> main (24/12/2026: media over its storage quota; main's
+                                       tables were first copied to schema backup_main_2412 in main)
+The table list always comes from main, so the other tables of the media project (his finance app, inv_*) are never
+touched; without --to-main nothing is written to main.
 """
 import json, os, subprocess, sys, tempfile
 M, D = "yreemrahsvdhdmlxxlpq", "zpjjrsgosphapghxlbsl"
@@ -24,11 +27,14 @@ def q(sql, ref):
         sys.exit(f"ERR {str(d)[:400]}")
     return d
 flags = [a for a in sys.argv[1:] if a.startswith("--")]
+MAIN = M  # the study tables are the public tables of main (media also holds his finance app)
+if "--to-main" in flags:
+    M, D = D, M  # M = source, D = target from here on
 only = [a for a in sys.argv[1:] if not a.startswith("--")]
-tables = [r["t"] for r in q("select relname t from pg_class c join pg_namespace n on n.oid=c.relnamespace where nspname='public' and relkind='r'", M)]
+tables = [r["t"] for r in q("select relname t from pg_class c join pg_namespace n on n.oid=c.relnamespace where nspname='public' and relkind='r'", MAIN)]
 deps = {t: set() for t in tables}
 for r in q("""select c.relname t, f.relname r from pg_constraint k join pg_class c on c.oid=k.conrelid join pg_class f on f.oid=k.confrelid
-              join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and k.contype='f' and f.relnamespace=n.oid""", M):
+              join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and k.contype='f' and f.relnamespace=n.oid""", MAIN):
     if r["r"] != r["t"]:
         deps[r["t"]].add(r["r"])
 order, left = [], set(tables)
@@ -39,14 +45,14 @@ while left:
     order += ready
     left -= set(ready)
 cols = {}
-for r in q("select table_name t, string_agg(quote_ident(column_name), ',' order by ordinal_position) c from information_schema.columns where table_schema='public' and is_generated='NEVER' group by 1", M):
+for r in q("select table_name t, string_agg(quote_ident(column_name), ',' order by ordinal_position) c from information_schema.columns where table_schema='public' and is_generated='NEVER' group by 1", MAIN):
     cols[r["t"]] = r["c"]
 pk = {r["t"]: r["c"] for r in q("""select c.relname t, string_agg(quote_ident(a.attname), ',') c from pg_constraint k join pg_class c on c.oid=k.conrelid
      join pg_namespace n on n.oid=c.relnamespace join pg_attribute a on a.attrelid=c.oid and a.attnum = any(k.conkey)
-     where n.nspname='public' and k.contype='p' group by 1""", M)}
+     where n.nspname='public' and k.contype='p' group by 1""", MAIN)}
 if "--fresh" in flags:  # only the study-hub tables, all in one statement
     q("truncate " + ", ".join(f'public."{t}"' for t in tables), D)  # no cascade: nothing outside these tables is ever touched
-    print("media: study tables emptied", flush=True)
+    print("target: study tables emptied", flush=True)
 for t in ([] if "--check" in flags else order):
     if only and t not in only:
         continue
@@ -66,7 +72,7 @@ for t in ([] if "--check" in flags else order):
         if not rows:
             break
     got = q(f'select count(*) n from public."{t}"', D)[0]["n"]
-    print(f"{t}: main {n} -> media {got} {'OK' if got == n else 'MISMATCH'} ({b // 1024} KB, {per}/chunk)", flush=True)
+    print(f"{t}: source {n} -> target {got} {'OK' if got == n else 'MISMATCH'} ({b // 1024} KB, {per}/chunk)", flush=True)
 bad = 0
 for t in sorted(pk):
     s = f'select md5(coalesce(string_agg(md5(x::text), \'\' order by {pk[t]}), \'\')) h, count(*) n from public."{t}" x'

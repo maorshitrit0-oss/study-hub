@@ -3,6 +3,8 @@ The database was copied with the management API (docs/HANDOFF.md); this moves th
 
   python dbmove.py export <dir>   main -> <dir> (every file except sources/ = original recordings) + manifest.json
   python dbmove.py import <dir>   <dir> -> the media project's "study" bucket (upsert), then checks every file is there
+  python dbmove.py back <dir>     24/12/2026, the way back: every file of the media project's "study" bucket that main
+                                  lacks (or has with another size) -> main (upsert), then checks every file is there
 
 Nothing is ever deleted, in either project.
 """
@@ -111,5 +113,44 @@ def import_(d):
     sys.exit(1 if missing else 0)
 
 
+def back(d):
+    url, key, mkey = os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_KEY"], os.environ["MEDIA_SUPABASE_KEY"]
+    src = _walk(MEDIA_URL, mkey)
+    have = {f["path"]: f["size"] for f in _walk(url, key)}
+    todo = [f for f in src if have.get(f["path"]) != f["size"]]
+    print(f"::notice title=Back::{len(src)} files in media, {len(todo)} to copy ({sum(f['size'] for f in todo) / 1e6:.0f} MB)", flush=True)
+    mh = {"apikey": mkey, "Authorization": f"Bearer {mkey}"}
+    h = {"apikey": key, "Authorization": f"Bearer {key}", "x-upsert": "true"}
+
+    def one(f):
+        for k in range(8):
+            r = requests.get(f"{MEDIA_URL}/storage/v1/object/{BUCKET}/{f['path']}", headers=mh, timeout=600)
+            if r.ok:
+                break
+            time.sleep(2 ** k)
+        else:
+            return f"GET {f['path']}: {r.status_code} {r.text[:120]}"
+        ctype = f["type"] or mimetypes.guess_type(f["path"])[0] or "application/octet-stream"
+        for k in range(8):
+            u = requests.post(f"{url}/storage/v1/object/{BUCKET}/{f['path']}", data=r.content,
+                              headers={**h, "content-type": ctype}, timeout=600)
+            if u.ok:
+                return None
+            time.sleep(2 ** k)
+        return f"PUT {f['path']}: {u.status_code} {u.text[:120]}"
+
+    with ThreadPoolExecutor(4) as ex:
+        errors = [e for e in ex.map(one, todo) if e]
+    have = {f["path"]: f["size"] for f in _walk(url, key)}
+    missing = [f["path"] for f in src if have.get(f["path"]) != f["size"]]
+    print(f"::notice title=Back done::{len(todo) - len(errors)} copied, {len(errors)} errors, "
+          f"{len(src) - len(missing)}/{len(src)} files in place", flush=True)
+    for e in errors[:20]:
+        print("ERROR", e)
+    for m in missing[:20]:
+        print("MISSING", m)
+    sys.exit(1 if missing else 0)
+
+
 if __name__ == "__main__":
-    {"export": export, "import": import_}[sys.argv[1]](sys.argv[2])
+    {"export": export, "import": import_, "back": back}[sys.argv[1]](sys.argv[2])
