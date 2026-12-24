@@ -1830,3 +1830,16 @@ P1 P4-7, micro L3-4 P2-5, comm P7 L8, waves L8 P8).
   micro 80-90, lab 2 70-80, EM retake 70-80, Python 70-80, semiconductor physics 60-70, lab 3 70-80, VLSI devices /
   VHDL / sources&detectors / VLSI design 70-80, analog VLSI lab / reliability / VHDL lab 60-70; projects, pre-project,
   optoelectronics unknown. Mid of his ranges -> ~79.8 final.
+
+## 24/12/2026 – app moved BACK to the main project (media over its storage quota)
+- He could not log in: study-media is 402 "exceed_storage_size_quota" (Supabase mail: 1.11 GB of 1.1 GB; study 839 MB
+  + media bucket 363 MB) on auth / rest / storage, also on downloads; only the management API (database) works. The
+  main org's restriction was lifted 22/12 (Supabase mail). His rule now: "do what's needed, just don't delete data".
+- Main's 24 public tables first copied to schema backup_main_2412 in main (counts checked), then
+  scripts/db_copy.py --to-main --fresh: media -> main, 0 tables different (md5). scripts/db_target.py main pushed
+  (app, worker, workflows; Vercel region dub1).
+- Files: main had 9426 of media's 12766 "study" files. The other 3340 (134 MB: lesson frames made after 12/12,
+  207 codelines, 55 materials) can NOT be read from media while it is restricted (dbmove back -> 402). worker/dbmove.py
+  back (dbmove.yml op=back) copies them once media serves again. Main storage after that ≈ 1.0 GB of its 1.1 GB – tight.
+- Videos in media's "media" bucket stay unplayable while media is restricted. Nothing deleted anywhere.
+- To unblock media he must remove ~0.1+ GB there himself (dashboard) or wait; ask him before deleting anything.

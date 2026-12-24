@@ -1,5 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "regions": ["bom1"],
+  "regions": ["dub1"],
   "ignoreCommand": "git diff --quiet HEAD^ HEAD -- ."
 }
