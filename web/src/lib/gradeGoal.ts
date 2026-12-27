@@ -35,5 +35,11 @@ export const sameCode = (a?: string | null, b?: string | null) => !!a && !!b && 
  * so a failed course with a planned retake (same code, no grade yet) leaves the calculation.
  */
 export function forProjection(rows: GradeRow[]) {
-  return rows.filter((r) => !(r.failed && rows.some((x) => x.id !== r.id && !x.grade && sameCode(x.code, r.code))));
+  return rows.filter((r) => !(r.failed && rows.some((x) => x.id !== r.id && !x.failed && sameCode(x.code, r.code))));
+}
+
+/** Rows behind today's official average: a failed grade leaves once the same course was passed (27/12/2026:
+ *  random signals 52 -> 60 on the retake). */
+export function official(rows: GradeRow[]) {
+  return rows.filter((r) => !(r.failed && rows.some((x) => x.id !== r.id && !x.failed && num(x.grade) !== null && sameCode(x.code, r.code))));
 }

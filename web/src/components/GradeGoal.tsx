@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { setGradeRow } from "@/app/(app)/actions";
-import { forProjection, needed, num, pending, totals, type GradeRow } from "@/lib/gradeGoal";
+import { forProjection, needed, num, official, pending, totals, type GradeRow } from "@/lib/gradeGoal";
 import { REST } from "@/lib/degreePlan";
 import type { Prediction } from "@/lib/predict";
 
@@ -15,7 +15,7 @@ const fmt = (x: number | null) => (x === null ? "—" : x.toFixed(1));
 export default function GradeGoal({ rows: all, predictions }: { rows: GradeRow[]; predictions: Record<string, Prediction> }) {
   const [target, setTarget] = useState(90);
   const [expected, setExpected] = useState<Record<string, number>>({});
-  const now = totals(all); // today's official average, failed grades included
+  const now = totals(official(all)); // today's official average, failed grades included
   const rows = forProjection(all); // the future: a retake's grade replaces the failed one
   const base = totals(rows, expected);
   const open = pending(rows).filter((r) => Number(r.credits) > 0);

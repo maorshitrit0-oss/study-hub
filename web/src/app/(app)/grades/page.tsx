@@ -2,7 +2,7 @@ import BackLink from "@/components/BackLink";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { requireUser } from "@/lib/supabase/server";
 import GradeGoal from "@/components/GradeGoal";
-import { forProjection, sameCode, totals, type GradeRow } from "@/lib/gradeGoal";
+import { forProjection, official, sameCode, totals, type GradeRow } from "@/lib/gradeGoal";
 import { ensureDegreePlan, REST as REST_YEAR, similar, THIS_YEAR as CURRENT_YEAR } from "@/lib/degreePlan";
 import { deleteGradeRow } from "@/app/(app)/actions";
 import { predict, type Signals } from "@/lib/predict";
@@ -63,9 +63,9 @@ const SEM_LABEL: Record<string, string> = { "א": "סמסטר א", "ב": "סמס
  * Average as the university computes it (checked against the official sheet of 07/10/2026):
  * numeric grades of courses with credit points, weighted by credits; failed courses count too.
  */
-function average(rows: Grade[]) {
+function average(all: Grade[]) {
   let sum = 0, credits = 0;
-  for (const r of rows) {
+  for (const r of official(all as GradeRow[]) as Grade[]) {
     const g = Number(r.grade), c = Number(r.credits);
     if (r.grade && Number.isFinite(g) && c > 0) {
       sum += g * c;

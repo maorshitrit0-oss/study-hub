@@ -1843,3 +1843,10 @@ P1 P4-7, micro L3-4 P2-5, comm P7 L8, waves L8 P8).
   back (dbmove.yml op=back) copies them once media serves again. Main storage after that ≈ 1.0 GB of its 1.1 GB – tight.
 - Videos in media's "media" bucket stay unplayable while media is restricted. Nothing deleted anywhere.
 - To unblock media he must remove ~0.1+ GB there himself (dashboard) or wait; ask him before deleting anything.
+
+## 27/12/2026 – random signals retake passed: 60
+- grades: the ק row (002-4322110) = 60, failed=false. lib/gradeGoal.official(): a failed grade leaves today's average
+  once the same code has a passing numeric grade (page average + GradeGoal "now"); forProjection drops a failed row
+  when any non-failed same-code row exists. Average now 81.81 (year תשפ"ו 75.47).
+- He may set any course to binary "עובר" (his words, 27/12) and is deciding. Computed: random signals as pass -> 83.14;
+  + semiconductor devices 60 -> 84.65; + physics 2 67 -> 85.6; + waves&modern 72 + linear algebra 73 -> 87.43.
